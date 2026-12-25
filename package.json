@@ -1,0 +1,14 @@
+{
+  "name": "goalzone",
+  "version": "1.0.0",
+  "description": "Global Multi-Sport Tournament OS",
+  "type": "module",
+  "scripts": {
+    "dev": "python3 -m http.server 3000",
+    "test": "node --test tests/**/*.test.js"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.38.0"
+  },
+  "devDependencies": {}
+}
