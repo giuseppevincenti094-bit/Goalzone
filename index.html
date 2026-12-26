@@ -1395,6 +1395,7 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
           <label class="signup-field"><span data-i18n="passwordLabel">Password</span><input id="loginPassword" type="password" autocomplete="current-password" placeholder="Password" oninput="clearLoginError()"></label>
         </div>
         <div id="loginError" class="auth-login-error" role="alert" aria-live="polite"></div>
+        <button type="button" id="forgotPassword" onclick="requestPasswordReset()" style="border:none;background:none;padding:4px 0;margin-bottom:8px;color:var(--gold-deep);font-size:12px;font-weight:800;text-decoration:underline">Password dimenticata?</button>
         <div class="auth-login-options">
           <button type="button" class="btn-soft" onclick="showAuthMode('register')" data-i18n="registerLink">Registrati</button>
           <button type="button" id="loginSubmit" class="btn-gold" onclick="loginExistingAccount()" data-i18n="loginButton">Accedi</button>
@@ -2172,6 +2173,17 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
   </div>
 </div>
 
+<!-- NUOVA PASSWORD (dal link ricevuto via email) -->
+<div id="newPasswordModal" class="modal" style="z-index:5000">
+  <form class="card" style="padding:18px;width:100%;max-width:380px" onsubmit="event.preventDefault();saveNewPassword()">
+    <div style="font-size:16px;font-weight:900;margin-bottom:12px">Scegli una nuova password</div>
+    <label class="signup-field">Nuova password<input id="newPassword" type="password" autocomplete="new-password" minlength="8" placeholder="Almeno 8 caratteri"></label>
+    <label class="signup-field" style="margin-top:10px">Ripeti la password<input id="newPasswordConfirm" type="password" autocomplete="new-password" minlength="8" placeholder="Ripeti la password"></label>
+    <div id="newPasswordError" role="alert" style="min-height:18px;margin:8px 0;font-size:12px;color:var(--live)"></div>
+    <button id="newPasswordSubmit" class="btn-gold" style="width:100%">Salva password</button>
+  </form>
+</div>
+
 <!-- GLOBAL SEARCH MODAL -->
 <div id="globalSearchModal" class="modal">
   <div class="card search-modal-panel" style="padding:16px">
@@ -2532,6 +2544,57 @@ function showAuthNotice(message, resendEmail = ''){
   $('#authNotice').hidden = !message;
 }
 
+async function requestPasswordReset(){
+  const email = $('#loginIdentity').value.trim();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+    setLoginError('Scrivi la tua email qui sopra, poi premi di nuovo «Password dimenticata?».', $('#loginIdentity'));
+    return;
+  }
+  if(!window.stadiumApi){
+    setLoginError('Servizio non raggiungibile. Controlla la rete e ricarica la pagina.');
+    return;
+  }
+  clearLoginError();
+  setBusy($('#forgotPassword'), true);
+  try {
+    await stadiumApi.requestPasswordReset(email, authRedirectUrl());
+    // Stesso messaggio anche se l'email non è registrata.
+    showAuthNotice(`Se ${email} è registrata, riceverai un link per scegliere una nuova password.`);
+  } catch(error) {
+    console.error('Recupero password non riuscito:', error.cause || error);
+    setLoginError(error.message);
+  } finally {
+    setBusy($('#forgotPassword'), false);
+  }
+}
+
+async function saveNewPassword(){
+  const password = $('#newPassword').value;
+  const error = $('#newPasswordError');
+  if(password.length < 8){
+    error.textContent = 'La password deve contenere almeno 8 caratteri';
+    return;
+  }
+  if(password !== $('#newPasswordConfirm').value){
+    error.textContent = 'Le password non coincidono';
+    return;
+  }
+  error.textContent = '';
+  setBusy($('#newPasswordSubmit'), true);
+  try {
+    await stadiumApi.setPassword(password);
+    $('#newPassword').value = '';
+    $('#newPasswordConfirm').value = '';
+    $('#newPasswordModal').classList.remove('open');
+    toast('Password aggiornata');
+  } catch(failure) {
+    console.error('Password non aggiornata:', failure.cause || failure);
+    error.textContent = failure.message;
+  } finally {
+    setBusy($('#newPasswordSubmit'), false);
+  }
+}
+
 async function loginExistingAccount(){
   const email = $('#loginIdentity').value.trim();
   const password = $('#loginPassword').value;
@@ -2628,8 +2691,8 @@ function initAccount(){
   const redirect = stadiumAuthRedirect;
   if(redirect.get('error')){
     showAuthNotice(redirect.get('error_code') === 'otp_expired'
-      ? 'Il link di conferma è scaduto o già usato. Prova ad accedere: se serve potrai richiederne un altro.'
-      : 'Conferma dell’email non riuscita. Prova ad accedere o richiedi un nuovo link.');
+      ? 'Il link è scaduto o già usato. Prova ad accedere: se serve potrai richiederne un altro.'
+      : 'Il link non è valido. Prova ad accedere o richiedine uno nuovo.');
     history.replaceState(null, '', location.pathname + location.search);
   }
   // Le chiamate a Supabase non vanno fatte dentro la callback: si bloccherebbero a vicenda.
@@ -2641,12 +2704,27 @@ function initAccount(){
     if(currentAccount?.id === session.user.id) return;
     try {
       await enterAccount();
+      if(redirect.get('type') === 'recovery'){
+        redirect.delete('type');
+        $('#newPasswordModal').classList.add('open');
+        $('#newPassword').focus();
+      }
       if(redirect.get('type') === 'signup') toast('Email confermata: benvenuto in STADIUM');
     } catch(error) {
       console.error('Impossibile aprire l’account:', error.cause || error);
       setLoginError(error.message);
     }
   }));
+}
+
+// Il limite è controllato anche dal database (check_minimum_age).
+const MINIMUM_AGE = 14;
+function isOldEnough(birthDate){
+  const [year, month, day] = birthDate.split('-').map(Number);
+  const today = new Date();
+  const age = today.getFullYear() - year
+    - (today.getMonth() + 1 < month || (today.getMonth() + 1 === month && today.getDate() < day) ? 1 : 0);
+  return age >= MINIMUM_AGE && age < 130;
 }
 
 function nextSignupStep(step){
@@ -2669,6 +2747,12 @@ function nextSignupStep(step){
    const email = $('#signupEmail').value.trim();
    const password = $('#signupPassword').value;
    const passwordConfirm = $('#signupPasswordConfirm').value;
+   if(!isOldEnough($('#signupBirthDate').value)){
+    $('#signupBirthDate').classList.add('invalid');
+    $('#signupBirthDate').focus();
+    toast(`Per usare STADIUM devi avere almeno ${MINIMUM_AGE} anni`);
+    return;
+   }
    if(!/^@?[a-zA-Z0-9_.]{3,24}$/.test(username)){
     $('#signupUsername').classList.add('invalid');
     $('#signupUsername').focus();

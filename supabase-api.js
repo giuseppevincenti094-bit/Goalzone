@@ -16,6 +16,7 @@ globalThis.createStadiumApi = function(client){
     over_request_rate_limit:'Troppi tentativi. Attendi qualche minuto e riprova.',
     email_address_invalid:'Indirizzo email non accettato.',
     weak_password:'Password troppo debole: scegline una più lunga o complessa.',
+    same_password:'La nuova password deve essere diversa da quella attuale.',
     signup_disabled:'Le registrazioni sono temporaneamente chiuse.',
     PGRST202:'Servizio non ancora configurato: mancano le migrazioni del database.',
     PGRST205:'Servizio non ancora configurato: mancano le migrazioni del database.',
@@ -66,6 +67,10 @@ globalThis.createStadiumApi = function(client){
     run(client.auth.signInWithPassword({email, password}), 'Accesso non riuscito. Riprova.');
   const resendConfirmation = (email, emailRedirectTo) =>
     run(client.auth.resend({type:'signup', email, options:{emailRedirectTo}}), 'Invio non riuscito. Riprova.');
+  const requestPasswordReset = (email, redirectTo) =>
+    run(client.auth.resetPasswordForEmail(email, {redirectTo}), 'Invio non riuscito. Riprova.');
+  const setPassword = password =>
+    run(client.auth.updateUser({password}), 'Impossibile salvare la password. Richiedi un nuovo link e riprova.');
   // Solo questo dispositivo: le altre sessioni dell'utente restano attive.
   const signOut = () => run(client.auth.signOut({scope:'local'}), 'Uscita non riuscita. Riprova.');
 
@@ -299,7 +304,7 @@ globalThis.createStadiumApi = function(client){
     run(client.from('post_comments').insert({post_id:postId, text}), 'Impossibile pubblicare il commento.');
 
   return {
-    client, signUp, signIn, signOut, resendConfirmation, loadAccount, updateAccount,
+    client, signUp, signIn, signOut, resendConfirmation, requestPasswordReset, setPassword, loadAccount, updateAccount,
     listPosts, listPostsBy, searchProfiles, checkFile, savePost, deletePost, setLike, addComment,
     setAvatar, listStories, addStory, deleteStory, cleanExpiredStories
   };

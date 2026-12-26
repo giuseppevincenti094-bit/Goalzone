@@ -225,3 +225,13 @@ test('storie: visibili 24 ore, solo di profili pubblici, senza scritture altrui'
   assert.equal(await count(ANNA), 1, "l'autrice può eliminarla");
   assert.equal((await as(ANNA, 'delete from stories')).affectedRows, 1);
 });
+
+test('età minima: sotto i 14 anni registrazione e modifica respinte', async () => {
+  const id = '00000000-0000-4000-8000-0000000000e1';
+  const { rows: [d] } = await db.query(
+    "select (current_date - interval '14 years')::date::text as ok, (current_date - interval '14 years' + interval '1 day')::date::text as young");
+  await denied(signUp(id, 'giovane', true, { birth_date: d.young }), '23514');
+  await denied(as(CARLA, 'update profile_private set birth_date = $2 where id = $1', [CARLA, d.young]), '23514');
+  await signUp(id, 'giovane', true, { birth_date: d.ok });
+  assert.equal((await as(id, 'select 1 from profile_private')).rows.length, 1);
+});
