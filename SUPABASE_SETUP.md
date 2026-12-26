@@ -33,7 +33,8 @@ La migrazione crea:
 | `profile_private` (nascita, città, preferenze) | solo proprietario | proprietario |
 | `posts`, `post_attachments` | autore; utenti registrati se il profilo dell'autore è pubblico | autore |
 | `post_likes`, `post_comments` | chi può vedere il post | a proprio nome, sui post visibili |
-| bucket privato `post-media` (50 MB per file) | proprietario del file e chi può vedere il post | nella propria cartella |
+| `stories` | autore; utenti registrati per 24 ore se il profilo dell'autore è pubblico | autore |
+| bucket privato `post-media` (50 MB per file) | proprietario del file e chi può vedere il post, la storia o la foto profilo | nella propria cartella |
 
 Chi non ha fatto l'accesso non legge né scrive alcuna tabella: può solo verificare se uno username è libero. Il profilo viene creato da un trigger alla registrazione.
 

@@ -14,7 +14,7 @@ Nella sezione «I tuoi tornei», scegli uno sport per visualizzare l'arena 3D st
 
 All'accesso lo sfondo illustrato riprende lo sport scelto durante la registrazione. Scegliendo un altro sport nei tornei, lo sfondo cambia per la sessione senza modificare la preferenza salvata; al prossimo accesso viene ripristinata. Gli account precedenti senza uno sport riconosciuto mostrano uno sfondo neutro.
 
-Account, profili, post (foto e video inclusi), Mi piace e commenti ai post sono salvati su Supabase. Si accede con l'email. I post sono visibili agli altri utenti registrati solo se il profilo dell'autore è pubblico. I post salvati nel browser dalle versioni precedenti non vengono importati.
+Account, profili, foto profilo, storie di 24 ore, post (foto e video inclusi), Mi piace e commenti ai post sono salvati su Supabase. Si accede con l'email. I post sono visibili agli altri utenti registrati solo se il profilo dell'autore è pubblico. I post salvati nel browser dalle versioni precedenti non vengono importati.
 
 La ricerca trova gli utenti con profilo pubblico; tornei, chat e notifiche sono dimostrativi. Lingua e banner restano salvati nel singolo browser, e i commenti sulla clip dimostrativa durano solo per la sessione. Gli STADIUM Points richiedono un server che non è in questo repository.
 

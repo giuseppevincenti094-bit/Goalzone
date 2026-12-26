@@ -190,3 +190,38 @@ test('rendere privato il profilo nasconde subito i post', async () => {
   assert.equal((await as(CARLA, 'select text from post_comments')).rows.length, 0);
   await as(ANNA, 'update profiles set is_public = true where id = $1', [ANNA]);
 });
+
+test('foto profilo: solo la propria, visibile con il profilo pubblico', async () => {
+  const photo = `${ANNA}/avatar/a.jpg`;
+  const visible = async user =>
+    (await as(user, 'select 1 from storage.objects where name = $1', [photo])).rows.length === 1;
+  await upload(ANNA, photo);
+  assert.equal(await visible(CARLA), false);
+  await as(ANNA, 'update profiles set avatar_path = $2 where id = $1', [ANNA, photo]);
+  assert.equal(await visible(CARLA), true);
+  await denied(as(CARLA, 'update profiles set avatar_path = $2 where id = $1', [CARLA, `${BRUNO}/x.jpg`]), '23514');
+  await as(ANNA, 'update profiles set is_public = false where id = $1', [ANNA]);
+  assert.equal(await visible(CARLA), false);
+  await as(ANNA, 'update profiles set is_public = true where id = $1', [ANNA]);
+});
+
+test('storie: visibili 24 ore, solo di profili pubblici, senza scritture altrui', async () => {
+  const path = `${ANNA}/stories/s.jpg`;
+  const add = (user, file) => as(user, "insert into stories (path, type) values ($1, 'image')", [file]);
+  const count = async (user, sql = 'select 1 from stories') => (await as(user, sql)).rows.length;
+  const files = `select 1 from storage.objects where name = '${path}'`;
+  await upload(ANNA, path);
+  await add(ANNA, path);
+  await add(BRUNO, `${BRUNO}/stories/b.jpg`);
+  assert.equal(await count(CARLA), 1, 'vede Anna, non il profilo privato di Bruno');
+  assert.equal(await count(CARLA, files), 1);
+  await denied(as(null, 'select 1 from stories'));
+  await denied(add(CARLA, `${BRUNO}/stories/furto.jpg`));
+  await denied(as(CARLA, "insert into stories (path, type, expires_at) values ($1, 'image', 'infinity')", [`${CARLA}/x.jpg`]));
+  assert.equal((await as(CARLA, 'delete from stories')).affectedRows, 0);
+  await db.query("update stories set expires_at = now() - interval '1 second'");
+  assert.equal(await count(CARLA), 0, 'scaduta');
+  assert.equal(await count(CARLA, files), 0, 'anche il file');
+  assert.equal(await count(ANNA), 1, "l'autrice può eliminarla");
+  assert.equal((await as(ANNA, 'delete from stories')).affectedRows, 1);
+});

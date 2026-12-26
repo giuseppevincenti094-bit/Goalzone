@@ -33,6 +33,7 @@ globalThis.createStadiumApi = function(client){
     if(error) fail(error, fallback);
     return data;
   }
+  const AUTHOR = '(username,first_name,last_name,avatar_path)';
   const plainUsername = username => username.trim().replace(/^@/, '');
 
   async function currentUserId(){
@@ -77,6 +78,7 @@ globalThis.createStadiumApi = function(client){
       .select('*, private:profile_private(*)').eq('id', id).single(), 'Impossibile caricare il profilo.');
     return {
       id, email:session.user.email, username:'@' + row.username,
+      avatarPath:row.avatar_path, avatarUrl:(await signPaths([row.avatar_path]))[row.avatar_path] || '',
       firstName:row.first_name, lastName:row.last_name, sport:row.sport, role:row.role,
       birthDate:row.private.birth_date, country:row.private.country, city:row.private.city,
       privacy:{
@@ -100,9 +102,89 @@ globalThis.createStadiumApi = function(client){
     }).eq('id', id).select('id').single(), 'Impossibile salvare i dati personali.');
   }
 
+  // Sostituisce la foto profilo; file null la rimuove.
+  async function setAvatar(file, previousPath){
+    const id = await currentUserId();
+    const path = file ? await uploadFile(`${id}/avatar`, file, 'Impossibile caricare la foto.') : null;
+    try {
+      await run(client.from('profiles').update({avatar_path:path}).eq('id', id).select('id').single(),
+        'Impossibile salvare la foto profilo.');
+    } catch(error) {
+      if(path) await removeFiles([path]);
+      throw error;
+    }
+    if(previousPath) await removeFiles([previousPath]);
+  }
+
+  // ---- File ----
+
+  async function uploadFile(folder, file, fallback){
+    const path = `${folder}/${crypto.randomUUID()}.${EXTENSIONS[file.type]}`;
+    await run(client.storage.from(BUCKET).upload(path, file, {contentType:file.type}), fallback);
+    return path;
+  }
+
+  // Restituisce {percorso: URL temporaneo} per i file leggibili dall'utente.
+  async function signPaths(paths){
+    const wanted = [...new Set(paths.filter(Boolean))];
+    if(!wanted.length) return {};
+    const signed = await run(client.storage.from(BUCKET).createSignedUrls(wanted, SIGNED_URL_SECONDS),
+      'Impossibile caricare foto e video.');
+    return Object.fromEntries(signed.filter(item => item.signedUrl).map(item => [item.path, item.signedUrl]));
+  }
+
+  const withAvatar = (person, urls) => person && {...person, avatarUrl:urls[person.avatar_path] || ''};
+
+  // ---- Storie ----
+
+  // Storie attive, raggruppate per autore: prima le proprie, poi le più recenti.
+  async function listStories(){
+    const id = await currentUserId();
+    const rows = await run(client.from('stories')
+      .select(`id,path,type,created_at,author_id,author:profiles!stories_author_id_fkey${AUTHOR}`)
+      .gt('expires_at', new Date().toISOString())
+      .order('created_at', {ascending:false}).limit(200), 'Impossibile caricare le storie.');
+    const urls = await signPaths(rows.flatMap(row => [row.path, row.author?.avatar_path]));
+    const groups = new Map();
+    for(const row of rows){
+      if(!row.author || !urls[row.path]) continue;
+      if(!groups.has(row.author_id)){
+        groups.set(row.author_id, {own:row.author_id === id, author:withAvatar(row.author, urls), items:[]});
+      }
+      groups.get(row.author_id).items.unshift(
+        {id:row.id, path:row.path, type:row.type, url:urls[row.path], createdAt:row.created_at});
+    }
+    return [...groups.values()].sort((a, b) => b.own - a.own);
+  }
+
+  async function addStory(file){
+    const id = await currentUserId();
+    const path = await uploadFile(`${id}/stories`, file, 'Impossibile caricare la storia.');
+    try {
+      await run(client.from('stories').insert({path, type:file.type.split('/')[0]}), 'Impossibile pubblicare la storia.');
+    } catch(error) {
+      await removeFiles([path]);
+      throw error;
+    }
+  }
+
+  async function deleteStory(story){
+    await run(client.from('stories').delete().eq('id', story.id).select('id').single(), 'Impossibile eliminare la storia.');
+    await removeFiles([story.path]);
+  }
+
+  // Elimina i file delle proprie storie scadute. Il giorno di margine evita di
+  // cancellare storie ancora attive se l'orologio del dispositivo è sbagliato.
+  async function cleanExpiredStories(){
+    const id = await currentUserId();
+    const limit = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+    const rows = await run(client.from('stories').delete().eq('author_id', id).lt('expires_at', limit).select('path'),
+      'Pulizia delle storie non riuscita.');
+    await removeFiles(rows.map(row => row.path));
+  }
+
   // ---- Post ----
 
-  const AUTHOR = '(username,first_name,last_name)';
   const POST_COLUMNS = `id,text,created_at,author_id,
     author:profiles!posts_author_id_fkey${AUTHOR},
     attachments:post_attachments(path,type,name,position),
@@ -131,26 +213,22 @@ globalThis.createStadiumApi = function(client){
   }
 
   // Cerca per nome, cognome o username. La RLS restituisce solo i profili pubblici e il proprio.
-  function searchProfiles(text){
-    let query = client.from('profiles').select('id,username,first_name,last_name,sport,role');
+  async function searchProfiles(text){
+    let query = client.from('profiles').select('id,username,first_name,last_name,sport,role,avatar_path');
     const words = text.replace(/[^\p{L}\p{N}\p{M}_.'’\s-]/gu, ' ').split(/\s+/).filter(Boolean).slice(0, 5);
     for(const word of words){
       query = query.or(['username','first_name','last_name'].map(column => `${column}.ilike."*${word}*"`).join(','));
     }
-    return run(query.order('created_at', {ascending:false}).limit(20), 'Ricerca non riuscita. Riprova.');
+    const people = await run(query.order('created_at', {ascending:false}).limit(20), 'Ricerca non riuscita. Riprova.');
+    const urls = await signPaths(people.map(person => person.avatar_path));
+    return people.map(person => withAvatar(person, urls));
   }
 
   async function toPosts(rows, id){
-    const urls = {};
-    const paths = rows.flatMap(post => post.attachments.map(item => item.path));
-    if(paths.length){
-      const signed = await run(client.storage.from(BUCKET).createSignedUrls(paths, SIGNED_URL_SECONDS),
-        'Impossibile caricare gli allegati.');
-      signed.forEach(item => { if(item.signedUrl) urls[item.path] = item.signedUrl; });
-    }
+    const urls = await signPaths(rows.flatMap(post => [post.author?.avatar_path, ...post.attachments.map(item => item.path)]));
     return rows.map(post => ({
       id:post.id, text:post.text, createdAt:post.created_at, own:post.author_id === id,
-      author:post.author,
+      author:withAvatar(post.author, urls),
       likes:post.likes.length, liked:post.likes.some(like => like.user_id === id),
       attachments:post.attachments.map(item => ({
         type:item.type, name:item.name, path:item.path, url:urls[item.path] || ''
@@ -222,7 +300,8 @@ globalThis.createStadiumApi = function(client){
 
   return {
     client, signUp, signIn, signOut, resendConfirmation, loadAccount, updateAccount,
-    listPosts, listPostsBy, searchProfiles, checkFile, savePost, deletePost, setLike, addComment
+    listPosts, listPostsBy, searchProfiles, checkFile, savePost, deletePost, setLike, addComment,
+    setAvatar, listStories, addStory, deleteStory, cleanExpiredStories
   };
 };
 

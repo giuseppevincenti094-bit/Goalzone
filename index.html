@@ -405,6 +405,11 @@ button{cursor:pointer}
   border:2px solid var(--surface);
 }
 .story-txt{min-width:0}
+.story-item.add .story-in{color:var(--gold-deep);font-size:20px}
+.story-media{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+.has-photo{position:relative;overflow:hidden}
+.has-photo>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.quick-actions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 12px}
 .story-name{display:block;font-size:12px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .story-meta{display:block;font-size:10px;font-weight:600;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
 
@@ -1535,8 +1540,8 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
   <aside class="side-col">
     <div class="card stories-card stadium-card">
       <div class="rail-head">
-        <div class="rail-title">Live Stories</div>
-        <div class="rail-tag">Rail</div>
+        <div class="rail-title">Storie</div>
+        <div class="rail-tag">24 ore</div>
       </div>
       <div id="storiesLeft" class="stories-vertical"></div>
     </div>
@@ -1591,6 +1596,14 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
         </div>
         <button class="btn-gold" onclick="openSignupScreen()">Modifica</button>
       </div>
+      <div class="quick-actions">
+        <button class="btn-soft" id="changeAvatarButton" onclick="$('#avatarInput').click()">📷 Cambia foto profilo</button>
+        <button class="btn-soft" id="removeAvatarButton" onclick="removeAvatar()" hidden>Rimuovi foto</button>
+        <button class="btn-soft" onclick="chooseStory()">➕ Aggiungi storia</button>
+        <button class="btn-soft" onclick="openStoriesDrawer()">Guarda le storie</button>
+      </div>
+      <input id="avatarInput" type="file" accept="image/*" hidden onchange="changeAvatar(event)">
+      <input id="storyInput" type="file" accept="image/*,video/*" hidden onchange="publishStory(event)">
 
       <div class="profile-grid">
         <div class="card" style="padding:14px">
@@ -1794,9 +1807,13 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
         <div class="sec-title">Champion Feed & Video Clip</div>
         <div class="sec-sub" id="feedSportTag">BASKETBALL</div>
       </div>
+      <div class="quick-actions">
+        <button class="btn-soft" onclick="chooseStory()">➕ Aggiungi storia</button>
+        <button class="btn-soft" onclick="openStoriesDrawer()">Guarda le storie</button>
+      </div>
       <div class="card post-composer" id="postComposer">
         <div class="post-composer-row">
-          <div class="post-avatar">MV</div>
+          <div class="post-avatar" id="composerAvatar"></div>
           <div class="post-composer-main">
             <div id="postEditNotice" role="status" style="display:none;margin-bottom:8px;font-size:12px;font-weight:800">✏️ Stai modificando il tuo post: cambia il testo qui sotto e premi «Salva modifiche».</div>
             <textarea id="postText" class="post-input" placeholder="Condividi una vittoria, una nota, una foto o un video..."></textarea>
@@ -1965,7 +1982,7 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
 <div id="storiesDrawer" class="drawer" onclick="if(event.target===this)closeStoriesDrawer()">
   <div class="drawer-panel">
     <div class="rail-head" style="margin-bottom:4px">
-      <div class="rail-title">Live Stories • Rail</div>
+      <div class="rail-title">Storie • 24 ore</div>
       <button class="btn-soft" style="padding:5px 9px" onclick="closeStoriesDrawer()">✕</button>
     </div>
     <div id="storiesMobile" class="stories-vertical" style="max-height:none;flex:1"></div>
@@ -1979,7 +1996,7 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
       <div class="story-progress"><span id="storyBar"></span></div>
       <div style="display:flex;align-items:center;justify-content:space-between">
         <div style="display:flex;align-items:center;gap:10px">
-          <div id="stInit" style="width:38px;height:38px;border-radius:99px;background:#d4a843;color:#fff;display:grid;place-items:center;font-weight:900">MV</div>
+          <div id="stInit" style="width:38px;height:38px;border-radius:99px;background:#d4a843;color:#fff;display:grid;place-items:center;font-weight:900"></div>
           <div>
             <div id="stAuthor" style="font-size:12px;font-weight:800;color:#fff"></div>
             <div id="stMeta" style="font-size:10px;color:#cbd5e1"></div>
@@ -1990,10 +2007,7 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
     </div>
     <div id="stBody" class="story-body" onclick="nextStory()"></div>
     <div class="story-bottom">
-      <div style="display:flex;gap:8px">
-        <input id="stReply" placeholder="Rispondi alla storia..." style="flex:1;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.24);border-radius:12px;padding:9px 12px;color:#fff;font-size:12px;outline:none">
-        <button class="btn-gold" onclick="sendStoryReply()">Invia</button>
-      </div>
+      <button id="stDelete" class="btn-soft" style="background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.22)" onclick="removeStory()" hidden>Elimina storia</button>
     </div>
   </div>
 </div>
@@ -2352,20 +2366,13 @@ const TOURNAMENT_CARDS = [
   {sport:'tennis', name:'TENNIS', event:'GRAND OPEN', live:false, stage:'SEMIFINALS'}
 ];
 
-const STORIES = [
-  {author:'Marcus Vance',init:'MV',meta:'Regional Finals • 12m fa',live:true,badge:'🔥 LIVE FINALS',title:'Buzzer beater da metà campo!',sub:'Basketball • 4Q finito 98-96. Guarda il replay HUD.',tag:'#STADIUM #FINALS'},
-  {author:'Elena Ross',init:'ER',meta:'Soccer Cup • 35m fa',live:true,badge:'⚽ CHAMPIONS CUP',title:'Hat-trick sotto la pioggia',sub:'Stage 2 completato, qualificazione matematica.',tag:'#SOCCER'},
-  {author:'Sam F.',init:'SF',meta:'Rugby World Open • 1h fa',live:false,badge:'🏉 WORLD OPEN',title:'Meta decisiva al 80’',sub:'Stage 3: Tori Meccanici in testa al girone.',tag:'#RUGBY'},
-  {author:'Chen Wei',init:'CW',meta:'Premier Slam • 2h fa',live:false,badge:'⚾ PREMIER SLAM',title:'Grand Slam nell’8° inning',sub:'Falchi Baseball volano in finale.',tag:'#BASEBALL'},
-  {author:'Lega STADIUM',init:'ST',meta:'Ranking update • 3h fa',live:false,badge:'👑 GLOBAL #1',title:'Marcus Vance a 3,450 PTS',sub:'Livello 42 • 32 tornei vinti in 4 discipline.',tag:'#LADDER'}
-];
-
 const state = {
   sport:'basket',
   applaud:12400,
   applauded:true,
   playing:false,
   playTimer:null,
+  storyGroup:0,
   storyIdx:0,
   storyTimer:null,
   comments:[
@@ -2588,6 +2595,10 @@ function leaveAccount(){
   clearUserPosts();
   closeComments();
   closePostShare();
+  closeStory();
+  storyGroups = [];
+  renderStories();
+  closeGlobalSearch();
   setProfileEditing(false);
   document.querySelectorAll('#signupScreen input:not([type=checkbox])').forEach(input => input.value = '');
   $('#signupPrivacyTerms').checked = false;
@@ -2791,12 +2802,15 @@ function closeProfileEdit(){
 function applyRegisteredProfile(account){
  const name = `${account.firstName} ${account.lastName}`;
  document.querySelectorAll('.profile-name').forEach(element => element.textContent = name);
- const avatar = document.querySelector('.profile-avatar');
- if(avatar) avatar.textContent = `${account.firstName[0] || ''}${account.lastName[0] || ''}`.toUpperCase();
+ ['.profile-avatar','#composerAvatar'].forEach(selector =>
+   setAvatarContent(document.querySelector(selector), name, account.avatarUrl));
+ $('#removeAvatarButton').hidden = !account.avatarPath;
  const meta = document.querySelector('.profile-meta');
  if(meta) meta.textContent = [account.username, account.role, [account.city, account.country].filter(Boolean).join(', ')].filter(Boolean).join(' • ');
  setSportAmbient(account.sport);
  loadUserPosts(account);
+ refreshStories();
+ stadiumApi.cleanExpiredStories().catch(error => console.error('Storie scadute non eliminate:', error.cause || error));
 }
 
 function openSignupScreen(){
@@ -2956,23 +2970,80 @@ function applySport(key){
 /* =========================================================
    STORIES RAIL SINISTRA + VIEWER
    ========================================================= */
+let storyGroups = [];
+let storiesRequest = 0;
+let publishingStory = false;
+
 function renderStories(){
-  const html = STORIES.map((s, i) => `
+  const html = `
+    <button class="story-item add" onclick="chooseStory()">
+      <span class="story-ring"><span class="story-in">＋</span></span>
+      <span class="story-txt"><span class="story-name">Aggiungi storia</span><span class="story-meta">Foto o video, visibile 24 ore</span></span>
+    </button>` + storyGroups.map((group, i) => {
+    const name = group.own ? 'La tua storia' : personName(group.author);
+    const photo = group.author.avatarUrl;
+    return `
     <button class="story-item" onclick="openStory(${i})">
-      <span class="story-ring ${s.live ? 'live-ring' : ''}">
-        <span class="story-in">${s.init}</span>
+      <span class="story-ring live-ring">
+        <span class="story-in${photo ? ' has-photo' : ''}">${avatarContent(personName(group.author), photo)}</span>
       </span>
       <span class="story-txt">
-        <span class="story-name">${s.author}</span>
-        <span class="story-meta">${s.meta}</span>
+        <span class="story-name">${escapePostHtml(name)}</span>
+        <span class="story-meta">${escapePostHtml(formatPostTime(group.items.at(-1).createdAt))}</span>
       </span>
-    </button>
-  `).join('');
+    </button>`;
+  }).join('');
   $('#storiesLeft').innerHTML = html;
   $('#storiesMobile').innerHTML = html;
 }
 
-function openStoriesDrawer(){ $('#storiesDrawer').classList.add('open'); }
+async function refreshStories(){
+  if(!currentAccount) return;
+  const request = ++storiesRequest;
+  try {
+    const groups = await stadiumApi.listStories();
+    // Non cambia l'elenco sotto a chi sta guardando una storia.
+    if(request !== storiesRequest || !currentAccount || $('#storyModal').classList.contains('open')) return;
+    storyGroups = groups;
+    renderStories();
+  } catch(error) {
+    console.error('Impossibile caricare le storie:', error.cause || error);
+  }
+}
+
+function chooseStory(){
+  if(publishingStory){
+    toast('Caricamento della storia in corso…');
+    return;
+  }
+  $('#storyInput').click();
+}
+
+async function publishStory(event){
+  const file = event.target.files[0];
+  event.target.value = '';
+  if(!file || publishingStory || !currentAccount) return;
+  publishingStory = true;
+  toast('Caricamento della storia…');
+  try {
+    const media = file.type.startsWith('image/') ? await preparePhoto(file, 1920) : file;
+    const problem = stadiumApi.checkFile(media);
+    if(problem) throw new Error(problem);
+    await stadiumApi.addStory(media);
+    toast('Storia pubblicata: sarà visibile per 24 ore');
+    await refreshStories();
+  } catch(error) {
+    console.error('Storia non pubblicata:', error.cause || error);
+    toast(error.message);
+  } finally {
+    publishingStory = false;
+  }
+}
+
+function openStoriesDrawer(){
+  $('#storiesDrawer').classList.add('open');
+  refreshStories();
+}
 function closeStoriesDrawer(){ $('#storiesDrawer').classList.remove('open'); }
 
 let globalSearchFilter = 'all';
@@ -3048,7 +3119,7 @@ let foundPeople = [];
 function personRow(person){
   const name = personName(person);
   const sport = person.sport ? person.sport[0].toUpperCase() + person.sport.slice(1) : '';
-  return `<span class="search-result-person"><span class="search-result-avatar">${escapePostHtml(initialsOf(name))}</span><span><span class="search-result-name">${escapePostHtml(name)}</span><span class="search-result-meta" style="display:block">${escapePostHtml(['@' + person.username, sport, person.role].filter(Boolean).join(' • '))}</span></span></span>`;
+  return `<span class="search-result-person"><span class="search-result-avatar${person.avatarUrl ? ' has-photo' : ''}">${avatarContent(name, person.avatarUrl)}</span><span><span class="search-result-name">${escapePostHtml(name)}</span><span class="search-result-meta" style="display:block">${escapePostHtml(['@' + person.username, sport, person.role].filter(Boolean).join(' • '))}</span></span></span>`;
 }
 
 // Mostra nella finestra di ricerca il profilo pubblico e i post di un altro utente.
@@ -3294,50 +3365,89 @@ function openChatSearch(){
 }
 
 function openStory(i){
-  state.storyIdx = i;
+  state.storyGroup = i;
+  state.storyIdx = 0;
   closeStoriesDrawer();
   $('#storyModal').classList.add('open');
   renderStory();
-  clearTimeout(state.storyTimer);
-  state.storyTimer = setTimeout(nextStory, 5000);
 }
 
-function renderStory(){
-  const s = STORIES[state.storyIdx];
-  if(!s) return;
-  $('#stInit').textContent = s.init;
-  $('#stAuthor').textContent = s.author;
-  $('#stMeta').textContent = s.meta;
-  $('#stBody').innerHTML = `
-    <span class="badge-live" style="margin-bottom:14px"><span class="dot"></span>${s.badge}</span>
-    <h2 style="font-family:'Cinzel',serif;font-size:26px;font-weight:900;line-height:1.2;max-width:320px;margin:0 0 12px">${s.title}</h2>
-    <p style="font-size:13px;color:#dbe7ff;max-width:300px;margin:0 0 18px">${s.sub}</p>
-    <span style="padding:6px 14px;border-radius:99px;background:linear-gradient(135deg,#f7df99,#d4a843);color:#3d2700;font-weight:900;font-size:11px;letter-spacing:.08em">${s.tag}</span>
-  `;
+function startStoryTimer(seconds){
   const bar = $('#storyBar');
   bar.classList.remove('run');
   void bar.offsetWidth;
+  bar.style.animationDuration = `${seconds}s`;
   bar.classList.add('run');
+  clearTimeout(state.storyTimer);
+  state.storyTimer = setTimeout(nextStory, seconds * 1000);
+}
+
+function renderStory(){
+  clearTimeout(state.storyTimer);
+  $('#storyBar').classList.remove('run');
+  const group = storyGroups[state.storyGroup];
+  const story = group?.items[state.storyIdx];
+  if(!story){
+    closeStory();
+    return;
+  }
+  const name = personName(group.author);
+  setAvatarContent($('#stInit'), name, group.author.avatarUrl);
+  $('#stAuthor').textContent = name;
+  $('#stMeta').textContent = formatPostTime(story.createdAt)
+    + (group.items.length > 1 ? ` • ${state.storyIdx + 1}/${group.items.length}` : '');
+  $('#stDelete').hidden = !group.own;
+  const media = document.createElement(story.type === 'video' ? 'video' : 'img');
+  media.className = 'story-media';
+  const current = () => media.isConnected;
+  media.onerror = () => { if(current()){ toast('Storia non disponibile'); startStoryTimer(2); } };
+  if(story.type === 'video'){
+    media.playsInline = true;
+    media.onloadedmetadata = () => {
+      if(current()) startStoryTimer(Number.isFinite(media.duration) ? Math.max(1, media.duration) : 30);
+    };
+  } else {
+    media.alt = `Storia di ${name}`;
+    media.onload = () => { if(current()) startStoryTimer(5); };
+  }
+  media.src = story.url;
+  $('#stBody').replaceChildren(media);
+  // Se il browser blocca l'audio automatico, il video parte muto.
+  if(story.type === 'video') media.play().catch(() => { media.muted = true; media.play().catch(() => {}); });
 }
 
 function nextStory(){
-  state.storyIdx = (state.storyIdx + 1) % STORIES.length;
+  if(state.storyIdx + 1 < storyGroups[state.storyGroup]?.items.length){
+    state.storyIdx++;
+  } else {
+    state.storyGroup++;
+    state.storyIdx = 0;
+  }
   renderStory();
-  clearTimeout(state.storyTimer);
-  state.storyTimer = setTimeout(nextStory, 5000);
 }
 
 function closeStory(){
   clearTimeout(state.storyTimer);
+  $('#stBody').replaceChildren();
   $('#storyModal').classList.remove('open');
 }
 
-function sendStoryReply(){
-  const inp = $('#stReply');
-  if(inp && inp.value.trim()){
-    toast('Risposta inviata a ' + STORIES[state.storyIdx].author);
-    inp.value = '';
+async function removeStory(){
+  const story = storyGroups[state.storyGroup]?.items[state.storyIdx];
+  clearTimeout(state.storyTimer);
+  if(!story || !confirm('Eliminare questa storia?')){
+    renderStory();
+    return;
   }
+  closeStory();
+  try {
+    await stadiumApi.deleteStory(story);
+    toast('Storia eliminata');
+  } catch(error) {
+    console.error('Storia non eliminata:', error.cause || error);
+    toast(error.message);
+  }
+  await refreshStories();
 }
 
 /* =========================================================
@@ -3442,6 +3552,71 @@ function personName(person){
 
 function initialsOf(name){
   return name.replace(/^@/, '').split(/\s+/).slice(0,2).map(word => word[0] || '').join('').toUpperCase();
+}
+
+// Foto se disponibile, altrimenti iniziali.
+function avatarContent(name, url){
+  return url ? `<img src="${escapePostHtml(url)}" alt="">` : escapePostHtml(initialsOf(name));
+}
+
+function setAvatarContent(element, name, url){
+  element.classList.toggle('has-photo', !!url);
+  element.innerHTML = avatarContent(name, url);
+}
+
+// Ridimensiona in JPEG: file più leggeri e senza la posizione GPS dello scatto.
+async function preparePhoto(file, maxSide, square = false){
+  let bitmap;
+  try {
+    bitmap = await createImageBitmap(file, {imageOrientation:'from-image'});
+  } catch(error) {
+    throw new Error('Il browser non riesce a leggere questa immagine: prova con un file JPG o PNG.', {cause:error});
+  }
+  const side = Math.min(bitmap.width, bitmap.height);
+  const [width, height] = square ? [side, side] : [bitmap.width, bitmap.height];
+  const scale = Math.min(1, maxSide / Math.max(width, height));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.round(width * scale));
+  canvas.height = Math.max(1, Math.round(height * scale));
+  const context = canvas.getContext('2d');
+  context.fillStyle = '#fff';
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  context.drawImage(bitmap, (bitmap.width - width) / 2, (bitmap.height - height) / 2, width, height,
+    0, 0, canvas.width, canvas.height);
+  bitmap.close();
+  const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', .86));
+  if(!blob) throw new Error('Impossibile preparare l’immagine.');
+  return new File([blob], 'foto.jpg', {type:'image/jpeg'});
+}
+
+async function saveAvatar(prepare, message){
+  if(!currentAccount || savingAvatar) return;
+  savingAvatar = true;
+  setBusy($('#changeAvatarButton'), true);
+  setBusy($('#removeAvatarButton'), true);
+  try {
+    await stadiumApi.setAvatar(await prepare(), currentAccount.avatarPath);
+    await enterAccount();
+    toast(message);
+  } catch(error) {
+    console.error('Foto profilo non salvata:', error.cause || error);
+    toast(error.message);
+  } finally {
+    savingAvatar = false;
+    setBusy($('#changeAvatarButton'), false);
+    setBusy($('#removeAvatarButton'), false);
+  }
+}
+let savingAvatar = false;
+
+function changeAvatar(event){
+  const file = event.target.files[0];
+  event.target.value = '';
+  if(file) saveAvatar(() => preparePhoto(file, 512, true), 'Foto profilo aggiornata');
+}
+
+function removeAvatar(){
+  if(confirm('Rimuovere la foto profilo?')) saveAvatar(async () => null, 'Foto profilo rimossa');
 }
 
 function formatPostTime(value){
@@ -3592,7 +3767,7 @@ function renderPublishedPosts(status = ''){
     <article class="card post-feed-card feed-card">
       <div class="post-feed-head">
         <div class="post-feed-author">
-          <div class="post-avatar">${escapePostHtml(initialsOf(personName(post.author)))}</div>
+          <div class="post-avatar${post.author?.avatarUrl ? ' has-photo' : ''}">${avatarContent(personName(post.author), post.author?.avatarUrl)}</div>
           <div><div style="font-size:11px;font-weight:900">${escapePostHtml(personName(post.author))}</div><div style="font-size:8.5px;color:var(--muted);margin-top:2px">${escapePostHtml(formatPostTime(post.createdAt))}</div></div>
         </div>
         ${post.own ? `<div><button class="post-tool" onclick="editUserPost('${post.id}')">Modifica</button> <button class="post-tool" onclick="deleteUserPost('${post.id}')">Elimina</button></div>` : ''}
