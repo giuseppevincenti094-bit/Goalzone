@@ -198,6 +198,45 @@ globalThis.createStadiumApi = function(client){
     await removeFiles(rows.map(row => row.path));
   }
 
+  // ---- Seguiti ----
+
+  async function followInfo(userId){
+    const id = await currentUserId();
+    const [counts, mine] = await Promise.all([
+      run(client.rpc('follow_counts', {p_user:userId}), 'Impossibile caricare i follower.'),
+      run(client.from('follows').select('followed_id').eq('follower_id', id).eq('followed_id', userId), 'Impossibile caricare i follower.')
+    ]);
+    return {followers:Number(counts[0]?.followers || 0), following:Number(counts[0]?.following || 0), followed:mine.length > 0};
+  }
+
+  async function setFollowing(userId, follow){
+    const id = await currentUserId();
+    if(!follow){
+      await run(client.from('follows').delete().eq('follower_id', id).eq('followed_id', userId), 'Operazione non riuscita. Riprova.');
+      return;
+    }
+    const {error} = await client.from('follows').insert({followed_id:userId});
+    if(error?.code === '42501') throw new Error('Non puoi seguire questo utente.', {cause:error});
+    if(error && error.code !== '23505') fail(error, 'Operazione non riuscita. Riprova.');
+  }
+
+  // kind: 'followers' oppure 'following'. I profili diventati privati non compaiono.
+  async function listFollows(kind){
+    const id = await currentUserId();
+    const [mine, other] = kind === 'followers' ? ['followed_id', 'follower_id'] : ['follower_id', 'followed_id'];
+    const rows = await run(client.from('follows').select(`person:profiles!follows_${other}_fkey(${PROFILE})`)
+      .eq(mine, id).order('created_at', {ascending:false}).limit(200), 'Impossibile caricare l’elenco.');
+    const people = rows.map(row => row.person).filter(Boolean);
+    const urls = await signPaths(people.map(person => person.avatar_path));
+    return people.map(person => withAvatar(person, urls));
+  }
+
+  async function followedIds(){
+    const id = await currentUserId();
+    return (await run(client.from('follows').select('followed_id').eq('follower_id', id).limit(500),
+      'Impossibile caricare i seguiti.')).map(row => row.followed_id);
+  }
+
   // ---- Messaggi ----
 
   async function listConversations(){
@@ -251,14 +290,19 @@ globalThis.createStadiumApi = function(client){
     .order('position', {referencedTable:'attachments'})
     .limit(50);
 
-  // Ultimi post visibili della community e ultimi post propri, dal più recente.
+  // Ultimi post della community, propri e delle persone seguite, dal più recente.
   async function listPosts(){
     const id = await currentUserId();
-    const [feed, own] = await Promise.all([
+    const followed = await followedIds();
+    const lists = await Promise.all([
       run(postsQuery(), 'Impossibile caricare i post.'),
-      run(postsQuery().eq('author_id', id), 'Impossibile caricare i tuoi post.')
+      run(postsQuery().eq('author_id', id), 'Impossibile caricare i tuoi post.'),
+      followed.length ? run(postsQuery().in('author_id', followed), 'Impossibile caricare i post.') : []
     ]);
-    return toPosts([...feed, ...own.filter(post => !feed.some(item => item.id === post.id))], id);
+    const rows = [...new Map(lists.flat().map(post => [post.id, post])).values()]
+      .sort((a, b) => b.created_at.localeCompare(a.created_at));
+    const following = new Set(followed);
+    return (await toPosts(rows, id)).map(post => ({...post, followed:following.has(post.author?.id)}));
   }
 
   async function listPostsBy(authorId){
@@ -355,7 +399,7 @@ globalThis.createStadiumApi = function(client){
   return {
     client, signUp, signIn, signOut, resendConfirmation, requestPasswordReset, setPassword, loadAccount, updateAccount,
     listPosts, listPostsBy, searchProfiles, checkFile, savePost, deletePost, setLike, addComment,
-    getProfile, listConversations, listMessages, sendMessage, canMessage, isBlocked, setBlocked,
+    getProfile, followInfo, setFollowing, listFollows, listConversations, listMessages, sendMessage, canMessage, isBlocked, setBlocked,
     setAvatar, listStories, addStory, deleteStory, cleanExpiredStories
   };
 };

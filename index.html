@@ -1624,6 +1624,10 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
         <button class="btn-gold" onclick="openSignupScreen()">Modifica</button>
       </div>
       <div class="quick-actions">
+        <button class="btn-soft" onclick="openFollowList('followers')"><b id="ownFollowers">0</b> follower</button>
+        <button class="btn-soft" onclick="openFollowList('following')"><b id="ownFollowing">0</b> seguiti</button>
+      </div>
+      <div class="quick-actions">
         <button class="btn-soft" id="changeAvatarButton" onclick="$('#avatarInput').click()">📷 Cambia foto profilo</button>
         <button class="btn-soft" id="removeAvatarButton" onclick="removeAvatar()" hidden>Rimuovi foto</button>
         <button class="btn-soft" onclick="chooseStory()">➕ Aggiungi storia</button>
@@ -1820,6 +1824,7 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
           <div class="chat-head">
             <button class="btn-soft chat-back" style="padding:5px 10px" onclick="closeChat()" aria-label="Torna alle conversazioni">‹</button>
             <button id="chatHeadName" class="chat-head-name" style="border:none;background:none;color:inherit;text-align:left;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis" onclick="openPerson(activeChat?.userId)" title="Apri il profilo"></button>
+            <button class="btn-soft" style="padding:6px 10px" onclick="openPerson(activeChat?.userId)">👤 Vedi profilo</button>
           </div>
           <div id="chatMessages" class="chat-messages"></div>
           <div class="chat-composer">
@@ -1863,6 +1868,10 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
             <input id="postVideoInput" type="file" accept="video/*" multiple hidden onchange="handlePostAttachments(event,'video')">
           </div>
         </div>
+      </div>
+      <div class="search-tabs" style="max-width:320px">
+        <button class="search-tab on" id="feedAllTab" onclick="setFeedFilter('all')">Tutti</button>
+        <button class="search-tab" id="feedFollowedTab" onclick="setFeedFilter('followed')">Seguiti</button>
       </div>
       <div id="publishedPosts"></div>
       <div class="card feed-card stadium-card">
@@ -2211,7 +2220,7 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
 
 <!-- PROFILO DI UN ALTRO UTENTE -->
 <div id="personModal" class="modal" onclick="if(event.target===this)closePerson()">
-  <div class="card" style="padding:16px;width:100%;max-width:520px;max-height:86vh;overflow:auto">
+  <div class="card" style="padding:16px;width:100%;max-width:640px;height:86vh;overflow:auto">
     <div style="display:flex;justify-content:flex-end"><button class="btn-soft" style="padding:5px 10px" onclick="closePerson()" aria-label="Chiudi">✕</button></div>
     <div id="personContent"></div>
   </div>
@@ -2909,6 +2918,8 @@ function setProfileEditing(editing){
   $('#signupTermsRow').hidden = editing;
   ['#signupPassword','#signupPasswordConfirm'].forEach(id => $(id).closest('label').hidden = editing);
   $('#signupEmail').disabled = editing;
+  $('#signupBirthDate').disabled = editing && !!currentAccount?.birthDate;
+  $('#signupBirthDate').title = editing ? 'Per correggerla scrivi a info@thestadium.live' : '';
   if(!editing) $('#signupTitle').textContent = (stadiumTranslations[$('#stadiumLanguage').value] || stadiumTranslations.it).registerTitle;
   $('#signupSubmit').textContent = editing ? 'Salva profilo' : 'Crea account';
   $('#signupSubtitle').textContent = editing
@@ -2940,6 +2951,7 @@ function applyRegisteredProfile(account){
  loadUserPosts(account);
  refreshStories();
  refreshConversations();
+ refreshOwnFollows();
  stadiumApi.cleanExpiredStories().catch(error => console.error('Storie scadute non eliminate:', error.cause || error));
 }
 
@@ -3521,6 +3533,71 @@ setInterval(() => { if(!document.hidden) refreshConversations(); }, 20000);
 
 let openedPerson = null;
 
+async function refreshOwnFollows(){
+  if(!currentAccount) return;
+  try {
+    const info = await stadiumApi.followInfo(currentAccount.id);
+    $('#ownFollowers').textContent = info.followers;
+    $('#ownFollowing').textContent = info.following;
+  } catch(error) {
+    console.error('Impossibile caricare i follower:', error.cause || error);
+  }
+}
+
+async function openFollowList(kind){
+  const token = openedPerson = {};
+  const title = kind === 'followers' ? 'I tuoi follower' : 'Persone che segui';
+  const show = content => $('#personContent').innerHTML = `<div class="sec-title" style="margin-bottom:12px">${title}</div>${content}`;
+  const message = text => `<div style="padding:24px;text-align:center;color:var(--muted);font-size:13px">${escapePostHtml(text)}</div>`;
+  show(message('Caricamento…'));
+  $('#personModal').classList.add('open');
+  try {
+    const people = await stadiumApi.listFollows(kind);
+    if(token !== openedPerson) return;
+    show(`<div class="search-results">${people.map(person => `
+      <button class="search-result" onclick="openPerson('${person.id}')">${personRow(person)}<span style="color:var(--gold-deep)">›</span></button>`).join('')
+      || message(kind === 'followers' ? 'Non hai ancora follower.' : 'Non segui ancora nessuno.')}</div>`);
+  } catch(error) {
+    if(token === openedPerson) show(message(error.message));
+  }
+}
+
+async function toggleFollow(){
+  const token = openedPerson;
+  const button = $('#followButton');
+  setBusy(button, true);
+  try {
+    await stadiumApi.setFollowing(token.id, !token.follow.followed);
+    if(token === openedPerson){
+      token.follow = await stadiumApi.followInfo(token.id);
+      if(token === openedPerson) showFollow();
+    }
+    refreshOwnFollows();
+    refreshUserPosts();
+  } catch(error) {
+    console.error('Segui non aggiornato:', error.cause || error);
+    toast(error.message);
+  } finally {
+    setBusy(button, false);
+  }
+}
+
+function showFollow(){
+  const {followers, following, followed} = openedPerson.follow;
+  $('#personCounts').innerHTML = `<b>${followers}</b> follower • <b>${following}</b> seguiti`;
+  const button = $('#followButton');
+  if(!button) return;
+  button.textContent = followed ? '✓ Segui già' : '➕ Segui';
+  button.title = followed ? 'Smetti di seguire' : 'Segui';
+  button.className = followed ? 'btn-soft' : 'btn-gold';
+}
+
+function watchPersonStory(){
+  const index = storyGroups.findIndex(group => group.author.id === openedPerson.id);
+  closePerson();
+  if(index >= 0) openStory(index);
+}
+
 async function openPerson(id){
   if(!id || !currentAccount) return;
   closeStory();
@@ -3536,14 +3613,14 @@ async function openPerson(id){
   $('#personContent').innerHTML = message('Caricamento del profilo…');
   $('#personModal').classList.add('open');
   try {
-    const [person, posts, allowed, blocked] = await Promise.all([
-      stadiumApi.getProfile(id), stadiumApi.listPostsBy(id), stadiumApi.canMessage(id), stadiumApi.isBlocked(id)]);
+    const [person, posts, allowed, blocked, follow] = await Promise.all([
+      stadiumApi.getProfile(id), stadiumApi.listPostsBy(id), stadiumApi.canMessage(id), stadiumApi.isBlocked(id), stadiumApi.followInfo(id)]);
     if(token !== openedPerson) return;
     if(!person){
       $('#personContent').innerHTML = message('Questo profilo è privato o non esiste più.');
       return;
     }
-    Object.assign(token, {person, blocked});
+    Object.assign(token, {person, blocked, follow});
     const name = personName(person);
     const sport = person.sport ? person.sport[0].toUpperCase() + person.sport.slice(1) : '';
     const details = [sport, person.role, person.location].filter(Boolean).join(' • ');
@@ -3553,15 +3630,18 @@ async function openPerson(id){
         <div class="profile-avatar${person.avatarUrl ? ' has-photo' : ''}">${avatarContent(name, person.avatarUrl)}</div>
         <div style="min-width:0"><div class="profile-name" style="overflow-wrap:anywhere">${escapePostHtml(name)}</div>
           <div class="profile-meta">@${escapePostHtml(person.username)}</div>
-          ${details ? `<div class="profile-meta">${escapePostHtml(details)}</div>` : ''}</div>
+          ${details ? `<div class="profile-meta">${escapePostHtml(details)}</div>` : ''}
+          <div class="profile-meta" id="personCounts"></div></div>
       </div>
       <div class="quick-actions">
+        ${blocked ? '' : '<button id="followButton" class="btn-gold" onclick="toggleFollow()"></button>'}
         ${allowed ? '<button class="btn-gold" onclick="messagePerson()">✉️ Invia messaggio</button>' : ''}
-        <button class="btn-soft" onclick="toggleBlock()">${blocked ? 'Sblocca messaggi' : 'Blocca messaggi'}</button>
+        ${storyGroups.some(group => group.author.id === id) ? '<button class="btn-soft" onclick="watchPersonStory()">Guarda storia</button>' : ''}
+        <button class="btn-soft" onclick="toggleBlock()">${blocked ? 'Sblocca' : 'Blocca'}</button>
         <a class="btn-soft" href="${escapePostHtml(report)}">Segnala</a>
       </div>
       ${allowed || blocked ? '' : '<div style="font-size:12px;color:var(--muted);margin-bottom:10px">Questo utente non accetta messaggi.</div>'}
-      <div class="sec-title" style="margin:6px 0 8px">Post</div>` + (posts.map(post => `
+      <div class="sec-title" style="margin:6px 0 8px">Post (${posts.length})</div>` + (posts.map(post => `
       <article class="card feed-card">
         <div style="font-size:10px;color:var(--muted)">${escapePostHtml(formatPostTime(post.createdAt))}</div>
         ${post.text ? `<div style="font-size:12px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:5px">${escapePostHtml(post.text)}</div>` : ''}
@@ -3570,6 +3650,7 @@ async function openPerson(id){
           : `<img src="${escapePostHtml(item.url)}" alt="${escapePostHtml(item.name)}">`).join('')}</div>` : ''}
         <div style="font-size:10px;color:var(--muted);margin-top:8px">🤝 ${post.likes} • 💬 ${post.comments.length}</div>
       </article>`).join('') || message('Non ha ancora pubblicato post.'));
+    showFollow();
   } catch(error) {
     if(token !== openedPerson) return;
     console.error('Impossibile aprire il profilo:', error.cause || error);
@@ -3592,7 +3673,7 @@ function messagePerson(){
 
 async function toggleBlock(){
   const {id, blocked} = openedPerson;
-  if(!blocked && !confirm('Bloccare i messaggi con questo utente? Nessuno dei due potrà più scrivere all’altro.')) return;
+  if(!blocked && !confirm('Bloccare questo utente? Nessuno dei due potrà più scrivere all’altro né seguirlo.')) return;
   try {
     await stadiumApi.setBlocked(id, !blocked);
     toast(blocked ? 'Utente sbloccato' : 'Utente bloccato');
@@ -3771,6 +3852,7 @@ let userPostsAvailable = false;
 let userPostsRequest = 0;
 const pendingLikes = new Set();
 let postAuthor = {name:'', initials:''};
+let feedFilter = 'all';
 let editingPostId = null;
 let savingPost = false;
 let postDraftVersion = 0;
@@ -4034,8 +4116,17 @@ function renderPublishedPosts(status = ''){
         <button class="f-act" onclick="openPostShare('${post.id}')">↗ Condividi</button>
       </div>
     </article>`).join('');
-  $('#publishedPosts').innerHTML = markup(publishedUserPosts);
+  $('#publishedPosts').innerHTML = feedFilter === 'followed'
+    ? markup(publishedUserPosts.filter(post => post.followed)) || '<div class="card feed-card">Nessun post dalle persone che segui.</div>'
+    : markup(publishedUserPosts);
   $('#profilePosts').innerHTML = markup(publishedUserPosts.filter(post => post.own)) || '<div class="card feed-card">Non hai ancora pubblicato post.</div>';
+}
+
+function setFeedFilter(filter){
+  feedFilter = filter;
+  $('#feedAllTab').classList.toggle('on', filter === 'all');
+  $('#feedFollowedTab').classList.toggle('on', filter === 'followed');
+  if(userPostsAvailable) renderPublishedPosts();
 }
 
 async function likeUserPost(id){
@@ -5284,6 +5375,7 @@ function goTab(tab){
       profile.scrollIntoView({behavior:'smooth', block:'start'});
     }
     refreshUserPosts();
+    refreshOwnFollows();
     toast('Profilo Champion • ' + postAuthor.name);
   }
 }

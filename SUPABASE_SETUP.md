@@ -34,7 +34,8 @@ La migrazione crea:
 | `posts`, `post_attachments` | autore; utenti registrati se il profilo dell'autore è pubblico | autore |
 | `post_likes`, `post_comments` | chi può vedere il post | a proprio nome, sui post visibili |
 | `stories` | autore; utenti registrati per 24 ore se il profilo dell'autore è pubblico | autore |
-| `messages` | mittente e destinatario | verso chi accetta messaggi, massimo 20 al minuto |
+| `messages` | mittente e destinatario | verso chi accetta messaggi, mai tra maggiorenni e minorenni, massimo 20 al minuto |
+| `follows` | le proprie relazioni (degli altri solo i numeri) | verso profili pubblici |
 | `user_blocks` | chi ha bloccato | chi blocca |
 | bucket privato `post-media` (50 MB per file) | proprietario del file e chi può vedere il post, la storia o la foto profilo | nella propria cartella |
 

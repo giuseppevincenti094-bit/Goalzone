@@ -232,7 +232,7 @@ test('età minima: sotto i 14 anni registrazione e modifica respinte', async () 
   const { rows: [d] } = await db.query(
     "select (current_date - interval '14 years')::date::text as ok, (current_date - interval '14 years' + interval '1 day')::date::text as young");
   await denied(signUp(id, 'giovane', true, { birth_date: d.young }), '23514');
-  await denied(as(CARLA, 'update profile_private set birth_date = $2 where id = $1', [CARLA, d.young]), '23514');
+  await denied(as(CARLA, 'update profile_private set birth_date = $2 where id = $1', [CARLA, d.ok]));
   await signUp(id, 'giovane', true, { birth_date: d.ok });
   assert.equal((await as(id, 'select 1 from profile_private')).rows.length, 1);
 });
@@ -278,4 +278,35 @@ test('messaggi: privati, solo a chi accetta, con blocco e antispam', async () =>
 
   for (let i = 0; i < 19; i++) await send(CARLA, ANNA, `n${i}`);
   await denied(send(CARLA, ANNA), '54000');
+});
+
+test('messaggi: mai tra maggiorenni e minorenni', async () => {
+  const minor = '00000000-0000-4000-8000-0000000000e3';
+  const teen = '00000000-0000-4000-8000-0000000000e4';
+  const { rows: [{ d }] } = await db.query("select (current_date - interval '16 years')::date::text as d");
+  await signUp(minor, 'minore', true, { birth_date: d, allow_messages: true });
+  await signUp(teen, 'coetaneo', true, { birth_date: d, allow_messages: true });
+  const send = (from, to) => as(from, "insert into messages (recipient_id, text) values ($1, 'Ciao')", [to]);
+  await denied(send(ANNA, minor));
+  await denied(send(minor, ANNA));
+  await send(teen, minor);
+  await denied(as(CARLA, 'select is_adult($1)', [minor]));
+});
+
+test('segui: solo profili pubblici, numeri visibili ma non gli elenchi altrui', async () => {
+  const follow = (from, to) => as(from, 'insert into follows (followed_id) values ($1)', [to]);
+  const counts = async (user, of) => (await as(user, 'select * from follow_counts($1)', [of])).rows[0];
+  await follow(CARLA, ANNA);
+  await denied(follow(CARLA, ANNA), '23505');
+  await denied(follow(CARLA, BRUNO));
+  await denied(as(CARLA, 'insert into follows (follower_id, followed_id) values ($1, $2)', [BRUNO, ANNA]));
+  assert.deepEqual(await counts(BRUNO, ANNA), { followers: 1, following: 0 });
+  assert.equal(await counts(CARLA, BRUNO), undefined, 'profilo privato');
+  assert.equal((await as(BRUNO, 'select 1 from follows')).rows.length, 0);
+  assert.equal((await as(BRUNO, 'delete from follows')).affectedRows, 0);
+  await denied(as(null, 'select * from follow_counts($1)', [ANNA]));
+  await as(ANNA, 'insert into user_blocks (blocked_id) values ($1)', [CARLA]);
+  assert.deepEqual(await counts(ANNA, ANNA), { followers: 0, following: 0 });
+  await denied(follow(CARLA, ANNA));
+  await as(ANNA, 'delete from user_blocks');
 });
