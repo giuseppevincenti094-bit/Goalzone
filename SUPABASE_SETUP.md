@@ -36,6 +36,7 @@ La migrazione crea:
 | `stories` | autore; utenti registrati per 24 ore se il profilo dell'autore è pubblico | autore |
 | `messages` | mittente e destinatario | verso chi accetta messaggi, mai tra maggiorenni e minorenni, massimo 20 al minuto |
 | `follows` | le proprie relazioni (degli altri solo i numeri) | verso profili pubblici |
+| `live_streams` | autore; utenti registrati se attiva e di un profilo pubblico | autore maggiorenne |
 | `user_blocks` | chi ha bloccato | chi blocca |
 | bucket privato `post-media` (50 MB per file) | proprietario del file e chi può vedere il post, la storia o la foto profilo | nella propria cartella |
 

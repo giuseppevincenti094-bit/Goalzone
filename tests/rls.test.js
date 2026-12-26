@@ -310,3 +310,22 @@ test('segui: solo profili pubblici, numeri visibili ma non gli elenchi altrui', 
   await denied(follow(CARLA, ANNA));
   await as(ANNA, 'delete from user_blocks');
 });
+
+test('dirette: solo maggiorenni, solo YouTube o Twitch, una alla volta', async () => {
+  const minor = '00000000-0000-4000-8000-0000000000e3';
+  const live = (user, provider, ref) =>
+    as(user, "insert into live_streams (provider, video_ref, title) values ($1, $2, 'Finale')", [provider, ref]);
+  const count = async user => (await as(user, 'select 1 from live_streams')).rows.length;
+  await denied(live(minor, 'twitch', 'canale_prova'));
+  await denied(live(ANNA, 'youtube', 'https://male.example'), '23514');
+  await denied(live(ANNA, 'altro', 'canale_prova'), '23514');
+  await live(ANNA, 'youtube', 'dQw4w9WgXcQ');
+  await denied(live(ANNA, 'twitch', 'canale_prova'), '23505');
+  await live(BRUNO, 'twitch', 'canale_prova');
+  assert.equal(await count(CARLA), 1, 'non vede il profilo privato di Bruno');
+  await denied(as(null, 'select 1 from live_streams'));
+  assert.equal((await as(CARLA, 'update live_streams set ended_at = now()')).affectedRows, 0);
+  await denied(as(ANNA, "update live_streams set video_ref = 'aaaaaaaaaaa'"));
+  await as(ANNA, 'update live_streams set ended_at = now()');
+  assert.equal(await count(CARLA), 0);
+});

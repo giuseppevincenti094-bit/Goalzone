@@ -198,6 +198,52 @@ globalThis.createStadiumApi = function(client){
     await removeFiles(rows.map(row => row.path));
   }
 
+  // ---- Dirette (YouTube e Twitch) ----
+
+  // Ricava servizio e codice dal link; null se non è un indirizzo di YouTube o Twitch.
+  function parseLiveLink(text){
+    let url;
+    try { url = new URL(/^https?:\/\//i.test(text.trim()) ? text.trim() : 'https://' + text.trim()); } catch { return null; }
+    const host = url.hostname.toLowerCase().replace(/^(www|m)\./, '');
+    const parts = url.pathname.split('/').filter(Boolean);
+    if(host === 'youtu.be' || host === 'youtube.com'){
+      const ref = host === 'youtu.be' ? parts[0]
+        : parts[0] === 'watch' ? url.searchParams.get('v')
+        : ['live', 'embed', 'shorts'].includes(parts[0]) ? parts[1] : null;
+      return /^[A-Za-z0-9_-]{11}$/.test(ref || '') ? {provider:'youtube', ref} : null;
+    }
+    if(host === 'twitch.tv' && parts.length === 1){
+      const ref = parts[0].toLowerCase();
+      return /^[a-z0-9_]{3,25}$/.test(ref) ? {provider:'twitch', ref} : null;
+    }
+    return null;
+  }
+
+  async function listLives(){
+    const id = await currentUserId();
+    const rows = await run(client.from('live_streams')
+      .select(`id,author_id,provider,video_ref,title,started_at,author:profiles!live_streams_author_id_fkey${AUTHOR}`)
+      .is('ended_at', null).gt('started_at', new Date(Date.now() - 12 * 60 * 60 * 1000).toISOString())
+      .order('started_at', {ascending:false}).limit(30), 'Impossibile caricare le dirette.');
+    const urls = await signPaths(rows.map(row => row.author?.avatar_path));
+    return rows.filter(row => row.author).map(row => ({
+      id:row.id, own:row.author_id === id, author:withAvatar(row.author, urls), provider:row.provider,
+      ref:row.video_ref, title:row.title, startedAt:row.started_at}));
+  }
+
+  async function endLives(){
+    const id = await currentUserId();
+    await run(client.from('live_streams').update({ended_at:new Date().toISOString()})
+      .eq('author_id', id).is('ended_at', null), 'Impossibile terminare la diretta.');
+  }
+
+  async function startLive({provider, ref}, title){
+    await endLives(); // Ne resta attiva una sola per utente.
+    const {error} = await client.from('live_streams').insert({provider, video_ref:ref, title});
+    if(error?.code === '42501') throw new Error('Le dirette sono riservate ai maggiorenni.', {cause:error});
+    if(error) fail(error, 'Diretta non pubblicata. Riprova.');
+  }
+
   // ---- Seguiti ----
 
   async function followInfo(userId){
@@ -399,7 +445,7 @@ globalThis.createStadiumApi = function(client){
   return {
     client, signUp, signIn, signOut, resendConfirmation, requestPasswordReset, setPassword, loadAccount, updateAccount,
     listPosts, listPostsBy, searchProfiles, checkFile, savePost, deletePost, setLike, addComment,
-    getProfile, followInfo, setFollowing, listFollows, listConversations, listMessages, sendMessage, canMessage, isBlocked, setBlocked,
+    parseLiveLink, listLives, startLive, endLives, getProfile, followInfo, setFollowing, listFollows, listConversations, listMessages, sendMessage, canMessage, isBlocked, setBlocked,
     setAvatar, listStories, addStory, deleteStory, cleanExpiredStories
   };
 };

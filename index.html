@@ -1860,6 +1860,7 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
                 <button class="post-tool" onclick="document.getElementById('postVideoInput').click()">🎬 Video</button>
                 <button class="post-tool" onclick="addPostNote()">📝 Nota</button>
                 <button class="post-tool" onclick="openPostLocation()">📍 Luogo</button>
+                <button class="post-tool" id="goLiveButton" onclick="openGoLive()" hidden>🔴 Diretta</button>
               </div>
               <div>
                 <button id="cancelPostEdit" class="btn-soft" style="display:none" onclick="cancelPostEdit()">Annulla</button>
@@ -1871,6 +1872,7 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
           </div>
         </div>
       </div>
+      <div id="liveStreams"></div>
       <div class="search-tabs" style="max-width:320px">
         <button class="search-tab on" id="feedAllTab" onclick="setFeedFilter('all')">Tutti</button>
         <button class="search-tab" id="feedFollowedTab" onclick="setFeedFilter('followed')">Seguiti</button>
@@ -2244,6 +2246,19 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
       <a id="sponsorLink" class="btn-gold" target="_blank" rel="sponsored noopener noreferrer"></a>
     </div>
   </div>
+</div>
+
+<!-- AVVIO DI UNA DIRETTA -->
+<div id="goLiveModal" class="modal">
+  <form class="card" style="padding:18px;width:100%;max-width:440px" onsubmit="event.preventDefault();startLive()">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b style="font-size:16px">🔴 Vai in diretta</b>
+      <button type="button" class="btn-soft" style="padding:5px 10px" onclick="closeGoLive()" aria-label="Chiudi">✕</button></div>
+    <p style="font-size:13px;line-height:1.5;color:var(--muted)">Avvia la diretta su YouTube o Twitch, poi incolla qui il link. Riprendi altre persone solo con il loro consenso; per i minori serve quello dei genitori.</p>
+    <label class="signup-field">Titolo<input id="liveTitle" maxlength="120" placeholder="Finale del torneo"></label>
+    <label class="signup-field" style="margin-top:10px">Link<input id="liveLink" inputmode="url" autocapitalize="off" placeholder="https://youtube.com/live/… oppure https://twitch.tv/…"></label>
+    <div id="liveError" role="alert" style="min-height:18px;margin:8px 0;font-size:12px;color:var(--live)"></div>
+    <button id="liveSubmit" class="btn-gold" style="width:100%">Pubblica la diretta</button>
+  </form>
 </div>
 
 <!-- GLOBAL SEARCH MODAL -->
@@ -2729,6 +2744,9 @@ function leaveAccount(){
   adsAccountId = null;
   hideGoogleAds();
   closeSponsorBreak();
+  closeGoLive();
+  lives = [];
+  renderLives();
   conversations = [];
   closeChat();
   storyGroups = [];
@@ -2976,6 +2994,8 @@ function applyRegisteredProfile(account){
  refreshStories();
  refreshConversations();
  refreshOwnFollows();
+ $('#goLiveButton').hidden = !isAdult(account.birthDate);
+ refreshLives();
  if(account.id !== adsAccountId){ adsAccountId = account.id; showGoogleAds(account); }
  stadiumApi.cleanExpiredStories().catch(error => console.error('Storie scadute non eliminate:', error.cause || error));
 }
@@ -3476,6 +3496,7 @@ function openChampionFeed(){
     feed.scrollIntoView({behavior:'smooth', block:'start'});
   }
   refreshUserPosts();
+  refreshLives();
   toast('Champion Feed & Video Clip');
 }
 
@@ -3669,6 +3690,129 @@ setInterval(() => {
   refreshChat();
 }, 5000);
 setInterval(() => { if(!document.hidden) refreshConversations(); }, 20000);
+
+// ---- Dirette ----
+
+let lives = [];
+let playingLive = null;
+let livesRequest = 0;
+
+async function refreshLives(){
+  if(!currentAccount) return;
+  const request = ++livesRequest;
+  try {
+    const items = await stadiumApi.listLives();
+    if(request !== livesRequest || !currentAccount) return;
+    // Ridisegna solo se cambia qualcosa: altrimenti il video in corso ripartirebbe.
+    const changed = items.map(item => item.id).join() !== lives.map(item => item.id).join();
+    lives = items;
+    if(changed) renderLives();
+  } catch(error) {
+    console.error('Impossibile caricare le dirette:', error.cause || error);
+  }
+}
+
+function renderLives(){
+  if(!lives.some(item => item.id === playingLive)) playingLive = null;
+  $('#liveStreams').replaceChildren(...lives.map(live => {
+    const card = document.createElement('article');
+    card.className = 'card feed-card';
+    const name = personName(live.author);
+    const site = live.provider === 'youtube' ? 'YouTube' : 'Twitch';
+    const address = live.provider === 'youtube' ? `https://www.youtube.com/watch?v=${live.ref}` : `https://www.twitch.tv/${live.ref}`;
+    const report = `mailto:info@thestadium.live?subject=${encodeURIComponent('Segnalazione diretta di @' + live.author.username)}&body=${encodeURIComponent(address)}`;
+    card.innerHTML = `
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+        <div class="post-avatar${live.author.avatarUrl ? ' has-photo' : ''}">${avatarContent(name, live.author.avatarUrl)}</div>
+        <div style="flex:1;min-width:0;cursor:pointer" role="button" tabindex="0" onclick="openPerson('${live.author.id}')"><b style="font-size:13px">${escapePostHtml(name)}</b><div style="font-size:11px;color:var(--muted)">su ${site} • dalle ${escapePostHtml(new Date(live.startedAt).toLocaleTimeString('it-IT', {hour:'2-digit', minute:'2-digit'}))}</div></div>
+        <span class="badge-live"><span class="dot"></span>IN DIRETTA</span>
+      </div>
+      <div style="font-size:15px;font-weight:800;margin-bottom:10px;overflow-wrap:anywhere">${escapePostHtml(live.title)}</div>
+      <div class="live-player"></div>
+      <div class="quick-actions">
+        <a class="btn-soft" href="${escapePostHtml(address)}" target="_blank" rel="noopener noreferrer">Apri su ${site}</a>
+        ${live.own ? '<button class="btn-gold" onclick="endLive()">Termina diretta</button>' : `<a class="btn-soft" href="${escapePostHtml(report)}">Segnala</a>`}
+      </div>`;
+    const player = card.querySelector('.live-player');
+    // Twitch richiede almeno 400x300: sugli schermi più stretti si apre il suo sito.
+    const fits = live.provider === 'youtube' || $('#homeFeedSection').clientWidth >= 440;
+    if(playingLive === live.id && fits){
+      const frame = document.createElement('iframe');
+      frame.src = live.provider === 'youtube'
+        ? `https://www.youtube-nocookie.com/embed/${live.ref}?autoplay=1&playsinline=1`
+        : `https://player.twitch.tv/?channel=${live.ref}&parent=${location.hostname}`;
+      frame.title = `Diretta di ${name}`;
+      frame.allow = 'autoplay; fullscreen; encrypted-media; picture-in-picture';
+      frame.allowFullscreen = true;
+      frame.referrerPolicy = 'strict-origin-when-cross-origin';
+      frame.style.cssText = `display:block;width:100%;aspect-ratio:16/9;min-height:${live.provider === 'twitch' ? 300 : 200}px;border:0;border-radius:12px;background:#000`;
+      player.append(frame);
+    } else if(fits){
+      const button = document.createElement('button');
+      button.className = 'btn-gold';
+      button.style.cssText = 'width:100%;padding:22px;font-size:14px';
+      button.textContent = `▶ Guarda la diretta (carica contenuti di ${site})`;
+      button.onclick = () => { playingLive = live.id; renderLives(); };
+      player.append(button);
+    }
+    return card;
+  }));
+}
+
+function stopLivePlayer(){
+  if(!playingLive) return;
+  playingLive = null;
+  renderLives();
+}
+
+function openGoLive(){
+  $('#liveError').textContent = '';
+  $('#goLiveModal').classList.add('open');
+  $('#liveTitle').focus();
+}
+
+function closeGoLive(){
+  $('#goLiveModal').classList.remove('open');
+}
+
+async function startLive(){
+  const title = $('#liveTitle').value.trim();
+  const link = stadiumApi.parseLiveLink($('#liveLink').value);
+  const error = $('#liveError');
+  error.textContent = !title ? 'Scrivi un titolo'
+    : !link ? 'Link non valido. Usa il link di un video YouTube o di un canale Twitch.' : '';
+  if(error.textContent) return;
+  setBusy($('#liveSubmit'), true);
+  try {
+    await stadiumApi.startLive(link, title);
+    $('#liveTitle').value = '';
+    $('#liveLink').value = '';
+    closeGoLive();
+    toast('Diretta pubblicata');
+    await refreshLives();
+  } catch(failure) {
+    console.error('Diretta non pubblicata:', failure.cause || failure);
+    error.textContent = failure.message;
+  } finally {
+    setBusy($('#liveSubmit'), false);
+  }
+}
+
+async function endLive(){
+  if(!confirm('Terminare la diretta su STADIUM? Ricordati di chiuderla anche su YouTube o Twitch.')) return;
+  try {
+    await stadiumApi.endLives();
+    toast('Diretta terminata');
+  } catch(error) {
+    console.error('Diretta non terminata:', error.cause || error);
+    toast(error.message);
+  }
+  await refreshLives();
+}
+
+setInterval(() => {
+  if(!document.hidden && $('#homeFeedSection').style.display !== 'none') refreshLives();
+}, 30000);
 
 // ---- Profilo di un altro utente ----
 
@@ -5467,6 +5611,7 @@ function renderTournamentTab(tab){
 
 function goTab(tab){
   document.body.classList.toggle('in-messages', tab === 'messages');
+  stopLivePlayer();
   maybeSponsorBreak();
   document.querySelectorAll('.bnav').forEach(b => b.classList.remove('on'));
   const profile = document.getElementById('profileSection');
