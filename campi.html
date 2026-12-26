@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Stadium per i campi sportivi</title>
+<style>
+:root{--bg:#090A0C;--surface:#15171B;--line:#2b2e35;--text:#F5F5F2;--muted:#A5A7AC;--gold:#D6B56D}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,sans-serif;height:100dvh;display:flex;flex-direction:column}
+header,main,form,footer{width:100%;max-width:640px;margin:0 auto;padding:12px 16px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--line)}
+h1{font:700 19px/1.2 Georgia,serif;letter-spacing:.08em;margin:0}
+header small{display:block;color:var(--muted);font:13px system-ui;letter-spacing:0}
+select,input{font:inherit;color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-width:0}
+main{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:86%;padding:10px 14px;border-radius:16px;white-space:pre-wrap;overflow-wrap:anywhere}
+.bot{background:var(--surface);align-self:flex-start;border-bottom-left-radius:4px}
+.me{background:var(--gold);color:#15171B;align-self:flex-end;border-bottom-right-radius:4px}
+#choices{display:flex;flex-wrap:wrap;gap:8px}
+button,.link{font:600 15px system-ui;border:1px solid var(--gold);background:transparent;color:var(--gold);border-radius:999px;padding:10px 16px;min-height:44px;cursor:pointer;text-decoration:none}
+button.main,.link{background:var(--gold);color:#15171B}
+:focus-visible{outline:2px solid var(--text);outline-offset:2px}
+form{display:flex;gap:8px;border-top:1px solid var(--line)}
+form input{flex:1}
+footer{padding-top:0;font-size:12px;color:var(--muted)}
+footer a{color:inherit}
+</style>
+</head>
+<body>
+<header><h1>THE STADIUM<small id="subtitle"></small></h1>
+<select id="language" aria-label="Lingua / Language"><option value="it">Italiano</option><option value="en">English</option><option value="es">Español</option><option value="fr">Français</option><option value="pt">Português</option></select></header>
+<main id="log" aria-live="polite"></main>
+<form id="form"><input id="text" maxlength="300" autocomplete="off"><button class="main" id="send"></button></form>
+<footer><span id="note"></span> <a href="privacy.html">Privacy</a></footer>
+<script>
+// Assistente a risposte fisse per i gestori dei campi: non salva e non invia nulla da solo.
+// Il gestore spedisce la richiesta dal proprio telefono, quindi è lui a scrivere per primo.
+const EMAIL = 'info@thestadium.live';
+const WHATSAPP = ''; // Numero WhatsApp Business in formato internazionale, solo cifre. Vuoto = pulsante nascosto.
+
+const T = {
+it:{subtitle:'Assistente automatico per i campi',send:'Invia',placeholder:'Scrivi un messaggio',note:'Le tue risposte restano su questa pagina finché non le invii tu.',
+ hello:'Ciao! Sono l’assistente automatico di The Stadium, la community per chi vive lo sport. Come posso aiutarti?',
+ what:'Cos’è The Stadium?',whatA:'È un sito dove atleti, squadre, allenatori e tifosi pubblicano foto, video e storie, si seguono e si scrivono. Stiamo preparando il lancio.',
+ cost:'Quanto costa?',costA:'Creare un profilo è gratis. Se in futuro ci saranno servizi a pagamento, li vedrai prima di scegliere.',
+ why:'Cosa ci guadagna il mio campo?',whyA:'Puoi creare un profilo con il nome del campo, mostrare partite ed eventi e farti trovare da chi gioca. Non possiamo promettere un numero di clienti.',
+ join:'Proponi il tuo campo',person:'Parla con una persona',personA:'Scrivi a '+EMAIL+' e ti risponderà una persona.',
+ unknown:'Non ho una risposta sicura. Scegli un argomento qui sotto oppure scrivi a '+EMAIL+'.',
+ ask:['Come si chiama il campo?','In quale nazione si trova?','In quale città?','Per quali sport?','Come ti chiami e che ruolo hai?','Lascia un’email o un numero WhatsApp con prefisso (es. +39…).'],
+ labels:['Campo','Nazione','Città','Sport','Referente','Contatto'],bad:'Controlla: serve un’email valida o un numero con prefisso, per esempio +39…',
+ consent:'Confermi di essere maggiorenne, di rappresentare il campo e di voler essere ricontattato da The Stadium su questa proposta? Puoi cambiare idea quando vuoi.',yes:'Sì, confermo',no:'No, annulla',
+ cancelled:'Va bene, ho annullato e cancellato le risposte.',done:'Ecco il riepilogo. Premi un pulsante e poi invia il messaggio dal tuo telefono: senza quell’invio non riceviamo nulla.',
+ mail:'Invia per email',wa:'Invia su WhatsApp',restart:'Ricomincia',subject:'Proposta campo',agreed:'Consenso a essere ricontattato: sì',
+ keys:{cost:'cost|prezz|gratis|pag',person:'person|umano|operator|email|telefon',join:'propon|iscri|registr|aderi|partecip',why:'guadagn|vantagg|benefic|perch',what:'cos|chi siete|stadium|funziona'}},
+en:{subtitle:'Automated assistant for venues',send:'Send',placeholder:'Write a message',note:'Your answers stay on this page until you send them.',
+ hello:'Hi! I’m the automated assistant of The Stadium, the community for people who live sport. How can I help?',
+ what:'What is The Stadium?',whatA:'It’s a site where athletes, teams, coaches and fans share photos, videos and stories, follow each other and send messages. We are preparing the launch.',
+ cost:'How much does it cost?',costA:'Creating a profile is free. If there are paid services in the future, you will see them before you choose.',
+ why:'What does my venue gain?',whyA:'You can create a profile with your venue’s name, show matches and events, and be found by people who play. We can’t promise a number of customers.',
+ join:'Suggest your venue',person:'Talk to a person',personA:'Write to '+EMAIL+' and a person will reply.',
+ unknown:'I don’t have a sure answer. Choose a topic below or write to '+EMAIL+'.',
+ ask:['What is the venue called?','Which country is it in?','Which city?','Which sports?','What is your name and role?','Leave an email or a WhatsApp number with country code (e.g. +44…).'],
+ labels:['Venue','Country','City','Sports','Contact person','Contact'],bad:'Please check: I need a valid email or a number with country code, for example +44…',
+ consent:'Do you confirm that you are an adult, that you represent the venue and that you want The Stadium to contact you about this proposal? You can change your mind at any time.',yes:'Yes, I confirm',no:'No, cancel',
+ cancelled:'All right, I cancelled it and deleted the answers.',done:'Here is the summary. Press a button, then send the message from your phone: we receive nothing until you do.',
+ mail:'Send by email',wa:'Send on WhatsApp',restart:'Start again',subject:'Venue proposal',agreed:'Consent to be contacted: yes',
+ keys:{cost:'cost|price|free|pay',person:'person|human|agent|email|phone',join:'join|sign|regist|suggest',why:'gain|benefit|why|advantage',what:'what|who|stadium|work'}},
+es:{subtitle:'Asistente automático para campos',send:'Enviar',placeholder:'Escribe un mensaje',note:'Tus respuestas se quedan en esta página hasta que las envíes.',
+ hello:'¡Hola! Soy el asistente automático de The Stadium, la comunidad para quienes viven el deporte. ¿Cómo puedo ayudarte?',
+ what:'¿Qué es The Stadium?',whatA:'Es un sitio donde deportistas, equipos, entrenadores y aficionados publican fotos, vídeos e historias, se siguen y se escriben. Estamos preparando el lanzamiento.',
+ cost:'¿Cuánto cuesta?',costA:'Crear un perfil es gratis. Si en el futuro hay servicios de pago, los verás antes de elegir.',
+ why:'¿Qué gana mi campo?',whyA:'Puedes crear un perfil con el nombre del campo, mostrar partidos y eventos y dejar que te encuentre quien juega. No podemos prometer un número de clientes.',
+ join:'Propón tu campo',person:'Hablar con una persona',personA:'Escribe a '+EMAIL+' y te responderá una persona.',
+ unknown:'No tengo una respuesta segura. Elige un tema abajo o escribe a '+EMAIL+'.',
+ ask:['¿Cómo se llama el campo?','¿En qué país está?','¿En qué ciudad?','¿Para qué deportes?','¿Cómo te llamas y cuál es tu función?','Deja un correo o un número de WhatsApp con prefijo (ej. +54…).'],
+ labels:['Campo','País','Ciudad','Deportes','Responsable','Contacto'],bad:'Revisa: hace falta un correo válido o un número con prefijo, por ejemplo +54…',
+ consent:'¿Confirmas que eres mayor de edad, que representas al campo y que quieres que The Stadium te contacte sobre esta propuesta? Puedes cambiar de idea cuando quieras.',yes:'Sí, confirmo',no:'No, cancelar',
+ cancelled:'De acuerdo, lo he cancelado y he borrado las respuestas.',done:'Este es el resumen. Pulsa un botón y envía el mensaje desde tu teléfono: sin ese envío no recibimos nada.',
+ mail:'Enviar por correo',wa:'Enviar por WhatsApp',restart:'Empezar de nuevo',subject:'Propuesta de campo',agreed:'Consentimiento para ser contactado: sí',
+ keys:{cost:'cuest|preci|gratis|pag',person:'person|humano|agente|correo|tel',join:'prop[oó]n|inscri|regist|unir',why:'gan|ventaj|benefic|por qu',what:'qu|stadium|funciona'}},
+fr:{subtitle:'Assistant automatique pour les terrains',send:'Envoyer',placeholder:'Écrivez un message',note:'Vos réponses restent sur cette page tant que vous ne les envoyez pas.',
+ hello:'Bonjour ! Je suis l’assistant automatique de The Stadium, la communauté de ceux qui vivent le sport. Comment puis-je vous aider ?',
+ what:'Qu’est-ce que The Stadium ?',whatA:'C’est un site où sportifs, équipes, entraîneurs et supporters publient photos, vidéos et stories, se suivent et s’écrivent. Nous préparons le lancement.',
+ cost:'Combien ça coûte ?',costA:'Créer un profil est gratuit. Si des services payants arrivent plus tard, vous les verrez avant de choisir.',
+ why:'Qu’est-ce que mon terrain y gagne ?',whyA:'Vous pouvez créer un profil au nom du terrain, montrer matchs et événements et être trouvé par ceux qui jouent. Nous ne pouvons pas promettre un nombre de clients.',
+ join:'Proposer votre terrain',person:'Parler à une personne',personA:'Écrivez à '+EMAIL+' et une personne vous répondra.',
+ unknown:'Je n’ai pas de réponse sûre. Choisissez un sujet ci-dessous ou écrivez à '+EMAIL+'.',
+ ask:['Comment s’appelle le terrain ?','Dans quel pays se trouve-t-il ?','Dans quelle ville ?','Pour quels sports ?','Quel est votre nom et votre rôle ?','Laissez un e-mail ou un numéro WhatsApp avec indicatif (ex. +221…).'],
+ labels:['Terrain','Pays','Ville','Sports','Responsable','Contact'],bad:'Vérifiez : il faut un e-mail valide ou un numéro avec indicatif, par exemple +221…',
+ consent:'Confirmez-vous être majeur, représenter le terrain et vouloir être recontacté par The Stadium au sujet de cette proposition ? Vous pouvez changer d’avis à tout moment.',yes:'Oui, je confirme',no:'Non, annuler',
+ cancelled:'D’accord, j’ai annulé et effacé les réponses.',done:'Voici le résumé. Appuyez sur un bouton, puis envoyez le message depuis votre téléphone : sans cet envoi, nous ne recevons rien.',
+ mail:'Envoyer par e-mail',wa:'Envoyer sur WhatsApp',restart:'Recommencer',subject:'Proposition de terrain',agreed:'Accord pour être recontacté : oui',
+ keys:{cost:'co[uû]t|prix|gratuit|pay',person:'person|humain|agent|mail|t[eé]l',join:'propos|inscri|rejoin',why:'gagn|avantag|b[eé]n[eé]f|pourquoi',what:'qu|stadium|marche'}},
+pt:{subtitle:'Assistente automático para campos',send:'Enviar',placeholder:'Escreva uma mensagem',note:'As suas respostas ficam nesta página até você as enviar.',
+ hello:'Olá! Sou o assistente automático da The Stadium, a comunidade de quem vive o esporte. Como posso ajudar?',
+ what:'O que é a The Stadium?',whatA:'É um site onde atletas, equipes, treinadores e torcedores publicam fotos, vídeos e stories, se seguem e trocam mensagens. Estamos preparando o lançamento.',
+ cost:'Quanto custa?',costA:'Criar um perfil é grátis. Se no futuro houver serviços pagos, você os verá antes de escolher.',
+ why:'O que o meu campo ganha?',whyA:'Você pode criar um perfil com o nome do campo, mostrar jogos e eventos e ser encontrado por quem joga. Não podemos prometer um número de clientes.',
+ join:'Proponha o seu campo',person:'Falar com uma pessoa',personA:'Escreva para '+EMAIL+' e uma pessoa responderá.',
+ unknown:'Não tenho uma resposta segura. Escolha um tema abaixo ou escreva para '+EMAIL+'.',
+ ask:['Como se chama o campo?','Em que país fica?','Em que cidade?','Para quais esportes?','Qual é o seu nome e a sua função?','Deixe um e-mail ou um número de WhatsApp com código do país (ex. +55…).'],
+ labels:['Campo','País','Cidade','Esportes','Responsável','Contato'],bad:'Verifique: é preciso um e-mail válido ou um número com código do país, por exemplo +55…',
+ consent:'Você confirma que é maior de idade, que representa o campo e que quer ser contatado pela The Stadium sobre esta proposta? Pode mudar de ideia quando quiser.',yes:'Sim, confirmo',no:'Não, cancelar',
+ cancelled:'Tudo bem, cancelei e apaguei as respostas.',done:'Aqui está o resumo. Toque num botão e envie a mensagem do seu telefone: sem esse envio não recebemos nada.',
+ mail:'Enviar por e-mail',wa:'Enviar pelo WhatsApp',restart:'Recomeçar',subject:'Proposta de campo',agreed:'Consentimento para contato: sim',
+ keys:{cost:'cust|pre[cç]|gr[aá]tis|pag',person:'pessoa|humano|atendente|mail|telef',join:'propo|inscr|regist|particip',why:'ganh|vantag|benef|por qu',what:'que|stadium|funciona'}}
+};
+
+const $ = id => document.getElementById(id);
+const wanted = new URLSearchParams(location.search).get('lang') || (navigator.language || 'en').slice(0, 2);
+let language = T[wanted] ? wanted : 'en';
+let answers = null; // null = nessuna proposta in corso
+
+function say(text, mine){
+  const bubble = document.createElement('div');
+  bubble.className = 'msg ' + (mine ? 'me' : 'bot');
+  bubble.textContent = text;
+  $('choices')?.remove();
+  $('log').append(bubble);
+  $('log').scrollTop = $('log').scrollHeight;
+}
+
+function choices(...items){
+  const row = document.createElement('div');
+  row.id = 'choices';
+  for(const [label, action] of items){
+    const item = document.createElement(typeof action === 'string' ? 'a' : 'button');
+    item.textContent = label;
+    if(typeof action === 'string'){
+      item.className = 'link'; item.href = action;
+      if(action.startsWith('https:')){ item.target = '_blank'; item.rel = 'noopener noreferrer'; }
+    } else item.onclick = () => { say(label, true); action(); };
+    row.append(item);
+  }
+  $('log').append(row);
+  $('log').scrollTop = $('log').scrollHeight;
+}
+
+function menu(){
+  const t = T[language];
+  choices([t.join, start], ...['what', 'why', 'cost', 'person'].map(topic => [t[topic], () => reply(topic)]));
+}
+
+function reply(topic){
+  say(T[language][topic + 'A']);
+  menu();
+}
+
+function start(){
+  answers = [];
+  say(T[language].ask[0]);
+}
+
+const validContact = text => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(text) || /^\+[1-9]\d{7,14}$/.test(text.replace(/[\s().-]/g, ''));
+
+function receive(text){
+  const t = T[language];
+  say(text, true);
+  if(!answers){
+    const topic = Object.keys(t.keys).find(key => new RegExp('(^|[^\\p{L}])(' + t.keys[key] + ')', 'iu').test(text));
+    if(topic === 'join') return start();
+    if(topic) return reply(topic);
+    say(t.unknown);
+    return menu();
+  }
+  if(answers.length === t.ask.length) return askConsent();
+  if(answers.length === t.ask.length - 1 && !validContact(text)) return say(t.bad);
+  answers.push(text);
+  if(answers.length < t.ask.length) say(t.ask[answers.length]);
+  else askConsent();
+}
+
+function askConsent(){
+  const t = T[language];
+  say(t.consent);
+  choices([t.yes, finish], [t.no, () => { answers = null; say(t.cancelled); menu(); }]);
+}
+
+function finish(){
+  const t = T[language];
+  const summary = [...t.labels.map((label, i) => `${label}: ${answers[i]}`), t.agreed].join('\n');
+  answers = null;
+  say(t.done);
+  say(summary);
+  const body = encodeURIComponent('The Stadium\n' + summary);
+  const items = [[t.mail, `mailto:${EMAIL}?subject=${encodeURIComponent(t.subject)}&body=${body}`]];
+  if(/^\d{8,15}$/.test(WHATSAPP)) items.unshift([t.wa, `https://wa.me/${WHATSAPP}?text=${body}`]);
+  choices(...items, [t.restart, menu]);
+}
+
+function open(){
+  const t = T[language];
+  document.documentElement.lang = language;
+  $('language').value = language;
+  $('subtitle').textContent = t.subtitle;
+  $('send').textContent = t.send;
+  $('text').placeholder = t.placeholder;
+  $('text').setAttribute('aria-label', t.placeholder);
+  $('note').textContent = t.note;
+  $('log').replaceChildren();
+  answers = null;
+  say(t.hello);
+  menu();
+}
+
+$('language').onchange = event => { language = event.target.value; open(); };
+$('form').onsubmit = event => {
+  event.preventDefault();
+  const text = $('text').value.trim();
+  if(!text) return;
+  $('text').value = '';
+  receive(text);
+};
+open();
+</script>
+</body>
+</html>

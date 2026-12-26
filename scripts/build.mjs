@@ -37,7 +37,7 @@ if (import.meta.main ?? process.argv[1]?.endsWith('build.mjs')) {
   for (const file of legal) checkLegal(readFileSync(file, 'utf8'), file, process.env);
   rmSync('dist', { recursive: true, force: true });
   mkdirSync('dist');
-  for (const file of ['index.html', 'supabase-api.js', 'supabase-config.js', ...legal]) copyFileSync(file, `dist/${file}`);
+  for (const file of ['index.html', 'supabase-api.js', 'supabase-config.js', 'campi.html', ...legal]) copyFileSync(file, `dist/${file}`);
   if (config) writeFileSync('dist/supabase-config.js', config);
   console.log(config ? 'dist/ creata con la configurazione delle variabili d’ambiente' : 'dist/ creata con supabase-config.js del repository');
 }
