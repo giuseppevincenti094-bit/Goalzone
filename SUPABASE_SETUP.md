@@ -1,187 +1,54 @@
-# 🚀 Setup Supabase - Goalzone
+# Configurazione Supabase
 
-Supabase è stato collegato correttamente al tuo progetto Goalzone!
+L'app è statica e parla con Supabase dal browser con la sola chiave pubblicabile. I dati sono protetti dalle policy RLS. Non inserire mai nel repository, in Vercel o nel frontend una chiave `sb_secret_…` o `service_role`.
 
-## ✅ File Creati
+## File
 
-1. **`supabase-config.js`** - Configurazione e funzioni API per Supabase
-2. **`package.json`** - Dipendenze del progetto
-3. **`.env.local`** - Variabili d'ambiente (credenziali Supabase)
-4. **`test-supabase.html`** - Pagina di test per verificare la connessione
+| File | Contenuto |
+|---|---|
+| `supabase-config.js` | URL e chiave pubblicabile del progetto usato dall'app |
+| `supabase-api.js` | Accesso, profili, post e file |
+| `supabase/migrations/` | Tabelle, funzioni, policy e bucket |
+| `supabase/config.toml` | Solo per lo stack locale (`supabase start`) |
+| `test-supabase.html` | Diagnostica in sola lettura, non pubblicata su Vercel |
 
-## 🔗 Cosa è stato collegato
+## 1. Applicare la migrazione
 
-### 🔐 Autenticazione
-- ✅ Registrazione utenti (`signUp`)
-- ✅ Login (`signIn`)
-- ✅ Logout (`signOut`)
-- ✅ Verifica utente corrente (`getCurrentUser`)
+Applicala prima a un progetto di sviluppo e solo dopo i test a quello di produzione:
 
-### 📊 Database
-- ✅ Lettura dati (`readData`)
-- ✅ Inserimento dati (`insertData`)
-- ✅ Aggiornamento dati (`updateData`)
-- ✅ Eliminazione dati (`deleteData`)
-
-### 📁 Storage
-- ✅ Caricamento file (`uploadFile`)
-- ✅ Download file (`downloadFile`)
-- ✅ Eliminazione file (`deleteFile`)
-- ✅ URL pubblico (`getPublicUrl`)
-
----
-
-## 🧪 Come Testare
-
-1. **Apri il file di test:**
-   ```bash
-   cd /workspaces/Goalzone
-   npm run dev
-   ```
-   Poi visita: `http://localhost:3000/test-supabase.html`
-
-2. **Nel browser, clicca i pulsanti per testare:**
-   - ✅ Connessione Supabase
-   - ✅ Registrazione
-   - ✅ Database
-   - ✅ Utente Loggato
-
----
-
-## 📚 Come Usare nelle tue Pagine
-
-### Registrazione
-```javascript
-const result = await window.supabaseApi.signUp(
-  'user@example.com',
-  'Password123',
-  { firstName: 'Mario', lastName: 'Rossi' }
-);
-
-if (result.success) {
-  console.log('✅ Registrato:', result.data.user);
-} else {
-  console.log('❌ Errore:', result.error);
-}
+```bash
+npx supabase login
+npx supabase link --project-ref <ref-del-progetto>
+npx supabase db push --dry-run
+npx supabase db push
 ```
 
-### Login
-```javascript
-const result = await window.supabaseApi.signIn(
-  'user@example.com',
-  'Password123'
-);
+Controlla sempre il `project-ref` prima di `db push`. Non usare `supabase config push`: applicherebbe al progetto remoto gli indirizzi locali di `config.toml`.
 
-if (result.success) {
-  console.log('✅ Loggato');
-} else {
-  console.log('❌ Errore:', result.error);
-}
-```
+La migrazione crea:
 
-### Leggere dal Database
-```javascript
-const result = await window.supabaseApi.readData('tournaments', {
-  limit: 10,
-  order: { column: 'created_at', ascending: false }
-});
+| Oggetto | Lettura | Scrittura |
+|---|---|---|
+| `profiles` | proprietario; utenti registrati se il profilo è pubblico | proprietario |
+| `profile_private` (nascita, città, preferenze) | solo proprietario | proprietario |
+| `posts`, `post_attachments` | autore; utenti registrati se il profilo dell'autore è pubblico | autore |
+| `post_likes`, `post_comments` | chi può vedere il post | a proprio nome, sui post visibili |
+| bucket privato `post-media` (50 MB per file) | proprietario del file e chi può vedere il post | nella propria cartella |
 
-if (result.success) {
-  console.log('Tornei:', result.data);
-}
-```
+Chi non ha fatto l'accesso non legge né scrive alcuna tabella: può solo verificare se uno username è libero. Il profilo viene creato da un trigger alla registrazione.
 
-### Inserire nel Database
-```javascript
-const result = await window.supabaseApi.insertData('tournaments', {
-  name: 'Torneo Calcio 2025',
-  sport: 'calcio',
-  description: 'Grande evento sportivo'
-});
+## 2. Autenticazione
 
-if (result.success) {
-  console.log('Torneo creato:', result.data);
-}
-```
+Nella dashboard, sezione **Authentication**:
 
-### Aggiornare Profilo
-```javascript
-const user = await window.supabaseApi.getCurrentUser();
+1. Provider **Email** attivo, con **Confirm email** attivo e password di almeno 8 caratteri.
+2. **URL Configuration > Site URL**: il dominio Vercel effettivo, per esempio `https://<dominio-effettivo>/`.
+3. **Redirect URLs**: `https://<dominio-effettivo>/**` e, nel progetto di sviluppo, `http://localhost:3000/**`.
 
-const result = await window.supabaseApi.updateUserProfile(user.id, {
-  firstName: 'Giuseppe',
-  lastName: 'Vincenti',
-  sport: 'calcio'
-});
-```
+Il dominio effettivo si legge in Vercel dopo il primo deploy. `goalzone.vercel.app` appartiene a un'altra app: non usarlo.
 
-### Caricare File
-```javascript
-const file = document.getElementById('fileInput').files[0];
+Il servizio email incluso in Supabase serve solo per le prove. Per inviare le conferme a utenti reali configura un server SMTP.
 
-const result = await window.supabaseApi.uploadFile(
-  'avatars',
-  `${user.id}/profile.jpg`,
-  file
-);
+## 3. Test
 
-if (result.success) {
-  const publicUrl = window.supabaseApi.getPublicUrl('avatars', `${user.id}/profile.jpg`);
-  console.log('Avatar URL:', publicUrl);
-}
-```
-
----
-
-## 🔑 Credenziali Salvate
-
-**URL Supabase:** `https://twfvwvfwcykyqlsaleyc.supabase.co`
-
-**Anon Key:** Salvata in `.env.local` (non condividere!)
-
----
-
-## ⚠️ Prossimi Passi
-
-1. **Crea le tabelle in Supabase:**
-   - `profiles` - Dati utente
-   - `tournaments` - Tornei
-   - `teams` - Squadre
-   - `posts` - Post/Feed
-   - `ecc.`
-
-2. **Crea i buckets di storage:**
-   - `avatars` - Foto profilo
-   - `tournament-photos` - Foto tornei
-   - `ecc.`
-
-3. **Integra nel tuo HTML:**
-   - Aggiungi le funzioni Supabase nei tuoi form
-   - Collega i dati del database alla UI
-
-4. **Rigenera le credenziali:**
-   - Va a Supabase > Project Settings > API > Regenerate
-   - Aggiorna `.env.local`
-
----
-
-## 🆘 Troubleshooting
-
-**Errore: "Supabase is not defined"**
-- Assicurati che il CDN Supabase sia caricato prima di `supabase-config.js`
-
-**Errore di autenticazione**
-- Verifica che le credenziali in `.env.local` siano corrette
-- Controlla in Supabase > Authentication > Policies
-
-**Tabelle non trovate**
-- Crea le tabelle in Supabase > SQL Editor
-- Assicurati di avere i permessi di accesso
-
----
-
-## 📞 Help
-
-Tutti i dettagli dell'API sono in `supabase-config.js`. Leggi i commenti per capire ogni funzione!
-
-Buon lavoro! 🚀
+`npm test` verifica le policy in locale. Per provare un progetto di **sviluppo** reale, crea due utenti fittizi già confermati con la stessa password e imposta le variabili `SUPABASE_TEST_*` elencate in `.env.example` nell'ambiente della shell (i file `.env` non vengono letti). Il test rifiuta il progetto indicato in `supabase-config.js`.
