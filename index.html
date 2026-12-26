@@ -2531,14 +2531,14 @@ async function loginExistingAccount(){
     setLoginError('Inserisci la password.', $('#loginPassword'));
     return;
   }
-  if(!window.goalzoneApi){
+  if(!window.stadiumApi){
     setLoginError('Servizio non raggiungibile. Controlla la rete e ricarica la pagina.');
     return;
   }
   clearLoginError();
   setBusy($('#loginSubmit'), true);
   try {
-    await goalzoneApi.signIn(email, password);
+    await stadiumApi.signIn(email, password);
     await enterAccount();
     toast('Accesso completato');
   } catch(error) {
@@ -2554,7 +2554,7 @@ async function resendConfirmationEmail(){
   if(!pendingConfirmationEmail) return;
   setBusy($('#resendConfirmation'), true);
   try {
-    await goalzoneApi.resendConfirmation(pendingConfirmationEmail, authRedirectUrl());
+    await stadiumApi.resendConfirmation(pendingConfirmationEmail, authRedirectUrl());
     toast('Se l’account è in attesa di conferma, riceverai una nuova email.');
   } catch(error) {
     console.error('Reinvio non riuscito:', error.cause || error);
@@ -2568,7 +2568,7 @@ async function resendConfirmationEmail(){
 function enterAccount(){
   enteringAccount ??= (async () => {
     try {
-      const account = await goalzoneApi.loadAccount();
+      const account = await stadiumApi.loadAccount();
       currentAccount = account;
       showAuthNotice('');
       $('#loginPassword').value = '';
@@ -2594,9 +2594,9 @@ function leaveAccount(){
 }
 
 async function logoutAccount(){
-  if(!window.goalzoneApi) return;
+  if(!window.stadiumApi) return;
   try {
-    await goalzoneApi.signOut();
+    await stadiumApi.signOut();
     toast('Disconnesso');
   } catch(error) {
     console.error('Uscita non riuscita:', error.cause || error);
@@ -2605,11 +2605,11 @@ async function logoutAccount(){
 }
 
 function initAccount(){
-  if(!window.goalzoneApi){
+  if(!window.stadiumApi){
     setLoginError('Servizio non raggiungibile. Controlla la rete e ricarica la pagina.');
     return;
   }
-  const redirect = goalzoneAuthRedirect;
+  const redirect = stadiumAuthRedirect;
   if(redirect.get('error')){
     showAuthNotice(redirect.get('error_code') === 'otp_expired'
       ? 'Il link di conferma è scaduto o già usato. Prova ad accedere: se serve potrai richiederne un altro.'
@@ -2617,7 +2617,7 @@ function initAccount(){
     history.replaceState(null, '', location.pathname + location.search);
   }
   // Le chiamate a Supabase non vanno fatte dentro la callback: si bloccherebbero a vicenda.
-  goalzoneApi.client.auth.onAuthStateChange((event, session) => setTimeout(async () => {
+  stadiumApi.client.auth.onAuthStateChange((event, session) => setTimeout(async () => {
     if(!session){
       if(currentAccount) leaveAccount();
       return;
@@ -2725,7 +2725,7 @@ async function completeSignup(){
    toast('Inserisci la città');
    return;
  }
- if(!window.goalzoneApi){
+ if(!window.stadiumApi){
    toast('Servizio non raggiungibile. Controlla la rete e ricarica la pagina.');
    return;
  }
@@ -2733,13 +2733,13 @@ async function completeSignup(){
  setBusy(button, true);
  try {
    if(profileEditing){
-     await goalzoneApi.updateAccount(account);
+     await stadiumApi.updateAccount(account);
      closeProfileEdit();
      await enterAccount();
      toast('Profilo aggiornato');
      return;
    }
-   const {needsConfirmation} = await goalzoneApi.signUp(account, $('#signupPassword').value, authRedirectUrl());
+   const {needsConfirmation} = await stadiumApi.signUp(account, $('#signupPassword').value, authRedirectUrl());
    $('#signupPassword').value = '';
    $('#signupPasswordConfirm').value = '';
    if(needsConfirmation){
@@ -3436,7 +3436,7 @@ async function refreshUserPosts(){
   if(!currentAccount) return;
   const request = ++userPostsRequest;
   try {
-    const posts = await goalzoneApi.listPosts();
+    const posts = await stadiumApi.listPosts();
     if(request !== userPostsRequest) return;
     publishedUserPosts = posts;
     userPostsAvailable = true;
@@ -3451,7 +3451,7 @@ async function refreshUserPosts(){
 
 function handlePostAttachments(event,type){
   [...event.target.files].slice(0,4).forEach(file => {
-    const problem = goalzoneApi.checkFile(file);
+    const problem = stadiumApi.checkFile(file);
     if(problem){
       toast(problem);
       return;
@@ -3512,7 +3512,7 @@ async function publishUserPost(){
   savingPost = true;
   setBusy($('#publishPostButton'), true);
   try {
-    await goalzoneApi.savePost({id, text, attachments:[...userPostAttachments]}, previous);
+    await stadiumApi.savePost({id, text, attachments:[...userPostAttachments]}, previous);
     if(version === postDraftVersion) resetPostDraft();
     toast(isEditing ? 'Post aggiornato' : 'Post pubblicato nel feed e nel profilo');
     await refreshUserPosts();
@@ -3573,7 +3573,7 @@ async function likeUserPost(id){
   pendingLikes.add(id);
   setLiked(liked);
   try {
-    await goalzoneApi.setLike(id, liked);
+    await stadiumApi.setLike(id, liked);
   } catch(error) {
     console.error('Mi piace non salvato:', error.cause || error);
     setLiked(!liked);
@@ -3609,7 +3609,7 @@ async function deleteUserPost(id){
   const post = publishedUserPosts.find(item => item.id === id && item.own);
   if(!post || savingPost || !confirm('Eliminare questo post?')) return;
   try {
-    await goalzoneApi.deletePost(post);
+    await stadiumApi.deletePost(post);
     if(editingPostId === id) resetPostDraft();
     toast('Post eliminato');
   } catch(error) {
@@ -3758,7 +3758,7 @@ async function postComment(){
     const postId = commentsPostId;
     inp.disabled = true;
     try {
-      await goalzoneApi.addComment(postId, v);
+      await stadiumApi.addComment(postId, v);
     } catch(error) {
       console.error('Commento non pubblicato:', error.cause || error);
       toast(error.message);

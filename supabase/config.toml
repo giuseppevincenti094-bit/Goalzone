@@ -2,7 +2,7 @@
 # ATTENZIONE: `supabase config push` applicherebbe questi valori al progetto
 # remoto. Non usarlo in produzione: Site URL e redirect remoti si impostano come
 # descritto in SUPABASE_SETUP.md.
-project_id = "goalzone"
+project_id = "the-stadium"
 
 [auth]
 site_url = "http://localhost:3000"

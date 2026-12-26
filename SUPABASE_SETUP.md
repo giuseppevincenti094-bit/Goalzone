@@ -45,7 +45,7 @@ Nella dashboard, sezione **Authentication**:
 2. **URL Configuration > Site URL**: il dominio Vercel effettivo, per esempio `https://<dominio-effettivo>/`.
 3. **Redirect URLs**: `https://<dominio-effettivo>/**` e, nel progetto di sviluppo, `http://localhost:3000/**`.
 
-Il dominio effettivo si legge in Vercel dopo il primo deploy. `goalzone.vercel.app` appartiene a un'altra app: non usarlo.
+Il dominio effettivo si legge in Vercel dopo il primo deploy. Non darlo per scontato dal nome del progetto.
 
 Il servizio email incluso in Supabase serve solo per le prove. Per inviare le conferme a utenti reali configura un server SMTP.
 

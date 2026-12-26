@@ -13,7 +13,7 @@ export function configSource(env) {
   if (!key.startsWith('sb_publishable_') && jwtRole(key) !== 'anon') {
     throw new Error('SUPABASE_PUBLISHABLE_KEY non è una chiave pubblicabile: non usare chiavi segrete nel frontend.');
   }
-  return `window.GOALZONE_SUPABASE = ${JSON.stringify({ url, publishableKey: key })};\n`;
+  return `window.STADIUM_SUPABASE = ${JSON.stringify({ url, publishableKey: key })};\n`;
 }
 
 function jwtRole(key) {

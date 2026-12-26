@@ -8,7 +8,7 @@ Applica la migrazione al progetto Supabase che userai (vedi [SUPABASE_SETUP.md](
 
 ## 1. Importare il repository
 
-In Vercel scegli **Add New > Project**, importa `giuseppevincenti094-bit/Goalzone` e lascia le impostazioni proposte. Il branch `main` va in Production, gli altri branch in Preview.
+In Vercel scegli **Add New > Project**, importa il repository dell'app e lascia le impostazioni proposte. Il branch `main` va in Production, gli altri branch in Preview.
 
 ## 2. Variabili d'ambiente
 
@@ -23,7 +23,7 @@ Usa il progetto di sviluppo per **Preview** e quello definitivo per **Production
 
 ## 3. Collegare il dominio
 
-Copia il dominio assegnato da Vercel e impostalo in Supabase come Site URL e redirect (vedi [SUPABASE_SETUP.md](SUPABASE_SETUP.md#2-autenticazione)). Non dare per scontato `goalzone.vercel.app`: appartiene a un'altra app.
+Copia il dominio assegnato da Vercel e impostalo in Supabase come Site URL e redirect (vedi [SUPABASE_SETUP.md](SUPABASE_SETUP.md#2-autenticazione)). Usa solo il dominio mostrato in Vercel, senza darlo per scontato.
 
 ## 4. Verifica
 

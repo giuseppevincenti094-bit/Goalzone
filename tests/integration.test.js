@@ -20,7 +20,7 @@ test('due utenti reali: post, allegati, like, commenti e isolamento',
 
     const connect = () => createClient(env.SUPABASE_TEST_URL, env.SUPABASE_TEST_PUBLISHABLE_KEY,
       { auth: { persistSession: false, autoRefreshToken: false } });
-    const [a, b] = [connect(), connect()].map(globalThis.createGoalzoneApi);
+    const [a, b] = [connect(), connect()].map(globalThis.createStadiumApi);
     const anon = connect();
 
     await assert.rejects(a.signIn(env.SUPABASE_TEST_EMAIL_A, 'password-errata'), /Email o password errata/);

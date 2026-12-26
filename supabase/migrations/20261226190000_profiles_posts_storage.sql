@@ -1,4 +1,4 @@
--- Goalzone / STADIUM: profili, post, allegati, like e commenti.
+-- The Stadium: profili, post, allegati, like e commenti.
 -- Solo aggiunte: non modifica né elimina oggetti o dati esistenti.
 
 -- ---------------------------------------------------------------------------

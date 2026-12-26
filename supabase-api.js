@@ -1,6 +1,6 @@
 // Accesso ai dati Supabase. Ogni metodo restituisce i dati oppure lancia un Error
 // con un messaggio già adatto all'utente (l'errore originale è in error.cause).
-globalThis.createGoalzoneApi = function(client){
+globalThis.createStadiumApi = function(client){
   const BUCKET = 'post-media';
   const MAX_FILE_BYTES = 50 * 1024 * 1024;
   const SIGNED_URL_SECONDS = 3600;
@@ -208,9 +208,9 @@ globalThis.createGoalzoneApi = function(client){
   };
 };
 
-if(globalThis.supabase && globalThis.GOALZONE_SUPABASE){
+if(globalThis.supabase && globalThis.STADIUM_SUPABASE){
   // Va letto prima di createClient, che elabora e ripulisce l'URL.
-  globalThis.goalzoneAuthRedirect = new URLSearchParams(location.hash.slice(1));
-  const {url, publishableKey} = globalThis.GOALZONE_SUPABASE;
-  globalThis.goalzoneApi = createGoalzoneApi(supabase.createClient(url, publishableKey));
+  globalThis.stadiumAuthRedirect = new URLSearchParams(location.hash.slice(1));
+  const {url, publishableKey} = globalThis.STADIUM_SUPABASE;
+  globalThis.stadiumApi = createStadiumApi(supabase.createClient(url, publishableKey));
 }
