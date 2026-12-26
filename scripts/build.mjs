@@ -1,7 +1,7 @@
 // Copia in dist/ i soli file dell'app. Se SUPABASE_URL e SUPABASE_PUBLISHABLE_KEY
 // sono impostate, sostituiscono i valori di supabase-config.js: così gli ambienti
 // Preview e Production possono usare progetti Supabase diversi.
-import { copyFileSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 
 export function configSource(env) {
   const url = env.SUPABASE_URL?.trim();
@@ -16,6 +16,13 @@ export function configSource(env) {
   return `window.STADIUM_SUPABASE = ${JSON.stringify({ url, publishableKey: key })};\n`;
 }
 
+// Impedisce di pubblicare in produzione informativa e termini incompleti.
+export function checkLegal(text, file, env) {
+  if (env.VERCEL_ENV === 'production' && text.includes('[DA COMPILARE')) {
+    throw new Error(`${file} contiene parti da compilare: completala prima di pubblicare.`);
+  }
+}
+
 function jwtRole(key) {
   try {
     return JSON.parse(Buffer.from(key.split('.')[1], 'base64url')).role;
@@ -26,9 +33,11 @@ function jwtRole(key) {
 
 if (import.meta.main ?? process.argv[1]?.endsWith('build.mjs')) {
   const config = configSource(process.env);
+  const legal = ['privacy.html', 'termini.html'];
+  for (const file of legal) checkLegal(readFileSync(file, 'utf8'), file, process.env);
   rmSync('dist', { recursive: true, force: true });
   mkdirSync('dist');
-  for (const file of ['index.html', 'supabase-api.js', 'supabase-config.js']) copyFileSync(file, `dist/${file}`);
+  for (const file of ['index.html', 'supabase-api.js', 'supabase-config.js', ...legal]) copyFileSync(file, `dist/${file}`);
   if (config) writeFileSync('dist/supabase-config.js', config);
   console.log(config ? 'dist/ creata con la configurazione delle variabili d’ambiente' : 'dist/ creata con supabase-config.js del repository');
 }

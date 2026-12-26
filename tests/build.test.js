@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { configSource } from '../scripts/build.mjs';
+import { checkLegal, configSource } from '../scripts/build.mjs';
 
 const url = 'https://esempio.supabase.co';
 const jwt = role => `x.${Buffer.from(JSON.stringify({ role })).toString('base64url')}.x`;
@@ -21,4 +21,11 @@ test('il frontend non contiene chiavi segrete', () => {
     const source = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
     assert.doesNotMatch(source, /sb_secret_[A-Za-z0-9]|eyJ[A-Za-z0-9_-]{20,}/, file);
   }
+});
+
+test('la produzione rifiuta informativa e termini incompleti', () => {
+  const draft = 'Titolare: [DA COMPILARE: nome]';
+  assert.throws(() => checkLegal(draft, 'privacy.html', { VERCEL_ENV: 'production' }), /da compilare/);
+  checkLegal(draft, 'privacy.html', { VERCEL_ENV: 'preview' });
+  checkLegal('Titolare: Nome', 'privacy.html', { VERCEL_ENV: 'production' });
 });

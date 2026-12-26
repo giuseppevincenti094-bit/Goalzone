@@ -409,6 +409,8 @@ button{cursor:pointer}
 .story-media{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
 .has-photo{position:relative;overflow:hidden}
 .has-photo>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit}
+/* Sezioni con dati dimostrativi, nascoste finché non esiste la funzione reale. */
+[data-demo]{display:none!important}
 .quick-actions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 12px}
 .story-name{display:block;font-size:12px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .story-meta{display:block;font-size:10px;font-weight:600;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
@@ -1430,7 +1432,7 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
         <label class="signup-consent"><input id="signupPrivacyProfile" type="checkbox" checked><div><b>Profilo pubblico</b>Nome, sport e attività possono essere visibili nella community.</div></label>
         <label class="signup-consent"><input id="signupPrivacyLocation" type="checkbox" checked><div><b>Posizione approssimativa</b>Mostra paese e città, non la posizione esatta.</div></label>
         <label class="signup-consent"><input id="signupPrivacyMessages" type="checkbox" checked><div><b>Messaggi diretti</b>Consenti agli utenti seguiti di contattarti.</div></label>
-        <label id="signupTermsRow" class="signup-consent"><input id="signupPrivacyTerms" type="checkbox"><div><b>Accettazione obbligatoria</b>Accetto termini di utilizzo, informativa privacy e trattamento dei dati.</div></label>
+        <label id="signupTermsRow" class="signup-consent"><input id="signupPrivacyTerms" type="checkbox"><div><b>Accettazione obbligatoria</b>Accetto i <a href="termini.html" target="_blank" rel="noopener" style="text-decoration:underline">termini di utilizzo</a> e ho letto l’<a href="privacy.html" target="_blank" rel="noopener" style="text-decoration:underline">informativa privacy</a>.</div></label>
         <div class="signup-actions"><button class="btn-soft" onclick="nextSignupStep(2)">Indietro</button><button type="button" id="signupSubmit" class="btn-gold" onclick="completeSignup()">Crea account</button></div>
       </section>
     </main>
@@ -1504,7 +1506,7 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
     </div>
 
     <div class="hud-btns">
-      <button class="points-indicator" onclick="openStadiumPoints()" title="Stadium Points">
+      <button data-demo class="points-indicator" onclick="openStadiumPoints()" title="Stadium Points">
         <span class="points-icon">🏆</span>
         <strong id="pointsAvailableHeader">3/3</strong>
         <span>POINTS</span>
@@ -1559,7 +1561,7 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
       </div>
     </div>
 
-    <div class="card mini-card">
+    <div data-demo class="card mini-card">
       <div class="rail-head" style="margin-bottom:8px">
         <div class="rail-title">👑 Portafoglio</div>
         <span class="rail-tag">Quote</span>
@@ -1579,7 +1581,7 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
     <section id="profileSection" class="profile-section">
       <div class="sec-head">
         <div class="sec-title">Il mio profilo</div>
-        <div class="sec-sub">ATLETA VERIFIED</div>
+        <div data-demo class="sec-sub">ATLETA VERIFIED</div>
       </div>
 
       <div class="profile-hero">
@@ -1588,8 +1590,8 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
           <div>
             <div class="profile-name-row">
               <div class="profile-name">Marcus Vance</div>
-              <span class="profile-metric points">🏆 <strong id="profileNamePoints">0</strong> punti</span>
-              <span class="profile-metric">👥 <strong id="profileNameFollowers">0</strong> follower</span>
+              <span data-demo class="profile-metric points">🏆 <strong id="profileNamePoints">0</strong> punti</span>
+              <span data-demo class="profile-metric">👥 <strong id="profileNameFollowers">0</strong> follower</span>
             </div>
             <div class="profile-meta">@marcusvance • Livello 42 • Italia</div>
           </div>
@@ -1605,7 +1607,7 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
       <input id="avatarInput" type="file" accept="image/*" hidden onchange="changeAvatar(event)">
       <input id="storyInput" type="file" accept="image/*,video/*" hidden onchange="publishStory(event)">
 
-      <div class="profile-grid">
+      <div data-demo class="profile-grid">
         <div class="card" style="padding:14px">
           <div class="rail-head" style="margin-bottom:4px">
             <div class="rail-title">Sport preferiti</div>
@@ -1632,7 +1634,7 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
         <div id="profilePosts"></div>
       </div>
 
-      <div class="card" style="padding:14px;margin-top:12px">
+      <div data-demo class="card" style="padding:14px;margin-top:12px">
         <div class="rail-head" style="margin-bottom:8px">
           <div class="rail-title">Achievement</div>
           <span class="rail-tag">6 / 18</span>
@@ -1647,7 +1649,7 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
         </div>
       </div>
 
-      <div class="card" style="padding:14px;margin-top:12px">
+      <div data-demo class="card" style="padding:14px;margin-top:12px">
         <div class="rail-head" style="margin-bottom:8px">
           <div class="rail-title">STADIUM Points</div>
           <span class="rail-tag" id="profilePointsBalance">3 / 3 oggi</span>
@@ -1666,6 +1668,8 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
       <div class="card profile-menu" style="padding:4px 14px;margin-top:12px">
         <button onclick="openNotifications()"><span>🔔 Notifiche</span><span>›</span></button>
         <button onclick="openSignupScreen()"><span>🔒 Privacy e sicurezza</span><span>›</span></button>
+        <button onclick="window.open('privacy.html','_blank','noopener')"><span>📄 Informativa privacy</span><span>›</span></button>
+        <button onclick="window.open('termini.html','_blank','noopener')"><span>📄 Termini di utilizzo</span><span>›</span></button>
         <div style="padding:12px 2px;border-bottom:1px solid var(--border)">
           <div style="font-size:11px;font-weight:900;margin-bottom:8px">Aspetto applicazione</div>
           <div class="theme-selector">
@@ -1886,7 +1890,7 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
       </div>
       <div class="ad-slot compact">
         <div class="ad-slot-media" id="adSlotOneMedia"></div>
-        <button class="ad-edit-button" onclick="editAdSlot(1)">Modifica</button>
+        <button data-demo class="ad-edit-button" onclick="editAdSlot(1)">Modifica</button>
         <div class="ad-slot-overlay">
           <span class="ad-sponsor" id="adSlotOneSponsor">SPONSOR PRINCIPALE</span>
           <div class="ad-title" id="adSlotOneTitle">Scopri la nuova stagione</div>
@@ -1904,7 +1908,7 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
       </div>
       <div class="ad-slot compact">
         <div class="ad-slot-media" id="adSlotTwoMedia"></div>
-        <button class="ad-edit-button" onclick="editAdSlot(2)">Modifica</button>
+        <button data-demo class="ad-edit-button" onclick="editAdSlot(2)">Modifica</button>
         <div class="ad-slot-overlay">
           <span class="ad-sponsor" id="adSlotTwoSponsor">PARTNER STADIUM</span>
           <div class="ad-title" id="adSlotTwoTitle">Allenati. Gioca. Vinci.</div>
@@ -4061,7 +4065,12 @@ function idempotencyKey(){
   return `sp-${Date.now()}-${Math.random().toString(36).slice(2)}`;
 }
 
+// Il server degli STADIUM Points non esiste ancora: per riattivarli servono le API
+// /api/stadium-points/* e la rimozione di data-demo dalle relative sezioni.
+const STADIUM_POINTS_ENABLED = false;
+
 async function loadStadiumPoints(){
+  if(!STADIUM_POINTS_ENABLED) return;
   try{
     const [statusRes, usersRes, tournamentsRes, profileRes] = await Promise.all([
       fetch('/api/stadium-points/status'),
@@ -4878,7 +4887,7 @@ function renderTournamentTab(tab){
         <div class="overview-card"><b>${data.played}</b><span>Giocate</span></div>
         <div class="overview-card"><b>${data.matches - data.played}</b><span>Da giocare</span></div>
       </div>
-      <div class="card" style="padding:14px;margin-top:12px">
+      <div data-demo class="card" style="padding:14px;margin-top:12px">
         <div class="rail-head" style="margin-bottom:8px">
           <div class="rail-title">Supporto community</div>
           <span class="rail-tag">STADIUM Points</span>
