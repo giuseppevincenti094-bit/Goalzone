@@ -420,6 +420,8 @@ button{cursor:pointer}
   .chat-composer input{font-size:16px}
 }
 .conversation-name{font-size:12px}.conversation-preview{font-size:11px}.chat-bubble{font-size:13px}.chat-head-name{font-size:14px}.chat-head{gap:8px}
+/* Google vieta gli annunci nelle schermate di messaggi privati. */
+.in-messages .google-ad{display:none!important}
 /* Sezioni con dati dimostrativi, nascoste finché non esiste la funzione reale. */
 [data-demo]{display:none!important}
 .quick-actions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 12px}
@@ -1927,10 +1929,10 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
         <div class="ad-slot-media" id="adSlotOneMedia"></div>
         <button data-demo class="ad-edit-button" onclick="editAdSlot(1)">Modifica</button>
         <div class="ad-slot-overlay">
-          <span class="ad-sponsor" id="adSlotOneSponsor">SPONSOR PRINCIPALE</span>
-          <div class="ad-title" id="adSlotOneTitle">Scopri la nuova stagione</div>
-          <div class="ad-text" id="adSlotOneText">Preparati per tornei, atleti e risultati in tutto il mondo.</div>
-          <div class="ad-actions"><button class="btn-gold" style="padding:6px 9px;font-size:9px" onclick="toast('Pubblicità aperta')">Scopri</button></div>
+          <span class="ad-sponsor" id="adSlotOneSponsor">SPAZIO DISPONIBILE</span>
+          <div class="ad-title" id="adSlotOneTitle">La tua pubblicità qui</div>
+          <div class="ad-text" id="adSlotOneText">Fai conoscere la tua attività agli sportivi di STADIUM: info@thestadium.live</div>
+          <div class="ad-actions"><a class="btn-gold" style="padding:6px 9px;font-size:11px" href="mailto:info@thestadium.live?subject=Pubblicit%C3%A0%20su%20STADIUM">Contattaci</a></div>
         </div>
       </div>
       <input id="adSlotOneImage" type="file" accept="image/*" hidden onchange="handleAdImage(event,1)">
@@ -1946,10 +1948,10 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
         <div class="ad-slot-media" id="adSlotTwoMedia"></div>
         <button data-demo class="ad-edit-button" onclick="editAdSlot(2)">Modifica</button>
         <div class="ad-slot-overlay">
-          <span class="ad-sponsor" id="adSlotTwoSponsor">PARTNER STADIUM</span>
-          <div class="ad-title" id="adSlotTwoTitle">Allenati. Gioca. Vinci.</div>
-          <div class="ad-text" id="adSlotTwoText">Le migliori attrezzature sportive sono pronte per il tuo prossimo torneo.</div>
-          <div class="ad-actions"><button class="btn-gold" style="padding:6px 9px;font-size:9px" onclick="toast('Partner aperto')">Scopri</button></div>
+          <span class="ad-sponsor" id="adSlotTwoSponsor">SPAZIO DISPONIBILE</span>
+          <div class="ad-title" id="adSlotTwoTitle">La tua pubblicità qui</div>
+          <div class="ad-text" id="adSlotTwoText">Fai conoscere la tua attività agli sportivi di STADIUM: info@thestadium.live</div>
+          <div class="ad-actions"><a class="btn-gold" style="padding:6px 9px;font-size:11px" href="mailto:info@thestadium.live?subject=Pubblicit%C3%A0%20su%20STADIUM">Contattaci</a></div>
         </div>
       </div>
       <input id="adSlotTwoImage" type="file" accept="image/*" hidden onchange="handleAdImage(event,2)">
@@ -2225,6 +2227,22 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
   <div class="card" style="padding:16px;width:100%;max-width:640px;height:86vh;overflow:auto">
     <div style="display:flex;justify-content:flex-end"><button class="btn-soft" style="padding:5px 10px" onclick="closePerson()" aria-label="Chiudi">✕</button></div>
     <div id="personContent"></div>
+  </div>
+</div>
+
+<!-- PAUSA PUBBLICITARIA (sponsor propri) -->
+<div id="sponsorBreak" class="modal" style="z-index:120" role="dialog" aria-modal="true" aria-labelledby="sponsorTitle">
+  <div class="card" style="padding:0;width:100%;max-width:420px;overflow:hidden">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px">
+      <b style="font-size:12px;letter-spacing:.08em">PUBBLICITÀ</b>
+      <button id="sponsorClose" class="btn-soft" style="padding:7px 12px" onclick="closeSponsorBreak()" disabled></button>
+    </div>
+    <div id="sponsorMedia"></div>
+    <div style="padding:16px">
+      <div id="sponsorTitle" style="font-size:20px;font-weight:900;margin-bottom:6px"></div>
+      <div id="sponsorText" style="font-size:13px;line-height:1.5;color:var(--muted);margin-bottom:14px"></div>
+      <a id="sponsorLink" class="btn-gold" target="_blank" rel="sponsored noopener noreferrer"></a>
+    </div>
   </div>
 </div>
 
@@ -2710,6 +2728,7 @@ function leaveAccount(){
   closePerson();
   adsAccountId = null;
   hideGoogleAds();
+  closeSponsorBreak();
   conversations = [];
   closeChat();
   storyGroups = [];
@@ -3277,9 +3296,9 @@ function openSearchedTournament(name){
   toast(`Torneo aperto: ${name}`);
 }
 
-let stadiumAdSlots = JSON.parse(localStorage.getItem('stadium_ad_slots') || 'null') || {
-  1:{sponsor:'SPONSOR PRINCIPALE',title:'Scopri la nuova stagione',text:'Preparati per tornei, atleti e risultati in tutto il mondo.',image:''},
-  2:{sponsor:'PARTNER STADIUM',title:'Allenati. Gioca. Vinci.',text:'Le migliori attrezzature sportive sono pronte per il tuo prossimo torneo.',image:''}
+let stadiumAdSlots = JSON.parse(localStorage.getItem('stadium_ad_slots_2') || 'null') || {
+  1:{sponsor:'SPAZIO DISPONIBILE',title:'La tua pubblicità qui',text:'Fai conoscere la tua attività agli sportivi di STADIUM: info@thestadium.live',image:''},
+  2:{sponsor:'SPAZIO DISPONIBILE',title:'La tua pubblicità qui',text:'Fai conoscere la tua attività agli sportivi di STADIUM: info@thestadium.live',image:''}
 };
 
 // Google AdSense: inserire l'ID editore (ca-pub-…) e i codici delle due unità
@@ -3333,6 +3352,70 @@ function hideGoogleAds(){
   });
 }
 
+// ---- Pausa pubblicitaria con sponsor propri ----
+// Non inserire qui annunci AdSense: Google li vieta nei pop-up.
+// Ogni sponsor: {title, text, button, link:'https://…', image:'https://…' o '', adultsOnly:false}
+const SPONSORS = [];
+const SPONSOR_EXAMPLE = {title:'La tua pubblicità qui', text:'Esempio di pausa pubblicitaria: compare solo nella versione di prova.',
+  button:'Contattaci', link:'mailto:info@thestadium.live', image:'', adultsOnly:false};
+const SPONSOR_INTERVAL = 5 * 60; // secondi di uso effettivo tra una pausa e l'altra
+const SPONSOR_SECONDS = 5;
+let secondsSinceSponsor = 0;
+let sponsorIndex = 0;
+let sponsorTimer = null;
+
+setInterval(() => { if(!document.hidden && currentAccount) secondsSinceSponsor++; }, 1000);
+
+function availableSponsors(){
+  const list = SPONSORS.filter(sponsor => !sponsor.adultsOnly || isAdult(currentAccount?.birthDate));
+  return list.length || !location.hostname.endsWith('.vercel.app') ? list : [SPONSOR_EXAMPLE];
+}
+
+// Chiamata solo ai cambi di schermata: non interrompe chi sta scrivendo o caricando.
+function maybeSponsorBreak(){
+  if(!currentAccount || secondsSinceSponsor < SPONSOR_INTERVAL || savingPost || publishingStory || savingAvatar) return;
+  if($('#postText').value.trim() || $('#chatInput').value.trim()) return;
+  showSponsorBreak();
+}
+
+function showSponsorBreak(){
+  const sponsors = availableSponsors();
+  if(!sponsors.length || $('#sponsorBreak').classList.contains('open')) return;
+  const sponsor = sponsors[sponsorIndex++ % sponsors.length];
+  secondsSinceSponsor = 0;
+  $('#sponsorTitle').textContent = sponsor.title;
+  $('#sponsorText').textContent = sponsor.text;
+  $('#sponsorLink').textContent = sponsor.button;
+  $('#sponsorLink').href = sponsor.link;
+  const image = document.createElement('img');
+  if(sponsor.image){
+    image.src = sponsor.image;
+    image.alt = '';
+    image.style.cssText = 'display:block;width:100%;max-height:45vh;object-fit:cover';
+  }
+  $('#sponsorMedia').replaceChildren(...(sponsor.image ? [image] : []));
+  const close = $('#sponsorClose');
+  let left = SPONSOR_SECONDS;
+  const tick = () => {
+    close.disabled = left > 0;
+    close.textContent = left > 0 ? `Continua tra ${left}` : 'Continua ✕';
+    if(left-- <= 0){
+      clearInterval(sponsorTimer);
+      close.focus();
+    }
+  };
+  clearInterval(sponsorTimer);
+  $('#sponsorBreak').classList.add('open');
+  tick();
+  sponsorTimer = setInterval(tick, 1000);
+}
+
+function closeSponsorBreak(){
+  clearInterval(sponsorTimer);
+  secondsSinceSponsor = 0;
+  $('#sponsorBreak').classList.remove('open');
+}
+
 function renderAdSlots(){
   [1,2].forEach(slot => {
     const data = stadiumAdSlots[slot];
@@ -3353,7 +3436,7 @@ function editAdSlot(slot){
   const text = prompt('Testo pubblicità',data.text);
   if(text === null) return;
   stadiumAdSlots[slot] = {...data,sponsor:title.trim()?sponsor.trim():data.sponsor,title:title.trim(),text:text.trim()};
-  localStorage.setItem('stadium_ad_slots',JSON.stringify(stadiumAdSlots));
+  localStorage.setItem('stadium_ad_slots_2',JSON.stringify(stadiumAdSlots));
   renderAdSlots();
   $(`#adSlot${slot===1?'One':'Two'}Image`).click();
   toast('Banner pubblicitario aggiornato');
@@ -3365,7 +3448,7 @@ function handleAdImage(event,slot){
   const reader = new FileReader();
   reader.onload = () => {
     stadiumAdSlots[slot].image = reader.result;
-    localStorage.setItem('stadium_ad_slots',JSON.stringify(stadiumAdSlots));
+    localStorage.setItem('stadium_ad_slots_2',JSON.stringify(stadiumAdSlots));
     renderAdSlots();
     toast('Immagine pubblicitaria aggiornata');
   };
@@ -3374,6 +3457,7 @@ function handleAdImage(event,slot){
 }
 
 function openChampionFeed(){
+  document.body.classList.remove('in-messages');
   const profile = document.getElementById('profileSection');
   const tournaments = document.getElementById('tournamentsSection');
   const messages = document.getElementById('messagesSection');
@@ -5382,6 +5466,8 @@ function renderTournamentTab(tab){
 }
 
 function goTab(tab){
+  document.body.classList.toggle('in-messages', tab === 'messages');
+  maybeSponsorBreak();
   document.querySelectorAll('.bnav').forEach(b => b.classList.remove('on'));
   const profile = document.getElementById('profileSection');
   const tournaments = document.getElementById('tournamentsSection');
