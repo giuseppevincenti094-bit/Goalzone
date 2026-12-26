@@ -56,6 +56,7 @@ globalThis.createStadiumApi = function(client){
         first_name:account.firstName, last_name:account.lastName, birth_date:account.birthDate,
         sport:account.sport, country:account.country, city:account.city, role:account.role,
         is_public:account.privacy.publicProfile, show_location:account.privacy.approximateLocation,
+        show_name:account.privacy.name, show_sport:account.privacy.sport, show_role:account.privacy.role,
         allow_messages:account.privacy.directMessages, terms_accepted:true
       }}
     });
@@ -84,10 +85,11 @@ globalThis.createStadiumApi = function(client){
     return {
       id, email:session.user.email, username:'@' + row.username,
       avatarPath:row.avatar_path, avatarUrl:(await signPaths([row.avatar_path]))[row.avatar_path] || '',
-      firstName:row.first_name, lastName:row.last_name, sport:row.sport, role:row.role,
+      firstName:row.private.first_name, lastName:row.private.last_name,
+      sport:row.private.sport || '', role:row.private.role,
       birthDate:row.private.birth_date, country:row.private.country, city:row.private.city,
       privacy:{
-        publicProfile:row.is_public,
+        publicProfile:row.is_public, name:row.private.show_name, sport:row.private.show_sport, role:row.private.show_role,
         approximateLocation:row.private.show_location,
         directMessages:row.private.allow_messages
       },
@@ -98,10 +100,11 @@ globalThis.createStadiumApi = function(client){
   async function updateAccount(account){
     const id = await currentUserId();
     await run(client.from('profiles').update({
-      username:plainUsername(account.username), first_name:account.firstName, last_name:account.lastName,
-      sport:account.sport, role:account.role, is_public:account.privacy.publicProfile
+      username:plainUsername(account.username), is_public:account.privacy.publicProfile
     }).eq('id', id).select('id').single(), 'Impossibile salvare il profilo.');
     await run(client.from('profile_private').update({
+      first_name:account.firstName, last_name:account.lastName, sport:account.sport || null, role:account.role,
+      show_name:account.privacy.name, show_sport:account.privacy.sport, show_role:account.privacy.role,
       birth_date:account.birthDate, country:account.country, city:account.city,
       show_location:account.privacy.approximateLocation, allow_messages:account.privacy.directMessages
     }).eq('id', id).select('id').single(), 'Impossibile salvare i dati personali.');
@@ -219,7 +222,7 @@ globalThis.createStadiumApi = function(client){
 
   // Cerca per nome, cognome o username. La RLS restituisce solo i profili pubblici e il proprio.
   async function searchProfiles(text){
-    let query = client.from('profiles').select('id,username,first_name,last_name,sport,role,avatar_path');
+    let query = client.from('profiles').select('id,username,first_name,last_name,sport,role,location,avatar_path');
     const words = text.replace(/[^\p{L}\p{N}\p{M}_.'’\s-]/gu, ' ').split(/\s+/).filter(Boolean).slice(0, 5);
     for(const word of words){
       query = query.or(['username','first_name','last_name'].map(column => `${column}.ilike."*${word}*"`).join(','));

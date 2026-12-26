@@ -107,8 +107,9 @@ test('profili: pubblici visibili, privati e dati personali no', async () => {
 });
 
 test('profili: si modifica solo il proprio e solo le colonne previste', async () => {
-  assert.equal((await as(CARLA, "update profiles set role = 'Tifoso' where id = $1", [CARLA])).affectedRows, 1);
-  assert.equal((await as(CARLA, "update profiles set role = 'X' where id = $1", [ANNA])).affectedRows, 0);
+  assert.equal((await as(CARLA, 'update profiles set is_public = true where id = $1', [CARLA])).affectedRows, 1);
+  assert.equal((await as(CARLA, 'update profiles set is_public = false where id = $1', [ANNA])).affectedRows, 0);
+  await denied(as(CARLA, "update profiles set role = 'Tifoso' where id = $1", [CARLA]));
   assert.equal((await as(CARLA, "update profile_private set city = 'X' where id = $1", [ANNA])).affectedRows, 0);
   await denied(as(CARLA, 'update profiles set id = $1', [ANNA]));
   await denied(as(CARLA, 'delete from profiles where id = $1', [CARLA]));
@@ -234,4 +235,18 @@ test('età minima: sotto i 14 anni registrazione e modifica respinte', async () 
   await denied(as(CARLA, 'update profile_private set birth_date = $2 where id = $1', [CARLA, d.young]), '23514');
   await signUp(id, 'giovane', true, { birth_date: d.ok });
   assert.equal((await as(id, 'select 1 from profile_private')).rows.length, 1);
+});
+
+test('visibilità: gli altri leggono solo i dati che l’utente ha scelto', async () => {
+  const id = '00000000-0000-4000-8000-0000000000e2';
+  const seen = async () => (await as(CARLA,
+    'select first_name, last_name, sport, role, location from profiles where id = $1', [id])).rows[0];
+  await signUp(id, 'elisa', true, { show_sport: true });
+  assert.deepEqual(await seen(), { first_name: '', last_name: '', sport: 'calcio', role: '', location: '' });
+  await as(id, 'update profile_private set show_sport = false, show_name = true, show_location = true');
+  assert.deepEqual(await seen(),
+    { first_name: 'Nome', last_name: 'Cognome', sport: null, role: '', location: 'Milano, Italia' });
+  const { rows: [own] } = await as(id, 'select sport, role from profile_private');
+  assert.deepEqual(own, { sport: 'calcio', role: 'Atleta' }, 'i dati nascosti restano al proprietario');
+  assert.equal((await as(CARLA, 'select 1 from profile_private where id = $1', [id])).rows.length, 0);
 });

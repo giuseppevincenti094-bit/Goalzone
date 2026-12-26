@@ -29,8 +29,8 @@ La migrazione crea:
 
 | Oggetto | Lettura | Scrittura |
 |---|---|---|
-| `profiles` | proprietario; utenti registrati se il profilo è pubblico | proprietario |
-| `profile_private` (nascita, città, preferenze) | solo proprietario | proprietario |
+| `profiles` (solo i dati che l'utente sceglie di mostrare) | proprietario; utenti registrati se il profilo è pubblico | proprietario |
+| `profile_private` (dati completi e scelte di visibilità) | solo proprietario | proprietario |
 | `posts`, `post_attachments` | autore; utenti registrati se il profilo dell'autore è pubblico | autore |
 | `post_likes`, `post_comments` | chi può vedere il post | a proprio nome, sui post visibili |
 | `stories` | autore; utenti registrati per 24 ore se il profilo dell'autore è pubblico | autore |

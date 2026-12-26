@@ -1405,9 +1405,13 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
       <section id="signupStep1" class="signup-step" aria-hidden="true">
         <h2 id="signupTitle" data-i18n="registerTitle">Crea il tuo profilo</h2>
         <p id="signupSubtitle" class="signup-step-sub">Dati minimi richiesti per registrarti su STADIUM.</p>
+        <div id="editAvatarRow" style="display:none;align-items:center;gap:12px;margin-bottom:14px">
+          <div class="post-avatar" id="editAvatar" style="width:60px;height:60px"></div>
+          <button type="button" id="editAvatarButton" class="btn-soft" onclick="$('#avatarInput').click()">📷 Cambia foto</button>
+        </div>
         <div class="signup-grid">
-          <label class="signup-field">Nome<input id="signupFirstName" autocomplete="given-name" placeholder="Mario"></label>
-          <label class="signup-field">Cognome<input id="signupLastName" autocomplete="family-name" placeholder="Rossi"></label>
+          <label class="signup-field">Nome (facoltativo)<input id="signupFirstName" autocomplete="given-name" placeholder="Mario"></label>
+          <label class="signup-field">Cognome (facoltativo)<input id="signupLastName" autocomplete="family-name" placeholder="Rossi"></label>
           <label class="signup-field">Username<input id="signupUsername" autocomplete="username" placeholder="@mariorossi"></label>
           <label class="signup-field">Data di nascita<input id="signupBirthDate" type="date"></label>
           <label class="signup-field">Email<input id="signupEmail" type="email" autocomplete="email" placeholder="nome@email.com"></label>
@@ -1418,21 +1422,30 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
       </section>
       <section id="signupStep2" class="signup-step" aria-hidden="true">
         <h2>Sport e identità</h2>
-        <p class="signup-step-sub">Personalizza il tuo profilo sportivo.</p>
+        <p class="signup-step-sub">Tutto facoltativo: nel prossimo passaggio scegli cosa mostrare.</p>
         <div class="signup-grid">
-          <label class="signup-field">Sport preferito<select id="signupSport"><option value="calcio">Calcio</option><option value="basket">Basket</option><option value="rugby">Rugby</option><option value="baseball">Baseball</option><option value="cricket">Cricket</option><option value="hockey">Hockey</option><option value="tennis">Tennis</option></select></label>
-          <label class="signup-field">Paese<select id="signupCountry"><option>Italia</option><option>Francia</option><option>Spagna</option><option>Inghilterra</option><option>Germania</option><option>Stati Uniti</option><option>Altro</option></select></label>
+          <label class="signup-field">Sport preferito<select id="signupSport"><option value="">Non indicato</option><option value="calcio">Calcio</option><option value="basket">Basket</option><option value="rugby">Rugby</option><option value="baseball">Baseball</option><option value="cricket">Cricket</option><option value="hockey">Hockey</option><option value="tennis">Tennis</option></select></label>
+          <label class="signup-field">Paese<select id="signupCountry"><option value="">Non indicato</option><option>Italia</option><option>Francia</option><option>Spagna</option><option>Inghilterra</option><option>Germania</option><option>Stati Uniti</option><option>Altro</option></select></label>
           <label class="signup-field">Città<input id="signupCity" placeholder="Milano"></label>
-          <label class="signup-field">Ruolo<select id="signupRole"><option>Atleta</option><option>Atleti</option><option>Allenatore</option><option>Osservatore</option><option>Organizzatore</option><option>Arbitro</option><option>Sponsor</option><option>Tifoso</option></select></label>
+          <label class="signup-field">Ruolo<select id="signupRole"><option value="">Non indicato</option><option>Atleta</option><option>Atleti</option><option>Allenatore</option><option>Osservatore</option><option>Organizzatore</option><option>Arbitro</option><option>Sponsor</option><option>Tifoso</option></select></label>
         </div>
         <div class="signup-actions"><button type="button" class="btn-soft" onclick="nextSignupStep(1)">Indietro</button><button type="button" class="btn-gold" onclick="validateSignupStep2()">Continua</button></div>
       </section>
       <section id="signupStep3" class="signup-step" aria-hidden="true">
         <h2>Privacy e sicurezza</h2>
         <p class="signup-step-sub">Decidi cosa può essere visibile agli altri utenti.</p>
-        <label class="signup-consent"><input id="signupPrivacyProfile" type="checkbox" checked><div><b>Profilo pubblico</b>Nome, sport e attività possono essere visibili nella community.</div></label>
-        <label class="signup-consent"><input id="signupPrivacyLocation" type="checkbox" checked><div><b>Posizione approssimativa</b>Mostra paese e città, non la posizione esatta.</div></label>
-        <label class="signup-consent"><input id="signupPrivacyMessages" type="checkbox" checked><div><b>Messaggi diretti</b>Consenti agli utenti seguiti di contattarti.</div></label>
+        <label class="signup-field" style="margin-bottom:10px">Chi può vedere il tuo profilo?<select id="signupPrivacyProfile">
+          <option value="">Scegli…</option>
+          <option value="public">Pubblico: gli utenti registrati</option>
+          <option value="private">Privato: solo io</option>
+        </select></label>
+        <p class="signup-step-sub">Se è pubblico si vedono username, foto, post e storie. Scegli cos’altro mostrare:</p>
+        <label class="signup-consent"><input id="signupPrivacyName" type="checkbox"><div><b>Nome e cognome</b>Altrimenti si vede solo il tuo username.</div></label>
+        <label class="signup-consent"><input id="signupPrivacySport" type="checkbox"><div><b>Sport preferito</b></div></label>
+        <label class="signup-consent"><input id="signupPrivacyRole" type="checkbox"><div><b>Ruolo</b></div></label>
+        <label class="signup-consent"><input id="signupPrivacyLocation" type="checkbox"><div><b>Città e paese</b></div></label>
+        <p class="signup-step-sub">Email e data di nascita non sono mai visibili agli altri.</p>
+        <label data-demo class="signup-consent"><input id="signupPrivacyMessages" type="checkbox"><div><b>Messaggi diretti</b>Consenti agli utenti seguiti di contattarti.</div></label>
         <label id="signupTermsRow" class="signup-consent"><input id="signupPrivacyTerms" type="checkbox"><div><b>Accettazione obbligatoria</b>Accetto i <a href="termini.html" target="_blank" rel="noopener" style="text-decoration:underline">termini di utilizzo</a> e ho letto l’<a href="privacy.html" target="_blank" rel="noopener" style="text-decoration:underline">informativa privacy</a>.</div></label>
         <div class="signup-actions"><button class="btn-soft" onclick="nextSignupStep(2)">Indietro</button><button type="button" id="signupSubmit" class="btn-gold" onclick="completeSignup()">Crea account</button></div>
       </section>
@@ -1587,7 +1600,7 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
 
       <div class="profile-hero">
         <div class="profile-user">
-          <div class="profile-avatar">MV</div>
+          <div class="profile-avatar" role="button" tabindex="0" title="Cambia foto profilo" aria-label="Cambia foto profilo" style="cursor:pointer" onclick="$('#avatarInput').click()" onkeydown="if(event.key==='Enter')this.click()">MV</div>
           <div>
             <div class="profile-name-row">
               <div class="profile-name">Marcus Vance</div>
@@ -2668,7 +2681,8 @@ function leaveAccount(){
   closeGlobalSearch();
   setProfileEditing(false);
   document.querySelectorAll('#signupScreen input:not([type=checkbox])').forEach(input => input.value = '');
-  $('#signupPrivacyTerms').checked = false;
+  document.querySelectorAll('#signupScreen .signup-consent input').forEach(input => input.checked = false);
+  document.querySelectorAll('#signupStep2 select,#signupStep3 select').forEach(select => select.value = '');
   openLoginScreen();
 }
 
@@ -2730,7 +2744,7 @@ function isOldEnough(birthDate){
 function nextSignupStep(step){
  if(step === 2){
    const fields = [
-     $('#signupFirstName'),$('#signupLastName'),$('#signupUsername'),$('#signupBirthDate'),
+     $('#signupUsername'),$('#signupBirthDate'),
      ...(profileEditing ? [] : [$('#signupEmail'),$('#signupPassword'),$('#signupPasswordConfirm')])
    ];
    fields.forEach(field => field?.classList.remove('invalid'));
@@ -2788,19 +2802,16 @@ function nextSignupStep(step){
 }
 
 function validateSignupStep2(){
-  const city = $('#signupCity');
-  if(!city.value.trim()){
-    city.classList.add('invalid');
-    city.focus();
-    toast('Inserisci la città');
-    return;
-  }
-  city.classList.remove('invalid');
   nextSignupStep(3);
 }
 
 async function completeSignup(){
  const terms = $('#signupPrivacyTerms').checked;
+ if(!$('#signupPrivacyProfile').value){
+   $('#signupPrivacyProfile').focus();
+   toast('Scegli se il profilo è pubblico o privato');
+   return;
+ }
  if(!terms && !profileEditing){
    toast('Accetta termini e informativa privacy');
    return;
@@ -2816,15 +2827,14 @@ async function completeSignup(){
    city:$('#signupCity').value.trim(),
    role:$('#signupRole').value,
    privacy:{
-     publicProfile:$('#signupPrivacyProfile').checked,
+     publicProfile:$('#signupPrivacyProfile').value === 'public',
+     name:$('#signupPrivacyName').checked,
+     sport:$('#signupPrivacySport').checked,
+     role:$('#signupPrivacyRole').checked,
      approximateLocation:$('#signupPrivacyLocation').checked,
      directMessages:$('#signupPrivacyMessages').checked
    }
  };
- if(!account.city){
-   toast('Inserisci la città');
-   return;
- }
  if(!window.stadiumApi){
    toast('Servizio non raggiungibile. Controlla la rete e ricarica la pagina.');
    return;
@@ -2872,6 +2882,7 @@ function setProfileEditing(editing){
   profileEditing = editing;
   $('#authModeTabs').hidden = editing;
   $('#cancelProfileEdit').hidden = !editing;
+  $('#editAvatarRow').style.display = editing ? 'flex' : 'none';
   $('#signupTermsRow').hidden = editing;
   ['#signupPassword','#signupPasswordConfirm'].forEach(id => $(id).closest('label').hidden = editing);
   $('#signupEmail').disabled = editing;
@@ -2887,12 +2898,19 @@ function closeProfileEdit(){
   $('#signupScreen').classList.add('hidden');
 }
 
+function accountName(account){
+  return `${account.firstName} ${account.lastName}`.trim() || account.username;
+}
+
+function showOwnAvatar(account){
+  ['.profile-avatar','#composerAvatar','#editAvatar'].forEach(selector =>
+    setAvatarContent(document.querySelector(selector), accountName(account), account.avatarUrl));
+  $('#removeAvatarButton').hidden = !account.avatarPath;
+}
+
 function applyRegisteredProfile(account){
- const name = `${account.firstName} ${account.lastName}`;
- document.querySelectorAll('.profile-name').forEach(element => element.textContent = name);
- ['.profile-avatar','#composerAvatar'].forEach(selector =>
-   setAvatarContent(document.querySelector(selector), name, account.avatarUrl));
- $('#removeAvatarButton').hidden = !account.avatarPath;
+ document.querySelectorAll('.profile-name').forEach(element => element.textContent = accountName(account));
+ showOwnAvatar(account);
  const meta = document.querySelector('.profile-meta');
  if(meta) meta.textContent = [account.username, account.role, [account.city, account.country].filter(Boolean).join(', ')].filter(Boolean).join(' • ');
  setSportAmbient(account.sport);
@@ -2916,11 +2934,14 @@ function openSignupScreen(){
    $('#signupUsername').value = savedAccount.username || '';
    $('#signupBirthDate').value = savedAccount.birthDate || '';
    $('#signupEmail').value = savedAccount.email || '';
-   $('#signupSport').value = savedAccount.sport || 'calcio';
-   $('#signupCountry').value = savedAccount.country || 'Italia';
+   $('#signupSport').value = savedAccount.sport || '';
+   $('#signupCountry').value = savedAccount.country || '';
    $('#signupCity').value = savedAccount.city || '';
-   $('#signupRole').value = savedAccount.role || 'Atleta';
-   $('#signupPrivacyProfile').checked = savedAccount.privacy.publicProfile;
+   $('#signupRole').value = savedAccount.role || '';
+   $('#signupPrivacyProfile').value = savedAccount.privacy.publicProfile ? 'public' : 'private';
+   $('#signupPrivacyName').checked = savedAccount.privacy.name;
+   $('#signupPrivacySport').checked = savedAccount.privacy.sport;
+   $('#signupPrivacyRole').checked = savedAccount.privacy.role;
    $('#signupPrivacyLocation').checked = savedAccount.privacy.approximateLocation;
    $('#signupPrivacyMessages').checked = savedAccount.privacy.directMessages;
    $('#signupPassword').value = '';
@@ -3207,7 +3228,7 @@ let foundPeople = [];
 function personRow(person){
   const name = personName(person);
   const sport = person.sport ? person.sport[0].toUpperCase() + person.sport.slice(1) : '';
-  return `<span class="search-result-person"><span class="search-result-avatar${person.avatarUrl ? ' has-photo' : ''}">${avatarContent(name, person.avatarUrl)}</span><span><span class="search-result-name">${escapePostHtml(name)}</span><span class="search-result-meta" style="display:block">${escapePostHtml(['@' + person.username, sport, person.role].filter(Boolean).join(' • '))}</span></span></span>`;
+  return `<span class="search-result-person"><span class="search-result-avatar${person.avatarUrl ? ' has-photo' : ''}">${avatarContent(name, person.avatarUrl)}</span><span><span class="search-result-name">${escapePostHtml(name)}</span><span class="search-result-meta" style="display:block">${escapePostHtml(['@' + person.username, sport, person.role, person.location].filter(Boolean).join(' • '))}</span></span></span>`;
 }
 
 // Mostra nella finestra di ricerca il profilo pubblico e i post di un altro utente.
@@ -3681,17 +3702,26 @@ async function saveAvatar(prepare, message){
   if(!currentAccount || savingAvatar) return;
   savingAvatar = true;
   setBusy($('#changeAvatarButton'), true);
+  setBusy($('#editAvatarButton'), true);
   setBusy($('#removeAvatarButton'), true);
   try {
+    toast('Salvataggio della foto…');
     await stadiumApi.setAvatar(await prepare(), currentAccount.avatarPath);
-    await enterAccount();
+    // Aggiorna solo la foto: il modulo "Modifica" potrebbe avere dati non salvati.
+    const {avatarPath, avatarUrl} = await stadiumApi.loadAccount();
+    if(!currentAccount) return;
+    Object.assign(currentAccount, {avatarPath, avatarUrl});
+    showOwnAvatar(currentAccount);
     toast(message);
+    refreshUserPosts();
+    refreshStories();
   } catch(error) {
     console.error('Foto profilo non salvata:', error.cause || error);
     toast(error.message);
   } finally {
     savingAvatar = false;
     setBusy($('#changeAvatarButton'), false);
+    setBusy($('#editAvatarButton'), false);
     setBusy($('#removeAvatarButton'), false);
   }
 }
