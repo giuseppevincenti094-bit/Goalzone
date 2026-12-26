@@ -1922,6 +1922,7 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
         <div class="rail-title">Spazio Pubblicità</div>
         <span class="rail-tag">AD • 1</span>
       </div>
+      <div class="google-ad" data-ad-index="0" hidden></div>
       <div class="ad-slot compact">
         <div class="ad-slot-media" id="adSlotOneMedia"></div>
         <button data-demo class="ad-edit-button" onclick="editAdSlot(1)">Modifica</button>
@@ -1940,6 +1941,7 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
         <div class="rail-title">Spazio Pubblicità</div>
         <span class="rail-tag">AD • 2</span>
       </div>
+      <div class="google-ad" data-ad-index="1" hidden></div>
       <div class="ad-slot compact">
         <div class="ad-slot-media" id="adSlotTwoMedia"></div>
         <button data-demo class="ad-edit-button" onclick="editAdSlot(2)">Modifica</button>
@@ -2706,6 +2708,8 @@ function leaveAccount(){
   closePostShare();
   closeStory();
   closePerson();
+  adsAccountId = null;
+  hideGoogleAds();
   conversations = [];
   closeChat();
   storyGroups = [];
@@ -2942,6 +2946,7 @@ function showOwnAvatar(account){
   $('#removeAvatarButton').hidden = !account.avatarPath;
 }
 
+let adsAccountId = null;
 function applyRegisteredProfile(account){
  document.querySelectorAll('.profile-name').forEach(element => element.textContent = accountName(account));
  showOwnAvatar(account);
@@ -2952,6 +2957,7 @@ function applyRegisteredProfile(account){
  refreshStories();
  refreshConversations();
  refreshOwnFollows();
+ if(account.id !== adsAccountId){ adsAccountId = account.id; showGoogleAds(account); }
  stadiumApi.cleanExpiredStories().catch(error => console.error('Storie scadute non eliminate:', error.cause || error));
 }
 
@@ -3275,6 +3281,57 @@ let stadiumAdSlots = JSON.parse(localStorage.getItem('stadium_ad_slots') || 'nul
   1:{sponsor:'SPONSOR PRINCIPALE',title:'Scopri la nuova stagione',text:'Preparati per tornei, atleti e risultati in tutto il mondo.',image:''},
   2:{sponsor:'PARTNER STADIUM',title:'Allenati. Gioca. Vinci.',text:'Le migliori attrezzature sportive sono pronte per il tuo prossimo torneo.',image:''}
 };
+
+// Google AdSense: inserire l'ID editore (ca-pub-…) e i codici delle due unità
+// pubblicitarie. Finché sono vuoti non viene caricato nulla da Google.
+// Prima di attivarlo: messaggio di consenso UE in AdSense > Privacy e messaggi,
+// ads.txt e aggiornamento di privacy.html.
+const GOOGLE_ADS = {client:'', slots:['', '']};
+
+function isAdult(birthDate){
+  if(!birthDate) return false;
+  const [year, month, day] = birthDate.split('-').map(Number);
+  return new Date(year + 18, month - 1, day) <= new Date();
+}
+
+// Annunci solo dopo l'accesso: mai sulla schermata di login. Ai minorenni si chiede
+// a Google il trattamento "teen" (niente annunci personalizzati).
+function showGoogleAds(account){
+  hideGoogleAds();
+  if(!GOOGLE_ADS.client) return;
+  if(!document.querySelector('script[data-google-ads]')){
+    const script = document.createElement('script');
+    script.async = true;
+    script.crossOrigin = 'anonymous';
+    script.dataset.googleAds = '';
+    script.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + encodeURIComponent(GOOGLE_ADS.client);
+    document.head.append(script);
+  }
+  document.querySelectorAll('.google-ad').forEach(box => {
+    const slot = GOOGLE_ADS.slots[box.dataset.adIndex];
+    if(!slot) return;
+    const ad = document.createElement('ins');
+    ad.className = 'adsbygoogle';
+    ad.style.display = 'block';
+    ad.dataset.adClient = GOOGLE_ADS.client;
+    ad.dataset.adSlot = slot;
+    ad.dataset.adFormat = 'auto';
+    ad.dataset.fullWidthResponsive = 'false';
+    if(!isAdult(account.birthDate)) ad.dataset.tagForAgeTreatment = '2';
+    box.replaceChildren(ad);
+    box.hidden = false;
+    box.nextElementSibling.style.display = 'none';
+    (window.adsbygoogle = window.adsbygoogle || []).push({});
+  });
+}
+
+function hideGoogleAds(){
+  document.querySelectorAll('.google-ad').forEach(box => {
+    box.replaceChildren();
+    box.hidden = true;
+    box.nextElementSibling.style.display = '';
+  });
+}
 
 function renderAdSlots(){
   [1,2].forEach(slot => {
