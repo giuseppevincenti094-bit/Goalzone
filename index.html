@@ -827,6 +827,8 @@ button{cursor:pointer}
 .auth-login-options{display:flex;justify-content:space-between;gap:8px;margin-top:14px}
 .auth-login-error{display:none;margin-top:10px;border:1px solid rgba(239,68,68,.34);border-radius:11px;padding:9px 10px;background:rgba(239,68,68,.08);color:#ef4444;font-size:10px;font-weight:800;line-height:1.45}
 .auth-login-error.on{display:block}
+.auth-notice{border:1px solid var(--border-gold);border-radius:11px;padding:10px;margin-bottom:12px;font-size:11px;line-height:1.5}
+.auth-notice[hidden],.signup-screen [hidden]{display:none}
 .auth-mode-tabs{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:16px}
 .auth-mode-tab{border:1px solid var(--border);border-radius:11px;padding:9px;background:var(--surface);color:var(--muted);font-size:10px;font-weight:900}
 .auth-mode-tab.on{border-color:var(--border-gold);background:var(--gold-soft);color:var(--gold-deep)}
@@ -1336,9 +1338,10 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
 }
 </style>
 <!-- Supabase Client -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script>
 <!-- Supabase Configuration -->
 <script src="./supabase-config.js"></script>
+<script src="./supabase-api.js"></script>
 </head>
 <body>
 <div id="signupScreen" class="signup-screen">
@@ -1369,27 +1372,31 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
           <option value="pt">PT · Português</option>
         </select>
       </div>
-      <div class="auth-mode-tabs">
+      <div class="auth-mode-tabs" id="authModeTabs">
         <button type="button" id="authModeLogin" class="auth-mode-tab on" onclick="showAuthMode('login')" data-i18n="loginButton">Accedi</button>
         <button type="button" id="authModeRegister" class="auth-mode-tab" onclick="showAuthMode('register')" data-i18n="registerLink">Registrati</button>
       </div>
       <section id="loginScreen" class="auth-login on">
         <h2 data-i18n="loginTitle">Accedi a STADIUM</h2>
-        <p class="signup-step-sub" data-i18n="loginSubtitle">Inserisci username e password.</p>
+        <p class="signup-step-sub" data-i18n="loginSubtitle">Inserisci email e password.</p>
+        <div id="authNotice" class="auth-notice" role="status" hidden>
+          <span id="authNoticeText"></span>
+          <button type="button" id="resendConfirmation" class="btn-soft" style="display:block;margin-top:8px" onclick="resendConfirmationEmail()">Invia di nuovo l’email</button>
+        </div>
         <div class="signup-grid" style="grid-template-columns:1fr">
-          <label class="signup-field"><span data-i18n="usernameLabel">Username</span><input id="loginIdentity" autocomplete="username" placeholder="@mariorossi" oninput="clearLoginError()"></label>
+          <label class="signup-field"><span data-i18n="emailLabel">Email</span><input id="loginIdentity" type="email" autocomplete="email" placeholder="nome@email.com" oninput="clearLoginError()"></label>
           <label class="signup-field"><span data-i18n="passwordLabel">Password</span><input id="loginPassword" type="password" autocomplete="current-password" placeholder="Password" oninput="clearLoginError()"></label>
         </div>
         <div id="loginError" class="auth-login-error" role="alert" aria-live="polite"></div>
         <div class="auth-login-options">
           <button type="button" class="btn-soft" onclick="showAuthMode('register')" data-i18n="registerLink">Registrati</button>
-          <button type="button" class="btn-gold" onclick="loginExistingAccount()" data-i18n="loginButton">Accedi</button>
+          <button type="button" id="loginSubmit" class="btn-gold" onclick="loginExistingAccount()" data-i18n="loginButton">Accedi</button>
         </div>
       </section>
       <div class="signup-progress" style="display:none"><span id="signupProgress1" class="on"></span><span id="signupProgress2"></span><span id="signupProgress3"></span></div>
       <section id="signupStep1" class="signup-step" aria-hidden="true">
-        <h2 data-i18n="registerTitle">Crea il tuo profilo</h2>
-        <p class="signup-step-sub">Dati minimi richiesti per registrarti su STADIUM.</p>
+        <h2 id="signupTitle" data-i18n="registerTitle">Crea il tuo profilo</h2>
+        <p id="signupSubtitle" class="signup-step-sub">Dati minimi richiesti per registrarti su STADIUM.</p>
         <div class="signup-grid">
           <label class="signup-field">Nome<input id="signupFirstName" autocomplete="given-name" placeholder="Mario"></label>
           <label class="signup-field">Cognome<input id="signupLastName" autocomplete="family-name" placeholder="Rossi"></label>
@@ -1399,7 +1406,7 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
           <label class="signup-field">Password<input id="signupPassword" type="password" autocomplete="new-password" minlength="8" placeholder="Almeno 8 caratteri"></label>
           <label class="signup-field">Conferma password<input id="signupPasswordConfirm" type="password" autocomplete="new-password" minlength="8" placeholder="Ripeti la password"></label>
         </div>
-        <div class="signup-actions"><span></span><button type="button" class="btn-gold" onclick="nextSignupStep(2);return false" data-i18n="continueButton">Continua</button></div>
+        <div class="signup-actions"><span><button type="button" id="cancelProfileEdit" class="btn-soft" onclick="closeProfileEdit()" hidden>Annulla</button></span><button type="button" class="btn-gold" onclick="nextSignupStep(2);return false" data-i18n="continueButton">Continua</button></div>
       </section>
       <section id="signupStep2" class="signup-step" aria-hidden="true">
         <h2>Sport e identità</h2>
@@ -1418,8 +1425,8 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
         <label class="signup-consent"><input id="signupPrivacyProfile" type="checkbox" checked><div><b>Profilo pubblico</b>Nome, sport e attività possono essere visibili nella community.</div></label>
         <label class="signup-consent"><input id="signupPrivacyLocation" type="checkbox" checked><div><b>Posizione approssimativa</b>Mostra paese e città, non la posizione esatta.</div></label>
         <label class="signup-consent"><input id="signupPrivacyMessages" type="checkbox" checked><div><b>Messaggi diretti</b>Consenti agli utenti seguiti di contattarti.</div></label>
-        <label class="signup-consent"><input id="signupPrivacyTerms" type="checkbox"><div><b>Accettazione obbligatoria</b>Accetto termini di utilizzo, informativa privacy e trattamento dei dati.</div></label>
-        <div class="signup-actions"><button class="btn-soft" onclick="nextSignupStep(2)">Indietro</button><button class="btn-gold" onclick="completeSignup()">Crea account</button></div>
+        <label id="signupTermsRow" class="signup-consent"><input id="signupPrivacyTerms" type="checkbox"><div><b>Accettazione obbligatoria</b>Accetto termini di utilizzo, informativa privacy e trattamento dei dati.</div></label>
+        <div class="signup-actions"><button class="btn-soft" onclick="nextSignupStep(2)">Indietro</button><button type="button" id="signupSubmit" class="btn-gold" onclick="completeSignup()">Crea account</button></div>
       </section>
     </main>
   </div>
@@ -1582,7 +1589,7 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
             <div class="profile-meta">@marcusvance • Livello 42 • Italia</div>
           </div>
         </div>
-        <button class="btn-gold" onclick="toast('Modifica profilo')">Modifica</button>
+        <button class="btn-gold" onclick="openSignupScreen()">Modifica</button>
       </div>
 
       <div class="profile-grid">
@@ -1660,6 +1667,7 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
           </div>
         </div>
         <button onclick="toast('Impostazioni account')"><span>⚙️ Impostazioni account</span><span>›</span></button>
+        <button onclick="logoutAccount()"><span>🚪 Esci</span><span>›</span></button>
       </div>
     </section>
 
@@ -2011,7 +2019,7 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
       <strong>Condividi post</strong>
       <button class="btn-soft" onclick="closePostShare()" aria-label="Chiudi">✕</button>
     </div>
-    <p style="font-size:11px;color:var(--muted)">Questo post è salvato solo nel tuo browser e non ha un link pubblico. Puoi condividere il testo e, se supportato, gli allegati.</p>
+    <p style="font-size:11px;color:var(--muted)">Questo post non ha un link pubblico. Puoi condividere il testo e, se supportato, gli allegati.</p>
     <textarea id="postShareText" class="post-input" readonly aria-label="Testo da condividere"></textarea>
     <div id="postShareAttachments" class="post-tool-row" style="margin-top:8px"></div>
     <div class="post-tool-row" style="margin-top:12px">
@@ -2395,43 +2403,39 @@ function setTheme(next){
 
 let signupStep = 1;
 
-function passwordHash(password){
-  let hash = 2166136261;
-  for(let i=0;i<password.length;i++){
-    hash ^= password.charCodeAt(i);
-    hash = Math.imul(hash,16777619);
-  }
-  return `demo-${(hash >>> 0).toString(16).padStart(8,'0')}`;
-}
+// Account dell'utente con sessione attiva, oppure null.
+let currentAccount = null;
+let enteringAccount = null;
+let pendingConfirmationEmail = '';
 
 const stadiumTranslations = {
   it:{
-    loginTitle:'Accedi a STADIUM',loginSubtitle:'Inserisci username e password.',usernameLabel:'Username',passwordLabel:'Password',
+    loginTitle:'Accedi a STADIUM',loginSubtitle:'Inserisci email e password.',emailLabel:'Email',passwordLabel:'Password',
     registerLink:'Registrati',loginButton:'Accedi',registerTitle:'Crea il tuo profilo',continueButton:'Continua',
     home:'Home',messages:'Messaggi',tournaments:'Tornei',profile:'Profilo',search:'Cerca',logout:'Esci'
   },
   en:{
-    loginTitle:'Sign in to STADIUM',loginSubtitle:'Enter username and password.',usernameLabel:'Username',passwordLabel:'Password',
+    loginTitle:'Sign in to STADIUM',loginSubtitle:'Enter email and password.',emailLabel:'Email',passwordLabel:'Password',
     registerLink:'Create account',loginButton:'Sign in',registerTitle:'Create your profile',continueButton:'Continue',
     home:'Home',messages:'Messages',tournaments:'Tournaments',profile:'Profile',search:'Search',logout:'Log out'
   },
   fr:{
-    loginTitle:'Se connecter à STADIUM',loginSubtitle:'Saisissez le nom utilisateur et le mot de passe.',usernameLabel:"Nom d’utilisateur",passwordLabel:'Mot de passe',
+    loginTitle:'Se connecter à STADIUM',loginSubtitle:'Saisissez votre e-mail et votre mot de passe.',emailLabel:'E-mail',passwordLabel:'Mot de passe',
     registerLink:'Créer un compte',loginButton:'Se connecter',registerTitle:'Créer votre profil',continueButton:'Continuer',
     home:'Accueil',messages:'Messages',tournaments:'Tournois',profile:'Profil',search:'Rechercher',logout:'Déconnexion'
   },
   es:{
-    loginTitle:'Inicia sesión en STADIUM',loginSubtitle:'Introduce usuario y contraseña.',usernameLabel:'Usuario',passwordLabel:'Contraseña',
+    loginTitle:'Inicia sesión en STADIUM',loginSubtitle:'Introduce correo y contraseña.',emailLabel:'Correo electrónico',passwordLabel:'Contraseña',
     registerLink:'Crear cuenta',loginButton:'Iniciar sesión',registerTitle:'Crea tu perfil',continueButton:'Continuar',
     home:'Inicio',messages:'Mensajes',tournaments:'Torneos',profile:'Perfil',search:'Buscar',logout:'Salir'
   },
   de:{
-    loginTitle:'Bei STADIUM anmelden',loginSubtitle:'Benutzername und Passwort eingeben.',usernameLabel:'Benutzername',passwordLabel:'Passwort',
+    loginTitle:'Bei STADIUM anmelden',loginSubtitle:'E-Mail und Passwort eingeben.',emailLabel:'E-Mail',passwordLabel:'Passwort',
     registerLink:'Konto erstellen',loginButton:'Anmelden',registerTitle:'Profil erstellen',continueButton:'Weiter',
     home:'Startseite',messages:'Nachrichten',tournaments:'Turniere',profile:'Profil',search:'Suchen',logout:'Abmelden'
   },
   pt:{
-    loginTitle:'Entrar no STADIUM',loginSubtitle:'Introduza utilizador e palavra-passe.',usernameLabel:'Utilizador',passwordLabel:'Palavra-passe',
+    loginTitle:'Entrar no STADIUM',loginSubtitle:'Introduza e-mail e palavra-passe.',emailLabel:'E-mail',passwordLabel:'Palavra-passe',
     registerLink:'Criar conta',loginButton:'Entrar',registerTitle:'Criar perfil',continueButton:'Continuar',
     home:'Início',messages:'Mensagens',tournaments:'Torneios',profile:'Perfil',search:'Pesquisar',logout:'Sair'
   }
@@ -2501,52 +2505,139 @@ function setLoginError(message, field){
   toast(message);
 }
 
-function loginExistingAccount(){
-  const identity = $('#loginIdentity').value.trim().replace(/^@/, '').toLowerCase();
+function setBusy(button, busy){
+  if(button) button.disabled = busy;
+}
+
+function authRedirectUrl(){
+  return location.origin + location.pathname;
+}
+
+function showAuthNotice(message, resendEmail = ''){
+  pendingConfirmationEmail = resendEmail;
+  $('#authNoticeText').textContent = message;
+  $('#resendConfirmation').hidden = !resendEmail;
+  $('#authNotice').hidden = !message;
+}
+
+async function loginExistingAccount(){
+  const email = $('#loginIdentity').value.trim();
   const password = $('#loginPassword').value;
-  const account = JSON.parse(localStorage.getItem('stadium_registered_account') || 'null');
-  if(!identity){
-    setLoginError('Inserisci lo username.', $('#loginIdentity'));
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+    setLoginError('Inserisci l’email usata per registrarti.', $('#loginIdentity'));
     return;
   }
   if(!password){
     setLoginError('Inserisci la password.', $('#loginPassword'));
     return;
   }
-  if(!account){
-    setLoginError('Nessun account registrato su questo dispositivo. Premi Registrati.', $('#loginIdentity'));
-    return;
-  }
-  const registeredIdentity = String(account.username || '').replace(/^@/, '').toLowerCase();
-  if(identity !== registeredIdentity){
-    setLoginError('Username non trovato. Verifica lo username o registrati.', $('#loginIdentity'));
-    return;
-  }
-  if(account.passwordHash !== passwordHash(password)){
-    setLoginError('Password errata. Controlla maiuscole e caratteri.', $('#loginPassword'));
+  if(!window.goalzoneApi){
+    setLoginError('Servizio non raggiungibile. Controlla la rete e ricarica la pagina.');
     return;
   }
   clearLoginError();
-  $('#signupScreen').classList.add('hidden');
-  applyRegisteredProfile(account);
-  toast('Accesso completato');
+  setBusy($('#loginSubmit'), true);
+  try {
+    await goalzoneApi.signIn(email, password);
+    await enterAccount();
+    toast('Accesso completato');
+  } catch(error) {
+    console.error('Accesso non riuscito:', error.cause || error);
+    setLoginError(error.message);
+    if(error.code === 'email_not_confirmed') showAuthNotice('Non trovi l’email di conferma? Controlla lo spam o richiedila di nuovo.', email);
+  } finally {
+    setBusy($('#loginSubmit'), false);
+  }
 }
 
-function resetLocalAccount(){
-  localStorage.removeItem('stadium_registered_account');
-  localStorage.removeItem('stadium_registration_complete');
-  document.querySelectorAll('#signupScreen input').forEach(input => {
-    if(input.type !== 'checkbox') input.value = '';
-  });
-  showAuthMode('register');
-  toast('Inserisci i dati per registrare un nuovo account');
+async function resendConfirmationEmail(){
+  if(!pendingConfirmationEmail) return;
+  setBusy($('#resendConfirmation'), true);
+  try {
+    await goalzoneApi.resendConfirmation(pendingConfirmationEmail, authRedirectUrl());
+    toast('Se l’account è in attesa di conferma, riceverai una nuova email.');
+  } catch(error) {
+    console.error('Reinvio non riuscito:', error.cause || error);
+    toast(error.message);
+  } finally {
+    setBusy($('#resendConfirmation'), false);
+  }
+}
+
+// Carica il profilo della sessione attiva e apre l'app.
+function enterAccount(){
+  enteringAccount ??= (async () => {
+    try {
+      const account = await goalzoneApi.loadAccount();
+      currentAccount = account;
+      showAuthNotice('');
+      $('#loginPassword').value = '';
+      $('#signupScreen').classList.add('hidden');
+      applyRegisteredProfile(account);
+    } finally {
+      enteringAccount = null;
+    }
+  })();
+  return enteringAccount;
+}
+
+function leaveAccount(){
+  currentAccount = null;
+  resetPostDraft();
+  clearUserPosts();
+  closeComments();
+  closePostShare();
+  setProfileEditing(false);
+  document.querySelectorAll('#signupScreen input:not([type=checkbox])').forEach(input => input.value = '');
+  $('#signupPrivacyTerms').checked = false;
+  openLoginScreen();
+}
+
+async function logoutAccount(){
+  if(!window.goalzoneApi) return;
+  try {
+    await goalzoneApi.signOut();
+    toast('Disconnesso');
+  } catch(error) {
+    console.error('Uscita non riuscita:', error.cause || error);
+    toast(error.message);
+  }
+}
+
+function initAccount(){
+  if(!window.goalzoneApi){
+    setLoginError('Servizio non raggiungibile. Controlla la rete e ricarica la pagina.');
+    return;
+  }
+  const redirect = goalzoneAuthRedirect;
+  if(redirect.get('error')){
+    showAuthNotice(redirect.get('error_code') === 'otp_expired'
+      ? 'Il link di conferma è scaduto o già usato. Prova ad accedere: se serve potrai richiederne un altro.'
+      : 'Conferma dell’email non riuscita. Prova ad accedere o richiedi un nuovo link.');
+    history.replaceState(null, '', location.pathname + location.search);
+  }
+  // Le chiamate a Supabase non vanno fatte dentro la callback: si bloccherebbero a vicenda.
+  goalzoneApi.client.auth.onAuthStateChange((event, session) => setTimeout(async () => {
+    if(!session){
+      if(currentAccount) leaveAccount();
+      return;
+    }
+    if(currentAccount?.id === session.user.id) return;
+    try {
+      await enterAccount();
+      if(redirect.get('type') === 'signup') toast('Email confermata: benvenuto in STADIUM');
+    } catch(error) {
+      console.error('Impossibile aprire l’account:', error.cause || error);
+      setLoginError(error.message);
+    }
+  }));
 }
 
 function nextSignupStep(step){
  if(step === 2){
    const fields = [
-     $('#signupFirstName'),$('#signupLastName'),$('#signupUsername'),
-     $('#signupBirthDate'),$('#signupEmail'),$('#signupPassword'),$('#signupPasswordConfirm')
+     $('#signupFirstName'),$('#signupLastName'),$('#signupUsername'),$('#signupBirthDate'),
+     ...(profileEditing ? [] : [$('#signupEmail'),$('#signupPassword'),$('#signupPasswordConfirm')])
    ];
    fields.forEach(field => field?.classList.remove('invalid'));
    const missing = fields.find(field => !field?.value.trim());
@@ -2568,19 +2659,19 @@ function nextSignupStep(step){
      toast('Username non valido');
      return;
    }
-   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+   if(!profileEditing && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
     $('#signupEmail').classList.add('invalid');
     $('#signupEmail').focus();
      toast('Inserisci un indirizzo email valido');
      return;
    }
-   if(password.length < 8){
+   if(!profileEditing && password.length < 8){
     $('#signupPassword').classList.add('invalid');
     $('#signupPassword').focus();
     toast('La password deve contenere almeno 8 caratteri');
     return;
    }
-   if(password !== passwordConfirm){
+   if(!profileEditing && password !== passwordConfirm){
     $('#signupPasswordConfirm').classList.add('invalid');
     $('#signupPasswordConfirm').focus();
     toast('Le password non coincidono');
@@ -2608,9 +2699,9 @@ function validateSignupStep2(){
   nextSignupStep(3);
 }
 
-function completeSignup(){
+async function completeSignup(){
  const terms = $('#signupPrivacyTerms').checked;
- if(!terms){
+ if(!terms && !profileEditing){
    toast('Accetta termini e informativa privacy');
    return;
  }
@@ -2628,20 +2719,72 @@ function completeSignup(){
      publicProfile:$('#signupPrivacyProfile').checked,
      approximateLocation:$('#signupPrivacyLocation').checked,
      directMessages:$('#signupPrivacyMessages').checked
-   },
-   registeredAt:new Date().toISOString()
+   }
  };
  if(!account.city){
    toast('Inserisci la città');
    return;
  }
- const password = $('#signupPassword').value;
- account.passwordHash = passwordHash(password);
- localStorage.setItem('stadium_registered_account',JSON.stringify(account));
- localStorage.setItem('stadium_registration_complete','true');
- $('#signupScreen').classList.add('hidden');
- toast('Account STADIUM creato');
- applyRegisteredProfile(account);
+ if(!window.goalzoneApi){
+   toast('Servizio non raggiungibile. Controlla la rete e ricarica la pagina.');
+   return;
+ }
+ const button = $('#signupSubmit');
+ setBusy(button, true);
+ try {
+   if(profileEditing){
+     await goalzoneApi.updateAccount(account);
+     closeProfileEdit();
+     await enterAccount();
+     toast('Profilo aggiornato');
+     return;
+   }
+   const {needsConfirmation} = await goalzoneApi.signUp(account, $('#signupPassword').value, authRedirectUrl());
+   $('#signupPassword').value = '';
+   $('#signupPasswordConfirm').value = '';
+   if(needsConfirmation){
+     showAuthMode('login');
+     $('#loginIdentity').value = account.email;
+     // Stesso messaggio anche se l'email è già registrata: Supabase non lo rivela.
+     showAuthNotice(`Controlla la posta di ${account.email} e apri il link di conferma per attivare l’account. Se eri già registrato, accedi con la tua password.`, account.email);
+     return;
+   }
+   await enterAccount();
+   toast('Account STADIUM creato');
+ } catch(error) {
+   console.error('Salvataggio account non riuscito:', error.cause || error);
+   if(error.code === '23505'){
+     nextSignupStep(1);
+     $('#signupUsername').classList.add('invalid');
+     $('#signupUsername').focus();
+   }
+   toast(error.message);
+ } finally {
+   setBusy(button, false);
+ }
+}
+
+let profileEditing = false;
+
+// Il modulo di registrazione serve anche a modificare il profilo di chi è già
+// connesso: in quel caso email, password e termini non si toccano.
+function setProfileEditing(editing){
+  profileEditing = editing;
+  $('#authModeTabs').hidden = editing;
+  $('#cancelProfileEdit').hidden = !editing;
+  $('#signupTermsRow').hidden = editing;
+  ['#signupPassword','#signupPasswordConfirm'].forEach(id => $(id).closest('label').hidden = editing);
+  $('#signupEmail').disabled = editing;
+  if(!editing) $('#signupTitle').textContent = (stadiumTranslations[$('#stadiumLanguage').value] || stadiumTranslations.it).registerTitle;
+  $('#signupSubmit').textContent = editing ? 'Salva profilo' : 'Crea account';
+  $('#signupSubtitle').textContent = editing
+    ? 'Aggiorna i dati del tuo profilo STADIUM.'
+    : 'Dati minimi richiesti per registrarti su STADIUM.';
+}
+
+function closeProfileEdit(){
+  setProfileEditing(false);
+  $('#signupScreen').classList.add('hidden');
 }
 
 function applyRegisteredProfile(account){
@@ -2650,7 +2793,7 @@ function applyRegisteredProfile(account){
  const avatar = document.querySelector('.profile-avatar');
  if(avatar) avatar.textContent = `${account.firstName[0] || ''}${account.lastName[0] || ''}`.toUpperCase();
  const meta = document.querySelector('.profile-meta');
- if(meta) meta.textContent = `${account.username} • ${account.role} • ${account.city}, ${account.country}`;
+ if(meta) meta.textContent = [account.username, account.role, [account.city, account.country].filter(Boolean).join(', ')].filter(Boolean).join(' • ');
  setSportAmbient(account.sport);
  loadUserPosts(account);
 }
@@ -2658,12 +2801,13 @@ function applyRegisteredProfile(account){
 function openSignupScreen(){
  $('#signupScreen').classList.remove('hidden');
  showAuthMode('register');
- const savedAccount = JSON.parse(localStorage.getItem('stadium_registered_account') || 'null');
- const registrationComplete = localStorage.getItem('stadium_registration_complete') === 'true';
+ const savedAccount = currentAccount;
+ setProfileEditing(!!savedAccount);
  const savedLanguage = localStorage.getItem('stadium_language') || 'it';
  $('#stadiumLanguage') && ($('#stadiumLanguage').value = savedLanguage);
  changeStadiumLanguage(savedLanguage);
- if(savedAccount && registrationComplete){
+ if(savedAccount){
+   $('#signupTitle').textContent = 'Modifica profilo';
    $('#signupFirstName').value = savedAccount.firstName || '';
    $('#signupLastName').value = savedAccount.lastName || '';
    $('#signupUsername').value = savedAccount.username || '';
@@ -2673,10 +2817,9 @@ function openSignupScreen(){
    $('#signupCountry').value = savedAccount.country || 'Italia';
    $('#signupCity').value = savedAccount.city || '';
    $('#signupRole').value = savedAccount.role || 'Atleta';
-   $('#signupPrivacyProfile').checked = savedAccount.privacy?.publicProfile !== false;
-   $('#signupPrivacyLocation').checked = savedAccount.privacy?.approximateLocation !== false;
-   $('#signupPrivacyMessages').checked = savedAccount.privacy?.directMessages !== false;
-   $('#signupPrivacyTerms').checked = true;
+   $('#signupPrivacyProfile').checked = savedAccount.privacy.publicProfile;
+   $('#signupPrivacyLocation').checked = savedAccount.privacy.approximateLocation;
+   $('#signupPrivacyMessages').checked = savedAccount.privacy.directMessages;
    $('#signupPassword').value = '';
    $('#signupPasswordConfirm').value = '';
  }
@@ -2961,6 +3104,7 @@ function openChampionFeed(){
     feed.style.display = 'block';
     feed.scrollIntoView({behavior:'smooth', block:'start'});
   }
+  refreshUserPosts();
   toast('Champion Feed & Video Clip');
 }
 
@@ -3223,11 +3367,12 @@ async function shareClip(){
 
 let userPostAttachments = [];
 let publishedUserPosts = [];
-let userPostsKey = null;
 let userPostsAvailable = false;
+let userPostsRequest = 0;
+const pendingLikes = new Set();
 let postAuthor = {name:'', initials:''};
 let editingPostId = null;
-let postAttachmentReads = 0;
+let savingPost = false;
 let postDraftVersion = 0;
 
 function escapePostHtml(value){
@@ -3236,10 +3381,30 @@ function escapePostHtml(value){
   })[character]);
 }
 
+function releaseAttachmentPreview(item){
+  if(item.file) URL.revokeObjectURL(item.url);
+}
+
+function personName(person){
+  if(!person) return 'Utente privato';
+  return `${person.first_name} ${person.last_name}`.trim() || '@' + person.username;
+}
+
+function initialsOf(name){
+  return name.replace(/^@/, '').split(/\s+/).slice(0,2).map(word => word[0] || '').join('').toUpperCase();
+}
+
+function formatPostTime(value){
+  const date = new Date(value);
+  return Date.now() - date < 60000
+    ? 'Adesso'
+    : date.toLocaleString('it-IT', {day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+}
+
 function resetPostDraft(){
   postDraftVersion++;
-  postAttachmentReads = 0;
   editingPostId = null;
+  userPostAttachments.forEach(releaseAttachmentPreview);
   userPostAttachments = [];
   $('#postText').value = '';
   $('#publishPostButton').textContent = 'Pubblica';
@@ -3254,67 +3419,47 @@ function loadUserPosts(account){
     initials:`${account.firstName[0] || ''}${account.lastName[0] || ''}`.toUpperCase(),
     username:account.username
   };
-  userPostsKey = 'stadium_user_posts_' + encodeURIComponent(account.username.toLowerCase().replace(/^@/, ''));
-  userPostsAvailable = false;
-  publishedUserPosts = [];
-  try {
-    const stored = localStorage.getItem(userPostsKey);
-    const posts = stored ? JSON.parse(stored) : [];
-    if(!Array.isArray(posts) || !posts.every(post =>
-      Number.isSafeInteger(post.id) && typeof post.text === 'string' &&
-      typeof post.time === 'string' && Number.isSafeInteger(post.likes) && post.likes >= 0 &&
-      typeof post.liked === 'boolean' && Array.isArray(post.attachments) &&
-      post.attachments.every(item => (item.type === 'image' || item.type === 'video') &&
-        typeof item.name === 'string' && typeof item.url === 'string' && item.url.startsWith('data:')) &&
-      (post.comments === undefined || (Array.isArray(post.comments) && post.comments.every(comment =>
-        typeof comment.author === 'string' && typeof comment.time === 'string' && typeof comment.text === 'string')))
-    )) throw new Error('Dati dei post non validi');
-    publishedUserPosts = posts;
-    userPostsAvailable = true;
-  } catch(error) {
-    console.error('Impossibile caricare i post:', error);
-    toast('Impossibile caricare i post salvati. Ricarica la pagina e riprova.');
-  }
-  renderPublishedPosts();
+  clearUserPosts();
+  return refreshUserPosts();
 }
 
-function saveUserPosts(posts){
-  if(!userPostsAvailable || !userPostsKey){
-    toast('Post non disponibili: ricarica la pagina e riprova.');
-    return false;
-  }
+function clearUserPosts(){
+  userPostsRequest++;
+  userPostsAvailable = false;
+  publishedUserPosts = [];
+  pendingLikes.clear();
+  renderPublishedPosts('Caricamento dei post…');
+}
+
+// Rilegge i post da Supabase. Se arrivano risposte fuori ordine vale l'ultima richiesta.
+async function refreshUserPosts(){
+  if(!currentAccount) return;
+  const request = ++userPostsRequest;
   try {
-    localStorage.setItem(userPostsKey, JSON.stringify(posts));
+    const posts = await goalzoneApi.listPosts();
+    if(request !== userPostsRequest) return;
+    publishedUserPosts = posts;
+    userPostsAvailable = true;
+    renderPublishedPosts();
   } catch(error) {
-    console.error('Impossibile salvare i post:', error);
-    toast('Impossibile salvare il post. Verifica lo spazio disponibile nel browser.');
-    return false;
+    if(request !== userPostsRequest) return;
+    console.error('Impossibile caricare i post:', error.cause || error);
+    toast(error.message);
+    if(!userPostsAvailable) renderPublishedPosts('Impossibile caricare i post. Ricarica la pagina e riprova.');
   }
-  publishedUserPosts = posts;
-  renderPublishedPosts();
-  return true;
 }
 
 function handlePostAttachments(event,type){
-  const files = [...event.target.files];
-  const version = postDraftVersion;
-  files.slice(0,4).forEach(file => {
-    const reader = new FileReader();
-    postAttachmentReads++;
-    reader.onload = () => {
-      if(version !== postDraftVersion) return;
-      postAttachmentReads--;
-      userPostAttachments.push({type,url:reader.result,name:file.name});
-      renderPostAttachments();
-    };
-    reader.onerror = reader.onabort = () => {
-      if(version !== postDraftVersion) return;
-      postAttachmentReads--;
-      toast('Impossibile leggere l’allegato: ' + file.name);
-    };
-    reader.readAsDataURL(file);
+  [...event.target.files].slice(0,4).forEach(file => {
+    const problem = goalzoneApi.checkFile(file);
+    if(problem){
+      toast(problem);
+      return;
+    }
+    userPostAttachments.push({type,name:file.name,file,url:URL.createObjectURL(file)});
   });
   event.target.value = '';
+  renderPostAttachments();
 }
 
 function renderPostAttachments(){
@@ -3329,7 +3474,7 @@ function renderPostAttachments(){
 }
 
 function removePostAttachment(index){
-  userPostAttachments.splice(index,1);
+  userPostAttachments.splice(index,1).forEach(releaseAttachmentPreview);
   renderPostAttachments();
 }
 
@@ -3345,50 +3490,56 @@ function openPostLocation(){
   input.focus();
 }
 
-function publishUserPost(){
-  if(postAttachmentReads){
-    toast('Attendi il caricamento degli allegati.');
-    return;
-  }
+async function publishUserPost(){
+  if(savingPost || !currentAccount) return;
   const text = $('#postText').value.trim();
   if(!text && !userPostAttachments.length){
     toast('Aggiungi una nota, una foto o un video');
     return;
   }
-  const attachments = userPostAttachments.map(item => ({...item}));
-  const isEditing = editingPostId !== null;
-  let posts;
-  if(isEditing){
-    if(!publishedUserPosts.some(post => post.id === editingPostId)){
-      toast('Il post non è più disponibile.');
-      return;
-    }
-    posts = publishedUserPosts.map(post => post.id === editingPostId ? {...post, text, attachments} : post);
-  } else {
-    let id = Date.now();
-    while(publishedUserPosts.some(post => post.id === id)) id++;
-    posts = [{id, text, attachments, time:'Adesso', likes:0, liked:false, comments:[]}, ...publishedUserPosts];
+  if(text.length > 5000){
+    toast('Il testo può contenere al massimo 5000 caratteri');
+    return;
   }
-  if(!saveUserPosts(posts)) return;
-  resetPostDraft();
-  toast(isEditing ? 'Post aggiornato' : 'Post pubblicato nel feed e nel profilo');
+  const isEditing = editingPostId !== null;
+  const previous = publishedUserPosts.find(post => post.id === editingPostId && post.own);
+  if(isEditing && !previous){
+    toast('Il post non è più disponibile.');
+    return;
+  }
+  const id = isEditing ? editingPostId : crypto.randomUUID();
+  const version = postDraftVersion;
+  savingPost = true;
+  setBusy($('#publishPostButton'), true);
+  try {
+    await goalzoneApi.savePost({id, text, attachments:[...userPostAttachments]}, previous);
+    if(version === postDraftVersion) resetPostDraft();
+    toast(isEditing ? 'Post aggiornato' : 'Post pubblicato nel feed e nel profilo');
+    await refreshUserPosts();
+  } catch(error) {
+    console.error('Impossibile salvare il post:', error.cause || error);
+    toast(error.message);
+  } finally {
+    savingPost = false;
+    setBusy($('#publishPostButton'), false);
+  }
 }
 
-function renderPublishedPosts(){
+function renderPublishedPosts(status = ''){
   if(!userPostsAvailable){
-    const message = '<div class="card feed-card">Impossibile caricare i post salvati. Ricarica la pagina e riprova.</div>';
+    const message = `<div class="card feed-card">${status}</div>`;
     $('#publishedPosts').innerHTML = message;
     $('#profilePosts').innerHTML = message;
     return;
   }
-  const markup = publishedUserPosts.map(post => `
+  const markup = posts => posts.map(post => `
     <article class="card post-feed-card feed-card">
       <div class="post-feed-head">
         <div class="post-feed-author">
-          <div class="post-avatar">${escapePostHtml(postAuthor.initials)}</div>
-          <div><div style="font-size:11px;font-weight:900">${escapePostHtml(postAuthor.name)}</div><div style="font-size:8.5px;color:var(--muted);margin-top:2px">${escapePostHtml(post.time)}</div></div>
+          <div class="post-avatar">${escapePostHtml(initialsOf(personName(post.author)))}</div>
+          <div><div style="font-size:11px;font-weight:900">${escapePostHtml(personName(post.author))}</div><div style="font-size:8.5px;color:var(--muted);margin-top:2px">${escapePostHtml(formatPostTime(post.createdAt))}</div></div>
         </div>
-        <div><button class="post-tool" onclick="editUserPost(${post.id})">Modifica</button> <button class="post-tool" onclick="deleteUserPost(${post.id})">Elimina</button></div>
+        ${post.own ? `<div><button class="post-tool" onclick="editUserPost('${post.id}')">Modifica</button> <button class="post-tool" onclick="deleteUserPost('${post.id}')">Elimina</button></div>` : ''}
       </div>
       ${post.text ? `<div style="font-size:12px;line-height:1.55;white-space:pre-wrap">${escapePostHtml(post.text)}</div>` : ''}
       ${post.attachments.length ? `
@@ -3398,28 +3549,44 @@ function renderPublishedPosts(){
             : `<img src="${escapePostHtml(item.url)}" alt="${escapePostHtml(item.name)}">`).join('')}
         </div>` : ''}
       <div class="feed-actions">
-        <button class="f-act ${post.liked ? 'on' : ''}" aria-label="Mi piace" aria-pressed="${!!post.liked}" onclick="likeUserPost(${post.id})">🤝 <span>${post.likes}</span></button>
-        <button class="f-act" onclick="openComments(${post.id})">💬 Commenta (${(post.comments || []).length})</button>
-        <button class="f-act" onclick="openPostShare(${post.id})">↗ Condividi</button>
+        <button class="f-act ${post.liked ? 'on' : ''}" aria-label="Mi piace" aria-pressed="${!!post.liked}" onclick="likeUserPost('${post.id}')">🤝 <span>${post.likes}</span></button>
+        <button class="f-act" onclick="openComments('${post.id}')">💬 Commenta (${post.comments.length})</button>
+        <button class="f-act" onclick="openPostShare('${post.id}')">↗ Condividi</button>
       </div>
     </article>`).join('');
-  $('#publishedPosts').innerHTML = markup;
-  $('#profilePosts').innerHTML = markup || '<div class="card feed-card">Non hai ancora pubblicato post.</div>';
+  $('#publishedPosts').innerHTML = markup(publishedUserPosts);
+  $('#profilePosts').innerHTML = markup(publishedUserPosts.filter(post => post.own)) || '<div class="card feed-card">Non hai ancora pubblicato post.</div>';
 }
 
-function likeUserPost(id){
+async function likeUserPost(id){
   const post = publishedUserPosts.find(item => item.id === id);
-  if(!post) return;
+  if(!post || pendingLikes.has(id)) return;
+  const setLiked = liked => {
+    const current = publishedUserPosts.find(item => item.id === id);
+    if(current && current.liked !== liked){
+      current.liked = liked;
+      current.likes += liked ? 1 : -1;
+      renderPublishedPosts();
+    }
+  };
   const liked = !post.liked;
-  saveUserPosts(publishedUserPosts.map(item => item.id === id
-    ? {...item, liked, likes:Math.max(0, item.likes + (liked ? 1 : -1))}
-    : item));
+  pendingLikes.add(id);
+  setLiked(liked);
+  try {
+    await goalzoneApi.setLike(id, liked);
+  } catch(error) {
+    console.error('Mi piace non salvato:', error.cause || error);
+    setLiked(!liked);
+    toast(error.message);
+  } finally {
+    pendingLikes.delete(id);
+  }
 }
 
 function editUserPost(id){
-  const post = publishedUserPosts.find(item => item.id === id);
-  if(!post) return;
-  if(($('#postText').value.trim() || userPostAttachments.length || postAttachmentReads) &&
+  const post = publishedUserPosts.find(item => item.id === id && item.own);
+  if(!post || savingPost) return;
+  if(($('#postText').value.trim() || userPostAttachments.length) &&
      !confirm('Sostituire la bozza corrente?')) return;
   resetPostDraft();
   editingPostId = id;
@@ -3433,26 +3600,45 @@ function editUserPost(id){
 }
 
 function cancelPostEdit(){
+  if(savingPost) return;
   resetPostDraft();
   toast('Modifica annullata');
 }
 
-function deleteUserPost(id){
-  if(!publishedUserPosts.some(post => post.id === id) || !confirm('Eliminare questo post?')) return;
-  if(!saveUserPosts(publishedUserPosts.filter(post => post.id !== id))) return;
-  if(editingPostId === id) resetPostDraft();
-  toast('Post eliminato');
+async function deleteUserPost(id){
+  const post = publishedUserPosts.find(item => item.id === id && item.own);
+  if(!post || savingPost || !confirm('Eliminare questo post?')) return;
+  try {
+    await goalzoneApi.deletePost(post);
+    if(editingPostId === id) resetPostDraft();
+    toast('Post eliminato');
+  } catch(error) {
+    console.error('Post non eliminato:', error.cause || error);
+    toast(error.message);
+  }
+  await refreshUserPosts();
 }
 
 let sharingPostId = null;
+// Scaricati all'apertura: navigator.share va chiamato subito dopo il clic.
+let sharingFiles = null;
+
+async function downloadAttachment(item){
+  const response = await fetch(item.url);
+  if(!response.ok) throw new Error('Allegato non disponibile: ' + response.status);
+  const blob = await response.blob();
+  return new File([blob], item.name, {type:blob.type});
+}
 
 function openPostShare(id){
   const post = publishedUserPosts.find(item => item.id === id);
   if(!post) return;
   sharingPostId = id;
+  sharingFiles = navigator.share ? Promise.all(post.attachments.map(downloadAttachment)) : null;
+  sharingFiles?.catch(() => {}); // L'errore è gestito alla condivisione.
   $('#postShareText').value = post.text;
   $('#postShareAttachments').innerHTML = post.attachments.map(item =>
-    `<a class="post-tool" href="${escapePostHtml(item.url)}" download="${escapePostHtml(item.name)}">Scarica ${escapePostHtml(item.name)}</a>`
+    `<a class="post-tool" href="${escapePostHtml(item.url + '&download=' + encodeURIComponent(item.name))}" download="${escapePostHtml(item.name)}">Scarica ${escapePostHtml(item.name)}</a>`
   ).join('');
   const whatsapp = $('#postShareWhatsapp');
   whatsapp.style.display = post.text ? '' : 'none';
@@ -3466,6 +3652,7 @@ function openPostShare(id){
 function closePostShare(){
   $('#postShareModal').classList.remove('open');
   sharingPostId = null;
+  sharingFiles = null;
 }
 
 async function copyUserPostText(){
@@ -3503,12 +3690,7 @@ async function shareUserPostNative(){
   if(post.text) data.text = post.text;
   if(post.attachments.length){
     try {
-      data.files = post.attachments.map(item => {
-        const match = /^data:([^;,]+);base64,(.*)$/s.exec(item.url);
-        if(!match) throw new Error('Formato allegato non supportato');
-        const bytes = Uint8Array.from(atob(match[2]), char => char.charCodeAt(0));
-        return new File([bytes], item.name, {type:match[1]});
-      });
+      data.files = await sharingFiles;
     } catch(error) {
       console.error('Impossibile preparare gli allegati:', error);
       $('#postShareStatus').textContent = 'Impossibile preparare gli allegati: scaricali e condividili manualmente.';
@@ -3551,33 +3733,41 @@ function renderComments(){
   $('#commentsBox').innerHTML = comments.map(c => `
     <div style="padding:11px 12px;border-radius:14px;background:var(--surface-2);border:1px solid var(--border)">
       <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:800">
-        <span>${escapePostHtml(c.author)}</span><span style="color:var(--muted)">${escapePostHtml(c.time)}</span>
+        <span>${escapePostHtml(c.author)}</span><span style="color:var(--muted)">${escapePostHtml(c.time || formatPostTime(c.createdAt))}</span>
       </div>
       <div style="font-size:12px;margin-top:5px;line-height:1.45;white-space:pre-wrap">${escapePostHtml(c.text)}</div>
     </div>
   `).join('') || '<div style="font-size:12px;color:var(--muted)">Nessun commento.</div>';
 }
 
-function postComment(){
+async function postComment(){
   const inp = $('#commentInput');
   const v = inp.value.trim();
   if(!v){
     toast('Scrivi un commento prima di inviarlo.');
     return;
   }
-  const comment = {author:postAuthor.username || '@marcus_vance', time:'Adesso', text:v};
   if(commentsPostId === null){
-    state.comments.unshift(comment);
+    state.comments.unshift({author:postAuthor.username || '@marcus_vance', time:'Adesso', text:v});
   } else {
-    const post = publishedUserPosts.find(item => item.id === commentsPostId);
-    if(!post){
-      toast('Il post non è più disponibile.');
+    if(v.length > 2000){
+      toast('Il commento può contenere al massimo 2000 caratteri');
       return;
     }
-    const posts = publishedUserPosts.map(item => item.id === commentsPostId
-      ? {...item, comments:[comment, ...(item.comments || [])]}
-      : item);
-    if(!saveUserPosts(posts)) return;
+    if(inp.disabled) return;
+    const postId = commentsPostId;
+    inp.disabled = true;
+    try {
+      await goalzoneApi.addComment(postId, v);
+    } catch(error) {
+      console.error('Commento non pubblicato:', error.cause || error);
+      toast(error.message);
+      return;
+    } finally {
+      inp.disabled = false;
+    }
+    await refreshUserPosts();
+    if(commentsPostId !== postId) return;
   }
   inp.value = '';
   renderComments();
@@ -4607,7 +4797,8 @@ function goTab(tab){
       profile.style.display = 'block';
       profile.scrollIntoView({behavior:'smooth', block:'start'});
     }
-    toast('Profilo Champion • Marcus Vance');
+    refreshUserPosts();
+    toast('Profilo Champion • ' + postAuthor.name);
   }
 }
 
@@ -4620,6 +4811,7 @@ applySport('basket');
 loadStadiumPoints();
 renderAdSlots();
 renderConversations();
+initAccount();
 </script>
 </body>
-</html>
+</html>

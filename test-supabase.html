@@ -54,126 +54,37 @@
 </head>
 <body>
   <div class="container">
-    <h1>🧪 Test Supabase Connection</h1>
-    
-    <div id="connectionTest" class="test-item pending">
-      ⏳ Verifying Supabase connection...
-    </div>
-
-    <h2>🔐 Test Autenticazione</h2>
-    <div class="test-item">
-      <button onclick="testSignUp()">Prova Registrazione</button>
-      <div id="signupResult"></div>
-    </div>
-
-    <h2>📊 Test Database</h2>
-    <div class="test-item">
-      <button onclick="testDatabase()">Prova Database (Leggi Tabelle)</button>
-      <div id="databaseResult"></div>
-    </div>
-
-    <h2>📁 Test Storage</h2>
-    <div class="test-item">
-      <button onclick="testStorage()">Prova Storage</button>
-      <div id="storageResult"></div>
-    </div>
-
-    <h2>👤 Info Utente</h2>
-    <div class="test-item">
-      <button onclick="checkUser()">Verifica Utente Loggato</button>
-      <div id="userResult"></div>
-    </div>
+    <h1>Diagnostica Supabase</h1>
+    <p>Controlli in sola lettura sul progetto di supabase-config.js: non crea account né dati. Non viene pubblicata su Vercel.</p>
+    <div id="results"></div>
   </div>
 
-  <!-- Supabase Client -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <!-- Supabase Configuration -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script>
   <script src="./supabase-config.js"></script>
-
+  <script src="./supabase-api.js"></script>
   <script>
-    // Test connessione
-    async function testConnection() {
-      try {
-        const { data, error } = await window.supabaseApi.supabaseClient
-          .from('profiles')
-          .select('*')
-          .limit(1);
-        
-        if (error && error.code !== 'PGRST116') throw error;
-        
-        document.getElementById('connectionTest').innerHTML = `
-          ✅ <strong>Connessione Supabase Riuscita!</strong>
-          <div class="code">URL: ${window.supabaseApi.supabaseClient.supabaseUrl}</div>
-        `;
-        document.getElementById('connectionTest').className = 'test-item success';
-      } catch (error) {
-        document.getElementById('connectionTest').innerHTML = `
-          ❌ <strong>Errore Connessione</strong>
-          <div class="code">${error.message}</div>
-        `;
-        document.getElementById('connectionTest').className = 'test-item error';
-      }
+    function report(ok, title, detail){
+      const box = document.createElement('div');
+      box.className = 'test-item ' + (ok ? 'success' : 'error');
+      box.textContent = (ok ? '✅ ' : '❌ ') + title;
+      const code = document.createElement('div');
+      code.className = 'code';
+      code.textContent = detail;
+      box.append(code);
+      document.getElementById('results').append(box);
     }
-
-    async function testSignUp() {
-      const email = `test-${Date.now()}@example.com`;
-      const password = 'TestPassword123!';
-      
-      const result = await window.supabaseApi.signUp(email, password, {
-        firstName: 'Test',
-        lastName: 'User'
-      });
-
-      document.getElementById('signupResult').innerHTML = `
-        ${result.success ? '✅ Registrazione riuscita!' : '❌ Errore: ' + result.error}
-        <div class="code">Email: ${email}</div>
-        ${result.success ? `<div class="code">User ID: ${result.data.user.id}</div>` : ''}
-      `;
-      document.getElementById('signupResult').parentElement.className = result.success ? 'test-item success' : 'test-item error';
-    }
-
-    async function testDatabase() {
-      const result = await window.supabaseApi.readData('profiles', { limit: 5 });
-      
-      document.getElementById('databaseResult').innerHTML = `
-        ${result.success ? '✅ Lettura database riuscita!' : '❌ Errore: ' + result.error}
-        <div class="code">Risultati: ${JSON.stringify(result.data || [], null, 2)}</div>
-      `;
-      document.getElementById('databaseResult').parentElement.className = result.success ? 'test-item success' : 'test-item error';
-    }
-
-    async function testStorage() {
-      const result = {
-        success: false,
-        message: 'Per testare lo storage, crea prima un bucket in Supabase e poi carica un file.'
-      };
-      
-      document.getElementById('storageResult').innerHTML = `
-        ℹ️ ${result.message}
-        <div class="code">Bucket richiesti: "avatars", "tournament-photos", etc.</div>
-      `;
-      document.getElementById('storageResult').parentElement.className = 'test-item pending';
-    }
-
-    async function checkUser() {
-      const user = await window.supabaseApi.getCurrentUser();
-      
-      if (user) {
-        document.getElementById('userResult').innerHTML = `
-          ✅ <strong>Utente Loggato</strong>
-          <div class="code">${JSON.stringify(user, null, 2)}</div>
-        `;
-        document.getElementById('userResult').parentElement.className = 'test-item success';
-      } else {
-        document.getElementById('userResult').innerHTML = `
-          ℹ️ Nessun utente loggato (esegui prima la registrazione)
-        `;
-        document.getElementById('userResult').parentElement.className = 'test-item pending';
-      }
-    }
-
-    // Avvia il test di connessione al caricamento
-    testConnection();
+    (async () => {
+      const {url, publishableKey} = GOALZONE_SUPABASE;
+      const {client} = goalzoneApi;
+      const settings = await fetch(url + '/auth/v1/settings', {headers:{apikey:publishableKey}}).then(r => r.json());
+      report(true, 'Progetto raggiungibile', url);
+      report(settings.external?.email === true && settings.mailer_autoconfirm === false,
+        'Registrazione email con conferma', `email: ${settings.external?.email}, conferma richiesta: ${!settings.mailer_autoconfirm}`);
+      const username = await client.rpc('username_available', {p_username:'diagnostica'});
+      report(!username.error, 'Migrazioni applicate', username.error?.message || 'username_available risponde');
+      const posts = await client.from('posts').select('id').limit(1);
+      report(posts.error?.code === '42501', 'Lettura anonima dei post negata', posts.error?.message || 'ATTENZIONE: lettura consentita');
+    })().catch(error => report(false, 'Controllo interrotto', error.message));
   </script>
 </body>
 </html>

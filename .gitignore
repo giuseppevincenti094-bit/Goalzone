@@ -36,4 +36,4 @@ build/
 # Supabase
 .supabase/
 supabase/.branches/
-supabase/migrations/
+supabase/.temp/

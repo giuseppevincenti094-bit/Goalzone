@@ -1,0 +1,14 @@
+# Configurazione dello stack locale (`supabase start`).
+# ATTENZIONE: `supabase config push` applicherebbe questi valori al progetto
+# remoto. Non usarlo in produzione: Site URL e redirect remoti si impostano come
+# descritto in SUPABASE_SETUP.md.
+project_id = "goalzone"
+
+[auth]
+site_url = "http://localhost:3000"
+additional_redirect_urls = ["http://localhost:3000/**"]
+minimum_password_length = 8
+
+[auth.email]
+enable_signup = true
+enable_confirmations = true

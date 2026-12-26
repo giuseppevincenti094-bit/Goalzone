@@ -1,5 +1,6 @@
 {
-  "buildCommand": "echo 'Static site - no build needed'",
-  "outputDirectory": "./",
-  "public": true
+  "framework": null,
+  "installCommand": "echo 'Nessuna dipendenza da installare'",
+  "buildCommand": "node scripts/build.mjs",
+  "outputDirectory": "dist"
 }

@@ -1,0 +1,34 @@
+// Copia in dist/ i soli file dell'app. Se SUPABASE_URL e SUPABASE_PUBLISHABLE_KEY
+// sono impostate, sostituiscono i valori di supabase-config.js: così gli ambienti
+// Preview e Production possono usare progetti Supabase diversi.
+import { copyFileSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+
+export function configSource(env) {
+  const url = env.SUPABASE_URL?.trim();
+  const key = env.SUPABASE_PUBLISHABLE_KEY?.trim();
+  if (!url && !key) return null;
+  if (!url || !key) throw new Error('Imposta sia SUPABASE_URL sia SUPABASE_PUBLISHABLE_KEY, oppure nessuna delle due.');
+  if (new URL(url).protocol !== 'https:') throw new Error('SUPABASE_URL deve iniziare con https://');
+  // Il file generato è pubblico: accetta solo chiavi pubblicabili (o la vecchia chiave anon).
+  if (!key.startsWith('sb_publishable_') && jwtRole(key) !== 'anon') {
+    throw new Error('SUPABASE_PUBLISHABLE_KEY non è una chiave pubblicabile: non usare chiavi segrete nel frontend.');
+  }
+  return `window.GOALZONE_SUPABASE = ${JSON.stringify({ url, publishableKey: key })};\n`;
+}
+
+function jwtRole(key) {
+  try {
+    return JSON.parse(Buffer.from(key.split('.')[1], 'base64url')).role;
+  } catch {
+    return null;
+  }
+}
+
+if (import.meta.main ?? process.argv[1]?.endsWith('build.mjs')) {
+  const config = configSource(process.env);
+  rmSync('dist', { recursive: true, force: true });
+  mkdirSync('dist');
+  for (const file of ['index.html', 'supabase-api.js', 'supabase-config.js']) copyFileSync(file, `dist/${file}`);
+  if (config) writeFileSync('dist/supabase-config.js', config);
+  console.log(config ? 'dist/ creata con la configurazione delle variabili d’ambiente' : 'dist/ creata con supabase-config.js del repository');
+}
