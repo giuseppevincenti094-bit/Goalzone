@@ -1794,10 +1794,11 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
         <div class="sec-title">Champion Feed & Video Clip</div>
         <div class="sec-sub" id="feedSportTag">BASKETBALL</div>
       </div>
-      <div class="card post-composer">
+      <div class="card post-composer" id="postComposer">
         <div class="post-composer-row">
           <div class="post-avatar">MV</div>
           <div class="post-composer-main">
+            <div id="postEditNotice" role="status" style="display:none;margin-bottom:8px;font-size:12px;font-weight:800">✏️ Stai modificando il tuo post: cambia il testo qui sotto e premi «Salva modifiche».</div>
             <textarea id="postText" class="post-input" placeholder="Condividi una vittoria, una nota, una foto o un video..."></textarea>
             <div id="postAttachments" class="post-attachments"></div>
             <div class="post-composer-actions">
@@ -3401,14 +3402,20 @@ function formatPostTime(value){
     : date.toLocaleString('it-IT', {day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
 }
 
+function showPostEditing(editing){
+  $('#postEditNotice').style.display = editing ? '' : 'none';
+  $('#postComposer').style.outline = editing ? '2px solid #d4af37' : '';
+  $('#publishPostButton').textContent = editing ? 'Salva modifiche' : 'Pubblica';
+  $('#cancelPostEdit').style.display = editing ? '' : 'none';
+}
+
 function resetPostDraft(){
   postDraftVersion++;
   editingPostId = null;
   userPostAttachments.forEach(releaseAttachmentPreview);
   userPostAttachments = [];
   $('#postText').value = '';
-  $('#publishPostButton').textContent = 'Pubblica';
-  $('#cancelPostEdit').style.display = 'none';
+  showPostEditing(false);
   renderPostAttachments();
 }
 
@@ -3592,11 +3599,11 @@ function editUserPost(id){
   editingPostId = id;
   $('#postText').value = post.text;
   userPostAttachments = post.attachments.map(item => ({...item}));
-  $('#publishPostButton').textContent = 'Salva modifiche';
-  $('#cancelPostEdit').style.display = '';
+  showPostEditing(true);
   renderPostAttachments();
   openChampionFeed();
-  $('#postText').focus();
+  $('#postText').focus({preventScroll:true});
+  $('#postComposer').scrollIntoView({behavior:'smooth', block:'center'});
 }
 
 function cancelPostEdit(){
