@@ -16,7 +16,7 @@ All'accesso lo sfondo illustrato riprende lo sport scelto durante la registrazio
 
 Account, profili, foto profilo, storie di 24 ore, post (foto e video inclusi), Mi piace e commenti ai post sono salvati su Supabase. Si accede con l'email. I post sono visibili agli altri utenti registrati solo se il profilo dell'autore è pubblico. I post salvati nel browser dalle versioni precedenti non vengono importati.
 
-La ricerca trova gli utenti con profilo pubblico; tornei, chat e notifiche sono dimostrativi. Lingua e banner restano salvati nel singolo browser, e i commenti sulla clip dimostrativa durano solo per la sessione. Gli STADIUM Points richiedono un server che non è in questo repository.
+La ricerca trova gli utenti con profilo pubblico; tornei e notifiche sono dimostrativi. I messaggi diretti sono reali. Lingua e banner restano salvati nel singolo browser, e i commenti sulla clip dimostrativa durano solo per la sessione. Gli STADIUM Points richiedono un server che non è in questo repository.
 
 La condivisione invia il contenuto tramite il menu del dispositivo, quando supportato; altrimenti è possibile copiare il testo e scaricare gli allegati. Non esiste un link pubblico al post.
 

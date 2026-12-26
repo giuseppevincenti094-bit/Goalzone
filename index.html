@@ -409,6 +409,17 @@ button{cursor:pointer}
 .story-media{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
 .has-photo{position:relative;overflow:hidden}
 .has-photo>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.main-col>section{scroll-margin-top:80px}
+.unread-badge{min-width:17px;height:17px;padding:0 4px;border-radius:99px;display:grid;place-items:center;background:var(--live);color:#fff;font-size:10px;font-weight:900}
+.unread-badge[hidden],.chat-back{display:none}
+@media (max-width:700px){
+  .messages-layout{grid-template-columns:1fr!important}
+  .messages-layout .chat-panel,.messages-layout.chat-open .conversation-list{display:none}
+  .messages-layout.chat-open .chat-panel{display:flex}
+  .chat-back{display:block}
+  .chat-composer input{font-size:16px}
+}
+.conversation-name{font-size:12px}.conversation-preview{font-size:11px}.chat-bubble{font-size:13px}.chat-head-name{font-size:14px}.chat-head{gap:8px}
 /* Sezioni con dati dimostrativi, nascoste finché non esiste la funzione reale. */
 [data-demo]{display:none!important}
 .quick-actions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 12px}
@@ -1445,7 +1456,7 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
         <label class="signup-consent"><input id="signupPrivacyRole" type="checkbox"><div><b>Ruolo</b></div></label>
         <label class="signup-consent"><input id="signupPrivacyLocation" type="checkbox"><div><b>Città e paese</b></div></label>
         <p class="signup-step-sub">Email e data di nascita non sono mai visibili agli altri.</p>
-        <label data-demo class="signup-consent"><input id="signupPrivacyMessages" type="checkbox"><div><b>Messaggi diretti</b>Consenti agli utenti seguiti di contattarti.</div></label>
+        <label class="signup-consent"><input id="signupPrivacyMessages" type="checkbox"><div><b>Messaggi diretti</b>Se il profilo è pubblico, gli utenti registrati possono scriverti.</div></label>
         <label id="signupTermsRow" class="signup-consent"><input id="signupPrivacyTerms" type="checkbox"><div><b>Accettazione obbligatoria</b>Accetto i <a href="termini.html" target="_blank" rel="noopener" style="text-decoration:underline">termini di utilizzo</a> e ho letto l’<a href="privacy.html" target="_blank" rel="noopener" style="text-decoration:underline">informativa privacy</a>.</div></label>
         <div class="signup-actions"><button class="btn-soft" onclick="nextSignupStep(2)">Indietro</button><button type="button" id="signupSubmit" class="btn-gold" onclick="completeSignup()">Crea account</button></div>
       </section>
@@ -1805,15 +1816,15 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
       </div>
       <div class="card messages-layout">
         <aside class="conversation-list" id="conversationList"></aside>
-        <div class="chat-panel">
+        <div class="chat-panel" id="chatPanel" style="visibility:hidden">
           <div class="chat-head">
-            <div><div id="chatHeadName" class="chat-head-name">Elena Ross</div><div class="chat-head-meta">● Online</div></div>
-            <button class="btn-soft" style="padding:5px 8px;font-size:9px" onclick="openChatSearch()">Cerca</button>
+            <button class="btn-soft chat-back" style="padding:5px 10px" onclick="closeChat()" aria-label="Torna alle conversazioni">‹</button>
+            <button id="chatHeadName" class="chat-head-name" style="border:none;background:none;color:inherit;text-align:left;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis" onclick="openPerson(activeChat?.userId)" title="Apri il profilo"></button>
           </div>
           <div id="chatMessages" class="chat-messages"></div>
           <div class="chat-composer">
-            <input id="chatInput" placeholder="Scrivi un messaggio..." onkeydown="if(event.key==='Enter')sendChatMessage()">
-            <button class="btn-gold" onclick="sendChatMessage()">Invia</button>
+            <input id="chatInput" maxlength="2000" placeholder="Scrivi un messaggio..." onkeydown="if(event.key==='Enter')sendChatMessage()">
+            <button class="btn-gold" id="chatSend" onclick="sendChatMessage()">Invia</button>
           </div>
         </div>
       </div>
@@ -1976,7 +1987,8 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9.5z"/></svg>
     Home
   </button>
-  <button class="bnav" id="bn-messages" onclick="goTab('messages')">
+  <button class="bnav" id="bn-messages" style="position:relative" onclick="goTab('messages')">
+    <span id="messagesBadge" class="unread-badge" style="position:absolute;top:2px;right:12px" hidden></span>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 15a3 3 0 01-3 3H8l-5 3V6a3 3 0 013-3h12a3 3 0 013 3v9z"/><path d="M8 9h8M8 13h5"/></svg>
     Messaggi
   </button>
@@ -2016,7 +2028,7 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
         <div style="display:flex;align-items:center;gap:10px">
           <div id="stInit" style="width:38px;height:38px;border-radius:99px;background:#d4a843;color:#fff;display:grid;place-items:center;font-weight:900"></div>
           <div>
-            <div id="stAuthor" style="font-size:12px;font-weight:800;color:#fff"></div>
+            <div id="stAuthor" role="button" tabindex="0" onclick="openPerson(storyGroups[state.storyGroup]?.author.id)" style="cursor:pointer;font-size:12px;font-weight:800;color:#fff"></div>
             <div id="stMeta" style="font-size:10px;color:#cbd5e1"></div>
           </div>
         </div>
@@ -2195,6 +2207,14 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
     <div id="newPasswordError" role="alert" style="min-height:18px;margin:8px 0;font-size:12px;color:var(--live)"></div>
     <button id="newPasswordSubmit" class="btn-gold" style="width:100%">Salva password</button>
   </form>
+</div>
+
+<!-- PROFILO DI UN ALTRO UTENTE -->
+<div id="personModal" class="modal" onclick="if(event.target===this)closePerson()">
+  <div class="card" style="padding:16px;width:100%;max-width:520px;max-height:86vh;overflow:auto">
+    <div style="display:flex;justify-content:flex-end"><button class="btn-soft" style="padding:5px 10px" onclick="closePerson()" aria-label="Chiudi">✕</button></div>
+    <div id="personContent"></div>
+  </div>
 </div>
 
 <!-- GLOBAL SEARCH MODAL -->
@@ -2676,6 +2696,9 @@ function leaveAccount(){
   closeComments();
   closePostShare();
   closeStory();
+  closePerson();
+  conversations = [];
+  closeChat();
   storyGroups = [];
   renderStories();
   closeGlobalSearch();
@@ -2916,6 +2939,7 @@ function applyRegisteredProfile(account){
  setSportAmbient(account.sport);
  loadUserPosts(account);
  refreshStories();
+ refreshConversations();
  stadiumApi.cleanExpiredStories().catch(error => console.error('Storie scadute non eliminate:', error.cause || error));
 }
 
@@ -3207,9 +3231,8 @@ function renderGlobalSearch(){
     try {
       const people = await stadiumApi.searchProfiles(query);
       if(request !== globalSearchRequest) return;
-      foundPeople = people;
-      show(people.map((person, index) => `
-      <button class="search-result" onclick="openSearchedUser(${index})">
+      show(people.map(person => `
+      <button class="search-result" onclick="openPerson('${person.id}')">
         ${personRow(person)}
         <span style="color:var(--gold-deep)">›</span>
       </button>`).join(''));
@@ -3223,46 +3246,11 @@ function renderGlobalSearch(){
 
 let globalSearchRequest = 0;
 let globalSearchTimer = null;
-let foundPeople = [];
 
 function personRow(person){
   const name = personName(person);
   const sport = person.sport ? person.sport[0].toUpperCase() + person.sport.slice(1) : '';
   return `<span class="search-result-person"><span class="search-result-avatar${person.avatarUrl ? ' has-photo' : ''}">${avatarContent(name, person.avatarUrl)}</span><span><span class="search-result-name">${escapePostHtml(name)}</span><span class="search-result-meta" style="display:block">${escapePostHtml(['@' + person.username, sport, person.role, person.location].filter(Boolean).join(' • '))}</span></span></span>`;
-}
-
-// Mostra nella finestra di ricerca il profilo pubblico e i post di un altro utente.
-async function openSearchedUser(index){
-  const person = foundPeople[index];
-  if(!person) return;
-  if(person.id === currentAccount?.id){
-    closeGlobalSearch();
-    goTab('profile');
-    return;
-  }
-  const request = ++globalSearchRequest;
-  const show = content => $('#globalSearchResults').innerHTML = `
-    <div><button class="btn-soft" style="padding:5px 10px" onclick="renderGlobalSearch()">‹ Risultati</button></div>
-    <div class="search-result">${personRow(person)}</div>${content}`;
-  const message = text => `<div style="padding:18px;text-align:center;color:var(--muted);font-size:11px">${escapePostHtml(text)}</div>`;
-  show(message('Caricamento dei post…'));
-  try {
-    const posts = await stadiumApi.listPostsBy(person.id);
-    if(request !== globalSearchRequest) return;
-    show(posts.map(post => `
-      <article class="card feed-card">
-        <div style="font-size:8.5px;color:var(--muted)">${escapePostHtml(formatPostTime(post.createdAt))}</div>
-        ${post.text ? `<div style="font-size:12px;line-height:1.55;white-space:pre-wrap;margin-top:5px">${escapePostHtml(post.text)}</div>` : ''}
-        ${post.attachments.length ? `<div class="post-feed-media ${post.attachments.length > 1 ? 'two' : 'one'}">${post.attachments.map(item => item.type === 'video'
-          ? `<video src="${escapePostHtml(item.url)}" controls></video>`
-          : `<img src="${escapePostHtml(item.url)}" alt="${escapePostHtml(item.name)}">`).join('')}</div>` : ''}
-        <div style="font-size:10px;color:var(--muted);margin-top:8px">🤝 ${post.likes} • 💬 ${post.comments.length}</div>
-      </article>`).join('') || message('Non ha ancora pubblicato post.'));
-  } catch(error) {
-    if(request !== globalSearchRequest) return;
-    console.error('Impossibile aprire il profilo:', error.cause || error);
-    show(message(error.message));
-  }
 }
 
 function openSearchedTournament(name){
@@ -3413,64 +3401,207 @@ function markNotificationsRead(){
   toast('Notifiche segnate come lette');
 }
 
-const chatConversations = [
-  {id:'elena',name:'Elena Ross',initials:'ER',online:true,preview:'Ci vediamo all’allenamento.',messages:[
-    {direction:'in',text:'Hai visto il calendario della prossima partita?'},
-    {direction:'out',text:'Sì, siamo in campo alle 18:30.'},
-    {direction:'in',text:'Perfetto, ci vediamo all’allenamento.'}
-  ]},
-  {id:'chen',name:'Chen Wei',initials:'CW',online:true,preview:'Ottimo post, congratulazioni!',messages:[
-    {direction:'out',text:'Grande partita ieri!'},
-    {direction:'in',text:'Ottimo post, congratulazioni!'}
-  ]},
-  {id:'sam',name:'Sam Foster',initials:'SF',online:false,preview:'Mandami la formazione.',messages:[
-    {direction:'in',text:'Mandami la formazione.'}
-  ]},
-  {id:'lions',name:'Stadium Lions',initials:'SL',online:true,preview:'Prossima partita confermata.',messages:[
-    {direction:'in',text:'Prossima partita confermata.'},
-    {direction:'out',text:'Aggiorno subito il gruppo.'}
-  ]}
-];
-let activeChatId = 'elena';
+let conversations = [];
+let activeChat = null; // {userId, person, allowed, blocked}
+let chatMessages = [];
+let conversationsRequest = 0;
+let sendingMessage = false;
+
+function chatName(person){
+  return person ? personName(person) : 'Utente privato';
+}
 
 function renderConversations(){
-  $('#conversationList').innerHTML = chatConversations.map(conversation => `
-    <button class="conversation-item ${conversation.id===activeChatId?'on':''}" onclick="openConversation('${conversation.id}')">
-      <span class="conversation-avatar">${conversation.initials}</span>
-      <span style="min-width:0"><span class="conversation-name">${conversation.name}</span><span class="conversation-preview" style="display:block">${conversation.preview}</span></span>
-    </button>`).join('');
-  renderChatMessages();
+  const unread = conversations.reduce((total, item) => total + item.unread, 0);
+  $('#messagesBadge').hidden = !unread;
+  $('#messagesBadge').textContent = unread > 9 ? '9+' : unread;
+  $('#conversationList').innerHTML = conversations.map(item => `
+    <button class="conversation-item ${item.userId === activeChat?.userId ? 'on' : ''}" onclick="openChat('${item.userId}')">
+      <span class="conversation-avatar${item.person?.avatarUrl ? ' has-photo' : ''}">${avatarContent(chatName(item.person), item.person?.avatarUrl)}</span>
+      <span style="min-width:0;flex:1"><span class="conversation-name">${escapePostHtml(chatName(item.person))}</span><span class="conversation-preview" style="display:block">${item.lastMine ? 'Tu: ' : ''}${escapePostHtml(item.lastText)}</span></span>
+      ${item.unread ? `<span class="unread-badge">${item.unread}</span>` : ''}
+    </button>`).join('') || '<div style="padding:14px;font-size:12px;line-height:1.5;color:var(--muted)">Nessun messaggio. Cerca una persona con la lente, apri il suo profilo e premi «Invia messaggio».</div>';
 }
 
-function openConversation(id){
-  activeChatId = id;
+async function refreshConversations(){
+  if(!currentAccount) return;
+  const request = ++conversationsRequest;
+  try {
+    const items = await stadiumApi.listConversations();
+    if(request !== conversationsRequest || !currentAccount) return;
+    conversations = items;
+    renderConversations();
+  } catch(error) {
+    console.error('Impossibile caricare le conversazioni:', error.cause || error);
+  }
+}
+
+function renderChat(){
+  const chat = activeChat;
+  $('.messages-layout').classList.toggle('chat-open', !!chat);
+  $('#chatPanel').style.visibility = chat ? '' : 'hidden';
+  if(!chat) return;
+  $('#chatHeadName').textContent = chatName(chat.person);
+  $('#chatInput').disabled = !chat.allowed;
+  $('#chatSend').disabled = !chat.allowed;
+  $('#chatInput').placeholder = chat.allowed ? 'Scrivi un messaggio...'
+    : chat.blocked ? 'Hai bloccato questo utente' : 'Non puoi scrivere a questo utente';
+  const box = $('#chatMessages');
+  const atEnd = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
+  const html = chatMessages.map(message => `
+    <div class="chat-bubble ${message.mine ? 'out' : 'in'}" style="white-space:pre-wrap;overflow-wrap:anywhere">${escapePostHtml(message.text)}<div style="font-size:9px;opacity:.7;margin-top:3px">${escapePostHtml(formatPostTime(message.createdAt))}${message.mine && message.read ? ' • letto' : ''}</div></div>`).join('')
+    || '<div style="margin:auto;font-size:12px;color:var(--muted)">Scrivi il primo messaggio.</div>';
+  if(box.innerHTML !== html) box.innerHTML = html;
+  if(atEnd) box.scrollTop = box.scrollHeight;
+}
+
+async function refreshChat(){
+  const chat = activeChat;
+  if(!chat || !currentAccount) return;
+  try {
+    const [messages, allowed, blocked] = await Promise.all([
+      stadiumApi.listMessages(chat.userId), stadiumApi.canMessage(chat.userId), stadiumApi.isBlocked(chat.userId)]);
+    if(chat !== activeChat) return;
+    chatMessages = messages;
+    Object.assign(chat, {allowed, blocked});
+    renderChat();
+  } catch(error) {
+    console.error('Impossibile aggiornare la chat:', error.cause || error);
+  }
+}
+
+async function openChat(userId, person = conversations.find(item => item.userId === userId)?.person){
+  activeChat = {userId, person, allowed:false, blocked:false};
+  chatMessages = [];
+  if($('#messagesSection').style.display === 'none') goTab('messages');
   renderConversations();
-  renderAdSlots();
-}
-
-function renderChatMessages(){
-  const conversation = chatConversations.find(item => item.id===activeChatId) || chatConversations[0];
-  $('#chatHeadName').textContent = conversation.name;
-  $('.chat-head-meta')?.setAttribute?.('style','');
-  $('#chatMessages').innerHTML = conversation.messages.map(message => `
-    <div class="chat-bubble ${message.direction}">${message.text}</div>`).join('');
+  renderChat();
+  await refreshChat();
   $('#chatMessages').scrollTop = $('#chatMessages').scrollHeight;
+  refreshConversations();
 }
 
-function sendChatMessage(){
+function closeChat(){
+  activeChat = null;
+  chatMessages = [];
+  renderConversations();
+  renderChat();
+}
+
+async function sendChatMessage(){
   const input = $('#chatInput');
   const text = input.value.trim();
-  if(!text) return;
-  const conversation = chatConversations.find(item => item.id===activeChatId);
-  conversation.messages.push({direction:'out',text});
-  conversation.preview = text;
-  input.value = '';
-  renderConversations();
-  toast('Messaggio inviato');
+  const chat = activeChat;
+  if(!text || !chat?.allowed || sendingMessage) return;
+  sendingMessage = true;
+  setBusy($('#chatSend'), true);
+  try {
+    await stadiumApi.sendMessage(chat.userId, text);
+    if(input.value.trim() === text) input.value = '';
+    await refreshChat();
+    $('#chatMessages').scrollTop = $('#chatMessages').scrollHeight;
+    refreshConversations();
+  } catch(error) {
+    console.error('Messaggio non inviato:', error.cause || error);
+    toast(error.message);
+  } finally {
+    sendingMessage = false;
+    setBusy($('#chatSend'), activeChat ? !activeChat.allowed : false);
+  }
 }
 
-function openChatSearch(){
-  toast('Cerca conversazioni');
+// Aggiornamento periodico, solo con la pagina in primo piano.
+setInterval(() => {
+  if(document.hidden || !currentAccount || !activeChat || sendingMessage || $('#messagesSection').style.display === 'none') return;
+  refreshChat();
+}, 5000);
+setInterval(() => { if(!document.hidden) refreshConversations(); }, 20000);
+
+// ---- Profilo di un altro utente ----
+
+let openedPerson = null;
+
+async function openPerson(id){
+  if(!id || !currentAccount) return;
+  closeStory();
+  closeStoriesDrawer();
+  closeComments();
+  closeGlobalSearch();
+  if(id === currentAccount.id){
+    goTab('profile');
+    return;
+  }
+  const token = openedPerson = {id};
+  const message = text => `<div style="padding:24px;text-align:center;color:var(--muted);font-size:13px">${escapePostHtml(text)}</div>`;
+  $('#personContent').innerHTML = message('Caricamento del profilo…');
+  $('#personModal').classList.add('open');
+  try {
+    const [person, posts, allowed, blocked] = await Promise.all([
+      stadiumApi.getProfile(id), stadiumApi.listPostsBy(id), stadiumApi.canMessage(id), stadiumApi.isBlocked(id)]);
+    if(token !== openedPerson) return;
+    if(!person){
+      $('#personContent').innerHTML = message('Questo profilo è privato o non esiste più.');
+      return;
+    }
+    Object.assign(token, {person, blocked});
+    const name = personName(person);
+    const sport = person.sport ? person.sport[0].toUpperCase() + person.sport.slice(1) : '';
+    const details = [sport, person.role, person.location].filter(Boolean).join(' • ');
+    const report = `mailto:info@thestadium.live?subject=${encodeURIComponent('Segnalazione profilo @' + person.username)}`;
+    $('#personContent').innerHTML = `
+      <div style="display:flex;align-items:center;gap:14px">
+        <div class="profile-avatar${person.avatarUrl ? ' has-photo' : ''}">${avatarContent(name, person.avatarUrl)}</div>
+        <div style="min-width:0"><div class="profile-name" style="overflow-wrap:anywhere">${escapePostHtml(name)}</div>
+          <div class="profile-meta">@${escapePostHtml(person.username)}</div>
+          ${details ? `<div class="profile-meta">${escapePostHtml(details)}</div>` : ''}</div>
+      </div>
+      <div class="quick-actions">
+        ${allowed ? '<button class="btn-gold" onclick="messagePerson()">✉️ Invia messaggio</button>' : ''}
+        <button class="btn-soft" onclick="toggleBlock()">${blocked ? 'Sblocca messaggi' : 'Blocca messaggi'}</button>
+        <a class="btn-soft" href="${escapePostHtml(report)}">Segnala</a>
+      </div>
+      ${allowed || blocked ? '' : '<div style="font-size:12px;color:var(--muted);margin-bottom:10px">Questo utente non accetta messaggi.</div>'}
+      <div class="sec-title" style="margin:6px 0 8px">Post</div>` + (posts.map(post => `
+      <article class="card feed-card">
+        <div style="font-size:10px;color:var(--muted)">${escapePostHtml(formatPostTime(post.createdAt))}</div>
+        ${post.text ? `<div style="font-size:12px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:5px">${escapePostHtml(post.text)}</div>` : ''}
+        ${post.attachments.length ? `<div class="post-feed-media ${post.attachments.length > 1 ? 'two' : 'one'}">${post.attachments.map(item => item.type === 'video'
+          ? `<video src="${escapePostHtml(item.url)}" controls></video>`
+          : `<img src="${escapePostHtml(item.url)}" alt="${escapePostHtml(item.name)}">`).join('')}</div>` : ''}
+        <div style="font-size:10px;color:var(--muted);margin-top:8px">🤝 ${post.likes} • 💬 ${post.comments.length}</div>
+      </article>`).join('') || message('Non ha ancora pubblicato post.'));
+  } catch(error) {
+    if(token !== openedPerson) return;
+    console.error('Impossibile aprire il profilo:', error.cause || error);
+    $('#personContent').innerHTML = message(error.message);
+  }
+}
+
+function closePerson(){
+  openedPerson = null;
+  $('#personModal').classList.remove('open');
+  $('#personContent').innerHTML = '';
+}
+
+function messagePerson(){
+  const {id, person} = openedPerson;
+  closePerson();
+  goTab('messages');
+  openChat(id, person);
+}
+
+async function toggleBlock(){
+  const {id, blocked} = openedPerson;
+  if(!blocked && !confirm('Bloccare i messaggi con questo utente? Nessuno dei due potrà più scrivere all’altro.')) return;
+  try {
+    await stadiumApi.setBlocked(id, !blocked);
+    toast(blocked ? 'Utente sbloccato' : 'Utente bloccato');
+    refreshChat();
+    openPerson(id);
+  } catch(error) {
+    console.error('Blocco non aggiornato:', error.cause || error);
+    toast(error.message);
+  }
 }
 
 function openStory(i){
@@ -3884,7 +4015,7 @@ function renderPublishedPosts(status = ''){
   const markup = posts => posts.map(post => `
     <article class="card post-feed-card feed-card">
       <div class="post-feed-head">
-        <div class="post-feed-author">
+        <div class="post-feed-author" ${post.author ? `role="button" tabindex="0" style="cursor:pointer" onclick="openPerson('${post.author.id}')"` : ''}>
           <div class="post-avatar${post.author?.avatarUrl ? ' has-photo' : ''}">${avatarContent(personName(post.author), post.author?.avatarUrl)}</div>
           <div><div style="font-size:11px;font-weight:900">${escapePostHtml(personName(post.author))}</div><div style="font-size:8.5px;color:var(--muted);margin-top:2px">${escapePostHtml(formatPostTime(post.createdAt))}</div></div>
         </div>
@@ -4082,7 +4213,7 @@ function renderComments(){
   $('#commentsBox').innerHTML = comments.map(c => `
     <div style="padding:11px 12px;border-radius:14px;background:var(--surface-2);border:1px solid var(--border)">
       <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:800">
-        <span>${escapePostHtml(c.author)}</span><span style="color:var(--muted)">${escapePostHtml(c.time || formatPostTime(c.createdAt))}</span>
+        <span ${c.authorId ? `role="button" tabindex="0" style="cursor:pointer" onclick="openPerson('${c.authorId}')"` : ''}>${escapePostHtml(c.author)}</span><span style="color:var(--muted)">${escapePostHtml(c.time || formatPostTime(c.createdAt))}</span>
       </div>
       <div style="font-size:12px;margin-top:5px;line-height:1.45;white-space:pre-wrap">${escapePostHtml(c.text)}</div>
     </div>
@@ -5127,7 +5258,8 @@ function goTab(tab){
     if(messages){
       messages.style.display = 'block';
       messages.scrollIntoView({behavior:'smooth', block:'start'});
-      renderConversations();
+      renderChat();
+      refreshConversations();
     }
   } else if(tab === 'my-tournaments'){
     $('#bn-tournaments')?.classList.add('on');

@@ -34,7 +34,7 @@ globalThis.createStadiumApi = function(client){
     if(error) fail(error, fallback);
     return data;
   }
-  const AUTHOR = '(username,first_name,last_name,avatar_path)';
+  const AUTHOR = '(id,username,first_name,last_name,avatar_path)';
   const plainUsername = username => username.trim().replace(/^@/, '');
 
   async function currentUserId(){
@@ -141,6 +141,13 @@ globalThis.createStadiumApi = function(client){
     return Object.fromEntries(signed.filter(item => item.signedUrl).map(item => [item.path, item.signedUrl]));
   }
 
+  const PROFILE = 'id,username,first_name,last_name,sport,role,location,avatar_path';
+  // null se il profilo non esiste o è privato.
+  async function getProfile(id){
+    const person = await run(client.from('profiles').select(PROFILE).eq('id', id).maybeSingle(), 'Impossibile aprire il profilo.');
+    return withAvatar(person, await signPaths([person?.avatar_path]));
+  }
+
   const withAvatar = (person, urls) => person && {...person, avatarUrl:urls[person.avatar_path] || ''};
 
   // ---- Storie ----
@@ -191,6 +198,45 @@ globalThis.createStadiumApi = function(client){
     await removeFiles(rows.map(row => row.path));
   }
 
+  // ---- Messaggi ----
+
+  async function listConversations(){
+    const rows = await run(client.rpc('conversations'), 'Impossibile caricare i messaggi.');
+    const urls = await signPaths(rows.map(row => row.avatar_path));
+    return rows.map(row => ({
+      userId:row.user_id, person:row.username ? withAvatar(row, urls) : null,
+      lastText:row.last_text, lastAt:row.last_at, lastMine:row.last_mine,
+      unread:Number(row.unread), blocked:row.blocked
+    }));
+  }
+
+  // Ultimi 100 messaggi con un utente, dal più vecchio, segnando come letti i ricevuti.
+  async function listMessages(userId){
+    const id = await currentUserId();
+    const rows = await run(client.from('messages').select('id,sender_id,text,created_at,read_at')
+      .or(`and(sender_id.eq.${id},recipient_id.eq.${userId}),and(sender_id.eq.${userId},recipient_id.eq.${id})`)
+      .order('created_at', {ascending:false}).limit(100), 'Impossibile caricare i messaggi.');
+    if(rows.some(row => row.sender_id === userId && !row.read_at)){
+      await run(client.from('messages').update({read_at:new Date().toISOString()})
+        .eq('sender_id', userId).is('read_at', null), 'Impossibile aggiornare i messaggi letti.');
+    }
+    return rows.reverse().map(row => ({id:row.id, mine:row.sender_id === id, text:row.text, createdAt:row.created_at, read:!!row.read_at}));
+  }
+
+  async function sendMessage(userId, text){
+    const {error} = await client.from('messages').insert({recipient_id:userId, text});
+    if(error?.code === '42501') throw new Error('Non puoi scrivere a questo utente.', {cause:error});
+    if(error?.code === '54000') throw new Error('Troppi messaggi in poco tempo. Attendi un minuto.', {cause:error});
+    if(error) fail(error, 'Messaggio non inviato. Riprova.');
+  }
+
+  const canMessage = userId => run(client.rpc('can_message', {p_user:userId}), 'Impossibile verificare i messaggi.');
+  const isBlocked = async userId => (await run(client.from('user_blocks').select('blocked_id').eq('blocked_id', userId),
+    'Impossibile verificare il blocco.')).length > 0;
+  const setBlocked = (userId, blocked) => blocked
+    ? run(client.from('user_blocks').insert({blocked_id:userId}), 'Blocco non riuscito. Riprova.')
+    : run(client.from('user_blocks').delete().eq('blocked_id', userId), 'Sblocco non riuscito. Riprova.');
+
   // ---- Post ----
 
   const POST_COLUMNS = `id,text,created_at,author_id,
@@ -222,7 +268,7 @@ globalThis.createStadiumApi = function(client){
 
   // Cerca per nome, cognome o username. La RLS restituisce solo i profili pubblici e il proprio.
   async function searchProfiles(text){
-    let query = client.from('profiles').select('id,username,first_name,last_name,sport,role,location,avatar_path');
+    let query = client.from('profiles').select(PROFILE);
     const words = text.replace(/[^\p{L}\p{N}\p{M}_.'’\s-]/gu, ' ').split(/\s+/).filter(Boolean).slice(0, 5);
     for(const word of words){
       query = query.or(['username','first_name','last_name'].map(column => `${column}.ilike."*${word}*"`).join(','));
@@ -242,7 +288,7 @@ globalThis.createStadiumApi = function(client){
         type:item.type, name:item.name, path:item.path, url:urls[item.path] || ''
       })),
       comments:post.comments.map(comment => ({
-        author:comment.author ? '@' + comment.author.username : 'Utente privato',
+        authorId:comment.author?.id, author:comment.author ? '@' + comment.author.username : 'Utente privato',
         text:comment.text, createdAt:comment.created_at
       }))
     }));
@@ -309,6 +355,7 @@ globalThis.createStadiumApi = function(client){
   return {
     client, signUp, signIn, signOut, resendConfirmation, requestPasswordReset, setPassword, loadAccount, updateAccount,
     listPosts, listPostsBy, searchProfiles, checkFile, savePost, deletePost, setLike, addComment,
+    getProfile, listConversations, listMessages, sendMessage, canMessage, isBlocked, setBlocked,
     setAvatar, listStories, addStory, deleteStory, cleanExpiredStories
   };
 };

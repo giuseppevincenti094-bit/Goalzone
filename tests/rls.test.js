@@ -250,3 +250,32 @@ test('visibilità: gli altri leggono solo i dati che l’utente ha scelto', asyn
   assert.deepEqual(own, { sport: 'calcio', role: 'Atleta' }, 'i dati nascosti restano al proprietario');
   assert.equal((await as(CARLA, 'select 1 from profile_private where id = $1', [id])).rows.length, 0);
 });
+
+test('messaggi: privati, solo a chi accetta, con blocco e antispam', async () => {
+  const send = (from, to, text = 'Ciao') => as(from, 'insert into messages (recipient_id, text) values ($1, $2)', [to, text]);
+  const count = async user => (await as(user, 'select 1 from messages')).rows.length;
+  await denied(send(CARLA, ANNA));
+  await as(ANNA, 'update profile_private set allow_messages = true');
+  await send(CARLA, ANNA, 'Prima');
+  await send(ANNA, CARLA, 'Risposta');
+  assert.deepEqual([await count(ANNA), await count(CARLA), await count(BRUNO)], [2, 2, 0]);
+  await denied(as(null, 'select 1 from messages'));
+  await denied(as(BRUNO, 'insert into messages (sender_id, recipient_id, text) values ($1, $2, $3)', [CARLA, ANNA, 'falso']));
+  await denied(as(CARLA, "update messages set text = 'X'"));
+  await denied(send(ANNA, BRUNO), '42501');
+
+  const { rows: [chat] } = await as(ANNA, 'select * from conversations()');
+  assert.deepEqual([chat.user_id, chat.last_text, chat.last_mine, chat.unread], [CARLA, 'Risposta', true, 1]);
+  assert.equal((await as(ANNA, 'update messages set read_at = now() where sender_id = $1', [CARLA])).affectedRows, 1);
+  assert.equal((await as(CARLA, 'update messages set read_at = now() where sender_id = $1', [CARLA])).affectedRows, 0);
+
+  await as(ANNA, 'insert into user_blocks (blocked_id) values ($1)', [CARLA]);
+  await denied(send(CARLA, ANNA));
+  await denied(send(ANNA, CARLA));
+  assert.equal((await as(CARLA, 'select 1 from user_blocks')).rows.length, 0);
+  assert.equal((await as(CARLA, 'delete from user_blocks')).affectedRows, 0);
+  await as(ANNA, 'delete from user_blocks');
+
+  for (let i = 0; i < 19; i++) await send(CARLA, ANNA, `n${i}`);
+  await denied(send(CARLA, ANNA), '54000');
+});
