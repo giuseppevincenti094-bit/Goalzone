@@ -109,20 +109,38 @@ globalThis.createStadiumApi = function(client){
     likes:post_likes(user_id),
     comments:post_comments(id,text,created_at,author:profiles!post_comments_author_id_fkey${AUTHOR})`;
 
+  const postsQuery = () => client.from('posts').select(POST_COLUMNS)
+    .order('created_at', {ascending:false})
+    .order('created_at', {ascending:false, referencedTable:'comments'})
+    .order('position', {referencedTable:'attachments'})
+    .limit(50);
+
   // Ultimi post visibili della community e ultimi post propri, dal più recente.
   async function listPosts(){
     const id = await currentUserId();
-    const query = () => client.from('posts').select(POST_COLUMNS)
-      .order('created_at', {ascending:false})
-      .order('created_at', {ascending:false, referencedTable:'comments'})
-      .order('position', {referencedTable:'attachments'})
-      .limit(50);
     const [feed, own] = await Promise.all([
-      run(query(), 'Impossibile caricare i post.'),
-      run(query().eq('author_id', id), 'Impossibile caricare i tuoi post.')
+      run(postsQuery(), 'Impossibile caricare i post.'),
+      run(postsQuery().eq('author_id', id), 'Impossibile caricare i tuoi post.')
     ]);
-    const rows = [...feed, ...own.filter(post => !feed.some(item => item.id === post.id))];
+    return toPosts([...feed, ...own.filter(post => !feed.some(item => item.id === post.id))], id);
+  }
 
+  async function listPostsBy(authorId){
+    const id = await currentUserId();
+    return toPosts(await run(postsQuery().eq('author_id', authorId), 'Impossibile caricare i post.'), id);
+  }
+
+  // Cerca per nome, cognome o username. La RLS restituisce solo i profili pubblici e il proprio.
+  function searchProfiles(text){
+    let query = client.from('profiles').select('id,username,first_name,last_name,sport,role');
+    const words = text.replace(/[^\p{L}\p{N}\p{M}_.'’\s-]/gu, ' ').split(/\s+/).filter(Boolean).slice(0, 5);
+    for(const word of words){
+      query = query.or(['username','first_name','last_name'].map(column => `${column}.ilike."*${word}*"`).join(','));
+    }
+    return run(query.order('created_at', {ascending:false}).limit(20), 'Ricerca non riuscita. Riprova.');
+  }
+
+  async function toPosts(rows, id){
     const urls = {};
     const paths = rows.flatMap(post => post.attachments.map(item => item.path));
     if(paths.length){
@@ -204,7 +222,7 @@ globalThis.createStadiumApi = function(client){
 
   return {
     client, signUp, signIn, signOut, resendConfirmation, loadAccount, updateAccount,
-    listPosts, checkFile, savePost, deletePost, setLike, addComment
+    listPosts, listPostsBy, searchProfiles, checkFile, savePost, deletePost, setLike, addComment
   };
 };
 

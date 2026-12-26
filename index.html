@@ -2996,12 +2996,6 @@ function setSearchFilter(filter){
 
 function renderGlobalSearch(){
   const query = ($('#globalSearchInput')?.value || '').trim().toLowerCase();
-  const users = [
-    {name:'Marcus Vance',username:'@marcusvance',initials:'MV',meta:'Livello 42 • 3,450 punti'},
-    {name:'Elena Ross',username:'@elenaross',initials:'ER',meta:'Top atleta • 1,840 punti'},
-    {name:'Chen Wei',username:'@chenwei',initials:'CW',meta:'Cricket / Basketball • 920 punti'},
-    {name:'Sam Foster',username:'@samfoster',initials:'SF',meta:'Basket • 880 punti'}
-  ];
   const tournaments = [
     {name:'Stadium Serie A Basket',sport:'Basket • 12 squadre',initials:'🏀'},
     {name:'Stadium Serie A Calcio',sport:'Calcio a 11 • 20 squadre',initials:'⚽'},
@@ -3012,13 +3006,6 @@ function renderGlobalSearch(){
     {name:'Stadium Grand Open',sport:'Tennis • 32 iscritti',initials:'🎾'}
   ];
 
-  const userResults = (globalSearchFilter === 'all' || globalSearchFilter === 'users')
-    ? users.filter(user => `${user.name} ${user.username} ${user.meta}`.toLowerCase().includes(query)).map(user => `
-      <button class="search-result" onclick="openSearchedUser('${user.name}')">
-        <span class="search-result-person"><span class="search-result-avatar">${user.initials}</span><span><span class="search-result-name">${user.name}</span><span class="search-result-meta" style="display:block">${user.username} • ${user.meta}</span></span></span>
-        <span style="color:var(--gold-deep)">›</span>
-      </button>`).join('')
-    : '';
   const tournamentResults = (globalSearchFilter === 'all' || globalSearchFilter === 'tournaments')
     ? tournaments.filter(tournament => `${tournament.name} ${tournament.sport}`.toLowerCase().includes(query)).map(tournament => `
       <button class="search-result" onclick="openSearchedTournament('${tournament.name}')">
@@ -3026,14 +3013,76 @@ function renderGlobalSearch(){
         <span style="color:var(--gold-deep)">›</span>
       </button>`).join('')
     : '';
-  const results = userResults + tournamentResults;
-  $('#globalSearchResults').innerHTML = results || '<div style="padding:18px;text-align:center;color:var(--muted);font-size:11px">Nessun risultato trovato</div>';
+  const note = text => `<div style="padding:18px;text-align:center;color:var(--muted);font-size:11px">${escapePostHtml(text)}</div>`;
+  const show = users => $('#globalSearchResults').innerHTML = users + tournamentResults || note('Nessun risultato trovato');
+  // Le risposte arrivate dopo una ricerca più recente vengono ignorate.
+  const request = ++globalSearchRequest;
+  clearTimeout(globalSearchTimer);
+  if(globalSearchFilter === 'tournaments' || !currentAccount){
+    show('');
+    return;
+  }
+  $('#globalSearchResults').innerHTML = note('Ricerca utenti…') + tournamentResults;
+  globalSearchTimer = setTimeout(async () => {
+    try {
+      const people = await stadiumApi.searchProfiles(query);
+      if(request !== globalSearchRequest) return;
+      foundPeople = people;
+      show(people.map((person, index) => `
+      <button class="search-result" onclick="openSearchedUser(${index})">
+        ${personRow(person)}
+        <span style="color:var(--gold-deep)">›</span>
+      </button>`).join(''));
+    } catch(error) {
+      if(request !== globalSearchRequest) return;
+      console.error('Ricerca utenti non riuscita:', error.cause || error);
+      show(note(error.message));
+    }
+  }, 250);
 }
 
-function openSearchedUser(name){
-  closeGlobalSearch();
-  goTab('profile');
-  toast(`Profilo aperto: ${name}`);
+let globalSearchRequest = 0;
+let globalSearchTimer = null;
+let foundPeople = [];
+
+function personRow(person){
+  const name = personName(person);
+  const sport = person.sport ? person.sport[0].toUpperCase() + person.sport.slice(1) : '';
+  return `<span class="search-result-person"><span class="search-result-avatar">${escapePostHtml(initialsOf(name))}</span><span><span class="search-result-name">${escapePostHtml(name)}</span><span class="search-result-meta" style="display:block">${escapePostHtml(['@' + person.username, sport, person.role].filter(Boolean).join(' • '))}</span></span></span>`;
+}
+
+// Mostra nella finestra di ricerca il profilo pubblico e i post di un altro utente.
+async function openSearchedUser(index){
+  const person = foundPeople[index];
+  if(!person) return;
+  if(person.id === currentAccount?.id){
+    closeGlobalSearch();
+    goTab('profile');
+    return;
+  }
+  const request = ++globalSearchRequest;
+  const show = content => $('#globalSearchResults').innerHTML = `
+    <div><button class="btn-soft" style="padding:5px 10px" onclick="renderGlobalSearch()">‹ Risultati</button></div>
+    <div class="search-result">${personRow(person)}</div>${content}`;
+  const message = text => `<div style="padding:18px;text-align:center;color:var(--muted);font-size:11px">${escapePostHtml(text)}</div>`;
+  show(message('Caricamento dei post…'));
+  try {
+    const posts = await stadiumApi.listPostsBy(person.id);
+    if(request !== globalSearchRequest) return;
+    show(posts.map(post => `
+      <article class="card feed-card">
+        <div style="font-size:8.5px;color:var(--muted)">${escapePostHtml(formatPostTime(post.createdAt))}</div>
+        ${post.text ? `<div style="font-size:12px;line-height:1.55;white-space:pre-wrap;margin-top:5px">${escapePostHtml(post.text)}</div>` : ''}
+        ${post.attachments.length ? `<div class="post-feed-media ${post.attachments.length > 1 ? 'two' : 'one'}">${post.attachments.map(item => item.type === 'video'
+          ? `<video src="${escapePostHtml(item.url)}" controls></video>`
+          : `<img src="${escapePostHtml(item.url)}" alt="${escapePostHtml(item.name)}">`).join('')}</div>` : ''}
+        <div style="font-size:10px;color:var(--muted);margin-top:8px">🤝 ${post.likes} • 💬 ${post.comments.length}</div>
+      </article>`).join('') || message('Non ha ancora pubblicato post.'));
+  } catch(error) {
+    if(request !== globalSearchRequest) return;
+    console.error('Impossibile aprire il profilo:', error.cause || error);
+    show(message(error.message));
+  }
 }
 
 function openSearchedTournament(name){
