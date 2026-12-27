@@ -481,3 +481,28 @@ test('coppe: 3 al giorno, non cumulabili, mai a sé stessi', async () => {
   await db.query('delete from venues');
   await db.query('delete from cups');
 });
+
+test('coppe: la giornata segue il fuso dell’utente, senza coppe in più cambiandolo', async () => {
+  const zone = async (user, name) => (await as(user, 'select set_time_zone($1) as z', [name])).rows[0].z;
+  const left = async user => (await as(user, 'select cups_left() as n')).rows[0].n;
+  const day = async (user, name) => (await db.query(
+    `select cup_day($1) = (now() at time zone $2)::date as ok`, [user, name])).rows[0].ok;
+  await db.query('delete from cups');
+  assert.equal(await day(CARLA, 'Europe/Rome'), true, 'fuso italiano finché non è noto');
+  assert.equal(await zone(CARLA, 'Non/Esiste'), 'Europe/Rome');
+  assert.equal(await zone(CARLA, 'Pacific/Kiritimati'), 'Pacific/Kiritimati');
+  assert.equal(await day(CARLA, 'Pacific/Kiritimati'), true);
+  await as(CARLA, "select give_cup('user', $1)", [ANNA]);
+  assert.equal(await left(CARLA), 2);
+  assert.equal(await zone(CARLA, 'Pacific/Pago_Pago'), 'Pacific/Kiritimati', 'un cambio ogni 24 ore');
+  await db.query("update cup_zones set changed_at = now() - interval '25 hours'");
+  assert.equal(await zone(CARLA, 'Pacific/Pago_Pago'), 'Pacific/Pago_Pago');
+  assert.equal(await left(CARLA), 3, 'là è un altro giorno');
+  await db.query("update cup_zones set changed_at = now() - interval '25 hours'");
+  await zone(CARLA, 'Pacific/Kiritimati');
+  assert.equal(await left(CARLA), 2, 'tornando non si recuperano le coppe usate');
+  await denied(as(null, "select set_time_zone('Asia/Kolkata')"));
+  await denied(as(CARLA, 'select cup_day($1)', [ANNA]));
+  await denied(as(CARLA, 'select 1 from cup_zones'));
+  await db.query('delete from cups');
+});

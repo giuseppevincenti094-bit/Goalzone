@@ -12,9 +12,10 @@
   let admin = false;
   let request = 0;
   let searchTimer = null;
-  let romeDay = '';
+  let zone = 'Europe/Rome'; // fuso registrato nel database
+  let cupDay = '';
 
-  const today = () => new Date().toLocaleDateString('sv-SE', {timeZone:'Europe/Rome'});
+  const today = () => new Date().toLocaleDateString('sv-SE', {timeZone:zone});
 
   function cupState(kind, id){
     const {total = 0, given = false} = totals.get(id) || {};
@@ -54,8 +55,9 @@
   };
 
   globalThis.refreshCups = async function(){
-    romeDay = today();
     try {
+      zone = await stadiumApi.setTimeZone(Intl.DateTimeFormat().resolvedOptions().timeZone);
+      cupDay = today();
       const value = await stadiumApi.cupsLeft();
       if(!currentAccount) return;
       left = value;
@@ -205,9 +207,9 @@
     }
   });
 
-  // A mezzanotte italiana le coppe tornano 3 anche se la pagina resta aperta.
+  // A mezzanotte, nel fuso dell'utente, le coppe tornano 3 anche se la pagina resta aperta.
   const checkDay = () => {
-    if(document.hidden || !currentAccount || romeDay === today()) return;
+    if(document.hidden || !currentAccount || !cupDay || cupDay === today()) return;
     totals.forEach(value => value.given = false);
     refreshCups();
   };
@@ -218,6 +220,7 @@
     request++;
     totals.clear();
     left = venues = null;
+    cupDay = '';
     adding = false;
     query = '';
     root.replaceChildren();

@@ -515,6 +515,7 @@ globalThis.createStadiumApi = function(client){
 
   // ---- Coppe e campi ----
 
+  const setTimeZone = zone => run(client.rpc('set_time_zone', {p_zone:zone}), 'Fuso orario non registrato.');
   const cupsLeft = () => run(client.rpc('cups_left'), 'Impossibile caricare le coppe.');
   const cupTotals = (posts, users) => run(client.rpc('cup_totals', {p_posts:posts, p_users:users}), 'Impossibile caricare le coppe.');
   const giveCup = (kind, id) => runCup(client.rpc('give_cup', {p_kind:kind, p_target:id}), 'Coppa non assegnata. Riprova.', {
@@ -532,7 +533,7 @@ globalThis.createStadiumApi = function(client){
 
   return {
     listTournaments, getTournament, saveTournament, deleteTournament, addTeams, deleteTeam, joinTeam, removePlayer, addMatches, updateMatch, deleteMatch, voteMvp,
-    cupsLeft, cupTotals, giveCup, listVenues, addVenue, deleteVenue,
+    setTimeZone, cupsLeft, cupTotals, giveCup, listVenues, addVenue, deleteVenue,
     listNotifications, readNotifications, recordVisit, isAdmin, siteStats,
     client, signUp, signIn, signOut, resendConfirmation, requestPasswordReset, setPassword, loadAccount, updateAccount,
     listPosts, listPostsBy, searchProfiles, checkFile, savePost, deletePost, setLike, addComment,
