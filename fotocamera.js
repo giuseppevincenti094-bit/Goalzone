@@ -2,6 +2,7 @@
 // Usa le funzioni comuni di index.html ($, toast, setBusy, uploadStory, addPostFile, goTab).
 (() => {
   const MAX_SECONDS = 60;
+  const PHOTO_SIDE = 2048; // Lato lungo massimo: nitida anche ingrandita, senza consumare troppi dati.
   const box = $('#cameraModal');
   const view = $('#cameraView');
   const result = $('#cameraResult');
@@ -51,7 +52,9 @@
     const mine = request;
     $('#cameraError').textContent = 'Avvio della fotocamera…';
     show();
-    const video = {facingMode:{ideal:facing}, width:{ideal:1280}, height:{ideal:720}};
+    // Senza scatto vero (iPhone) la foto è un fotogramma: serve un'anteprima più definita.
+    const [width, height] = mode === 'video' ? [1280, 720] : globalThis.ImageCapture ? [1920, 1080] : [2560, 1440];
+    const video = {facingMode:{ideal:facing}, width:{ideal:width}, height:{ideal:height}};
     let next;
     try {
       try {
@@ -97,17 +100,51 @@
     show();
   }
 
+  // Scatto vero con il sensore, dove il browser lo permette. Se tarda o fallisce si usa il fotogramma.
+  async function takePhoto(){
+    if(!globalThis.ImageCapture) return null;
+    try {
+      const blob = await Promise.race([
+        new ImageCapture(stream.getVideoTracks()[0]).takePhoto(),
+        new Promise((_, reject) => setTimeout(reject, 5000, new Error('Scatto troppo lento')))
+      ]);
+      return await createImageBitmap(blob, {imageOrientation:'from-image'});
+    } catch(error) {
+      console.info('Scatto del sensore non disponibile, uso il fotogramma:', error);
+      return null;
+    }
+  }
+
   async function shoot(){
     if(!view.videoWidth) return;
     const mine = request;
+    $('#cameraShot').disabled = true;
+    // Copia subito il fotogramma: serve se lo scatto vero non riesce.
+    const frame = document.createElement('canvas');
+    frame.width = view.videoWidth;
+    frame.height = view.videoHeight;
+    frame.getContext('2d').drawImage(view, 0, 0);
+    const photo = await takePhoto();
+    if(mine !== request) return;
+    const usable = photo && photo.width * photo.height > frame.width * frame.height
+      && (photo.width > photo.height) === (frame.width > frame.height);
+    const source = usable ? photo : frame;
+    // Stessa inquadratura vista nell'anteprima.
+    const ratio = frame.width / frame.height;
+    const cropWidth = Math.min(source.width, source.height * ratio);
+    const cropHeight = cropWidth / ratio;
+    const scale = Math.min(1, PHOTO_SIDE / Math.max(cropWidth, cropHeight));
     const canvas = document.createElement('canvas');
-    canvas.width = view.videoWidth;
-    canvas.height = view.videoHeight;
-    canvas.getContext('2d').drawImage(view, 0, 0);
-    const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', .9));
+    canvas.width = Math.round(cropWidth * scale);
+    canvas.height = Math.round(cropHeight * scale);
+    const context = canvas.getContext('2d');
+    context.imageSmoothingQuality = 'high';
+    context.drawImage(source, (source.width - cropWidth) / 2, (source.height - cropHeight) / 2, cropWidth, cropHeight, 0, 0, canvas.width, canvas.height);
+    photo?.close();
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', .92));
     if(mine !== request) return;
     if(blob) useFile(new File([blob], 'foto.jpg', {type:'image/jpeg'}));
-    else toast('Foto non riuscita. Riprova.');
+    else { toast('Foto non riuscita. Riprova.'); show(); }
   }
 
   function record(){
