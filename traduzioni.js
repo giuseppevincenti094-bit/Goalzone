@@ -153,10 +153,9 @@ Crea un account Twitch e attiva la verifica in due passaggi.|Create a Twitch acc
 Apri l’app Twitch, tocca la tua foto e avvia la diretta con la fotocamera.|Open the Twitch app, tap your photo and go live with the camera.|Abre la app de Twitch, toca tu foto e inicia el directo con la cámara.|Abra o app da Twitch, toque na sua foto e inicie a live com a câmera.
 Copia il link del tuo canale: twitch.tv/iltuonome.|Copy your channel link: twitch.tv/yourname.|Copia el enlace de tu canal: twitch.tv/tunombre.|Copie o link do seu canal: twitch.tv/seunome.
 Metti la diretta su The Stadium|Put the live on The Stadium|Pon el directo en The Stadium|Coloque a live no The Stadium
-Apri il torneo di cui sei amministratore e vai su «Calendario» o «Playoff».|Open the tournament you manage and go to “Schedule” or “Playoffs”.|Abre el torneo que administras y ve a «Calendario» o «Playoffs».|Abra o torneio que você administra e vá em “Calendário” ou “Playoffs”.
+Apri il torneo e vai su «Calendario» o «Playoff».|Open the tournament and go to “Schedule” or “Playoffs”.|Abre el torneo y ve a «Calendario» o «Playoffs».|Abra o torneio e vá em “Calendário” ou “Playoffs”.
 Sotto la partita premi «Aggiungi la diretta», incolla il link e conferma di avere il permesso.|Under the match tap “Add the live”, paste the link and confirm you have permission.|Debajo del partido pulsa «Añadir el directo», pega el enlace y confirma que tienes permiso.|Abaixo da partida toque em “Adicionar a live”, cole o link e confirme que tem permissão.
 Se la partita ha data e ora, la diretta compare anche nella Home da mezz’ora prima.|If the match has a date and time, the live also appears on Home from half an hour before.|Si el partido tiene fecha y hora, el directo aparece también en Inicio desde media hora antes.|Se a partida tem data e hora, a live aparece também na página inicial meia hora antes.
-Non sei amministratore? Manda il link a uno di loro.|Not an admin? Send the link to one of them.|¿No eres administrador? Envía el enlace a uno de ellos.|Não é administrador? Envie o link a um deles.
 Per una diretta che non riguarda un torneo usa il pulsante «Diretta» nella Home.|For a live that is not part of a tournament use the “Live” button on Home.|Para un directo que no es de un torneo usa el botón «Directo» en Inicio.|Para uma live que não é de um torneio use o botão “Live” na página inicial.
 Se il video non si vede|If the video doesn’t show|Si el vídeo no se ve|Se o vídeo não aparece
 Controlla che la diretta sia iniziata e non sia «Privata».|Check that the live has started and is not “Private”.|Comprueba que el directo haya empezado y no sea «Privado».|Verifique se a live começou e não está “Privada”.
@@ -174,6 +173,61 @@ Coppa data oggi|Cup given today|Copa dada hoy|Taça dada hoje
 Fai un regalo|Give a gift|Hacer un regalo|Dar um presente
 Regalo inviato ✓|Gift sent ✓|Regalo enviado ✓|Presente enviado ✓
 I regali si ricevono durante le dirette: ogni spettatore può farne uno per ogni diretta. Sono gratuiti e senza valore in denaro.|Gifts are received during lives: each viewer can give one per live. They are free and have no cash value.|Los regalos se reciben durante los directos: cada espectador puede hacer uno por directo. Son gratis y sin valor en dinero.|Os presentes são recebidos durante as lives: cada espectador pode dar um por live. São gratuitos e sem valor em dinheiro.
+Giocatore|Player|Jugador|Jogador
+Dirigente o altro|Staff or other|Directivo u otro|Dirigente ou outro
+Arbitri|Referees|Árbitros|Árbitros
+Partecipa al torneo|Join the tournament|Participa en el torneo|Participe do torneio
+Il tuo ruolo|Your role|Tu rol|Sua função
+Un amministratore deve accettarti. Gli amministratori vedranno il tuo username.|An admin must accept you. The admins will see your username.|Un administrador debe aceptarte. Los administradores verán tu nombre de usuario.|Um administrador precisa aceitar você. Os administradores verão seu nome de usuário.
+Partecipa|Join|Participar|Participar
+Invia richiesta|Send request|Enviar solicitud|Enviar pedido
+Partecipi al torneo|You are in the tournament|Participas en el torneo|Você participa do torneio
+Partecipi come|You take part as|Participas como|Você participa como
+Partecipi già a questo torneo.|You are already in this tournament.|Ya participas en este torneo.|Você já participa deste torneio.
+Richiesta inviata:|Request sent:|Solicitud enviada:|Pedido enviado:
+Aspetta la risposta degli amministratori.|Wait for the admins’ reply.|Espera la respuesta de los administradores.|Aguarde a resposta dos administradores.
+Lascia il torneo|Leave the tournament|Dejar el torneo|Sair do torneio
+Lasciare il torneo? Verranno tolti anche i tuoi voti.|Leave the tournament? Your votes will be removed too.|¿Dejar el torneo? También se quitarán tus votos.|Sair do torneio? Seus votos também serão removidos.
+Hai lasciato il torneo|You left the tournament|Has dejado el torneo|Você saiu do torneio
+Sei delegato a trasmettere le partite: trovi «Aggiungi la diretta» sotto ogni partita del calendario.|You can stream the matches: tap “Add the live” under any match in the schedule.|Puedes transmitir los partidos: encuentras «Añadir el directo» debajo de cada partido del calendario.|Você pode transmitir as partidas: toque em “Adicionar a live” abaixo de cada partida do calendário.
+Se un risultato pubblicato è sbagliato, segnalalo sotto la partita.|If a published result is wrong, report it under the match.|Si un resultado publicado es incorrecto, indícalo debajo del partido.|Se um resultado publicado estiver errado, informe abaixo da partida.
+Rimuovere questa persona dal torneo?|Remove this person from the tournament?|¿Quitar a esta persona del torneo?|Remover esta pessoa do torneio?
+Partecipante rimosso|Participant removed|Participante eliminado|Participante removido
+Richiesta accettata|Request accepted|Solicitud aceptada|Pedido aceito
+Ruolo cambiato|Role changed|Rol cambiado|Função alterada
+Ruolo non cambiato.|Role not changed.|Rol no cambiado.|Função não alterada.
+Persone delegate|Delegated people|Personas delegadas|Pessoas delegadas
+Se non puoi essere presente, delega un partecipante: potrà aggiungere la diretta alle partite, ma non cambiare risultati o squadre.|If you can’t be there, delegate a participant: they can add the live to matches, but not change results or teams.|Si no puedes estar presente, delega a un participante: podrá añadir el directo a los partidos, pero no cambiar resultados ni equipos.|Se você não puder estar presente, delegue um participante: ele poderá adicionar a live às partidas, mas não alterar resultados ou times.
+Partecipante|Participant|Participante|Participante
+Delega a trasmettere|Allow to stream|Delegar para transmitir|Delegar para transmitir
+Togli delega|Remove permission|Quitar delegación|Remover delegação
+Delega salvata|Permission saved|Delegación guardada|Delegação salva
+Delega tolta|Permission removed|Delegación quitada|Delegação removida
+Delega non salvata.|Permission not saved.|Delegación no guardada.|Delegação não salva.
+Questa persona non può trasmettere dirette.|This person can’t stream.|Esta persona no puede transmitir directos.|Esta pessoa não pode transmitir lives.
+Prima accetta almeno un partecipante.|Accept at least one participant first.|Acepta antes al menos a un participante.|Aceite antes pelo menos um participante.
+Possono farlo solo gli amministratori o le persone delegate, maggiorenni, in un torneo in corso.|Only admins or delegated people, adults, can do this in an ongoing tournament.|Solo pueden hacerlo los administradores o las personas delegadas, mayores de edad, en un torneo en curso.|Só administradores ou pessoas delegadas, maiores de idade, podem fazer isso em um torneio em andamento.
+Segnala un risultato sbagliato|Report a wrong result|Indicar un resultado incorrecto|Informar um resultado errado
+Scrivi il risultato giusto. Lo vedranno gli amministratori del torneo e The Stadium, che può correggerlo.|Enter the correct result. The tournament admins and The Stadium will see it, and The Stadium can correct it.|Escribe el resultado correcto. Lo verán los administradores del torneo y The Stadium, que puede corregirlo.|Escreva o resultado correto. Os administradores do torneio e o The Stadium o verão, e o The Stadium pode corrigi-lo.
+Per esempio: il secondo gol era stato annullato|For example: the second goal was disallowed|Por ejemplo: el segundo gol fue anulado|Por exemplo: o segundo gol foi anulado
+Scrivi il motivo, da 3 a 300 lettere.|Write the reason, 3 to 300 characters.|Escribe el motivo, de 3 a 300 letras.|Escreva o motivo, de 3 a 300 letras.
+Segnalazione inviata|Report sent|Aviso enviado|Aviso enviado
+Il risultato proposto deve essere diverso da quello pubblicato.|The proposed result must be different from the published one.|El resultado propuesto debe ser distinto del publicado.|O resultado proposto deve ser diferente do publicado.
+Hai già segnalato questa partita: aspetta la risposta.|You have already reported this match: wait for the reply.|Ya has indicado este partido: espera la respuesta.|Você já informou esta partida: aguarde a resposta.
+Possono farlo solo gli arbitri del torneo.|Only the tournament’s referees can do this.|Solo pueden hacerlo los árbitros del torneo.|Só os árbitros do torneio podem fazer isso.
+Risultato confermato da The Stadium|Result confirmed by The Stadium|Resultado confirmado por The Stadium|Resultado confirmado pelo The Stadium
+Questo risultato è stato confermato da The Stadium e non si può cambiare.|This result was confirmed by The Stadium and can’t be changed.|Este resultado fue confirmado por The Stadium y no se puede cambiar.|Este resultado foi confirmado pelo The Stadium e não pode ser alterado.
+C’è un risultato contestato da un arbitro: prima va corretto o deciso da The Stadium.|A referee has disputed a result: it must first be corrected or decided by The Stadium.|Hay un resultado cuestionado por un árbitro: antes debe corregirse o decidirlo The Stadium.|Há um resultado contestado por um árbitro: antes precisa ser corrigido ou decidido pelo The Stadium.
+Hai segnalato un altro risultato:|You reported a different result:|Has indicado otro resultado:|Você informou outro resultado:
+L’arbitro segnala un altro risultato:|The referee reports a different result:|El árbitro indica otro resultado:|O árbitro informa outro resultado:
+Se è giusto, correggi il risultato. Altrimenti deciderà The Stadium.|If it’s right, correct the result. Otherwise The Stadium will decide.|Si es correcto, corrige el resultado. Si no, decidirá The Stadium.|Se estiver certo, corrija o resultado. Caso contrário, o The Stadium decidirá.
+In attesa della correzione o della decisione di The Stadium.|Waiting for the correction or The Stadium’s decision.|A la espera de la corrección o de la decisión de The Stadium.|Aguardando a correção ou a decisão do The Stadium.
+ti ha delegato a trasmettere le partite del torneo|allowed you to stream the tournament’s matches|te ha delegado para transmitir los partidos del torneo|delegou você para transmitir as partidas do torneio
+ha segnalato un risultato sbagliato nel tuo torneo|reported a wrong result in your tournament|ha indicado un resultado incorrecto en tu torneo|informou um resultado errado no seu torneio
+Il risultato che hai segnalato è stato corretto.|The result you reported has been corrected.|El resultado que indicaste ha sido corregido.|O resultado que você informou foi corrigido.
+Abbiamo controllato il risultato che hai segnalato: resta quello pubblicato.|We checked the result you reported: the published one stays.|Hemos revisado el resultado que indicaste: se mantiene el publicado.|Verificamos o resultado que você informou: permanece o publicado.
+Abbiamo corretto un risultato del tuo torneo dopo la segnalazione di un arbitro. Se era concluso, controlla e concludilo di nuovo.|We corrected a result in your tournament after a referee’s report. If it had ended, check it and end it again.|Hemos corregido un resultado de tu torneo tras el aviso de un árbitro. Si había terminado, revísalo y termínalo de nuevo.|Corrigimos um resultado do seu torneio após o aviso de um árbitro. Se já estava encerrado, verifique e encerre-o de novo.
+Non sei amministratore? Chiedi a uno di loro di delegarti, oppure mandagli il link.|Not an admin? Ask one of them to allow you to stream, or send them the link.|¿No eres administrador? Pide a uno de ellos que te delegue, o envíale el enlace.|Não é administrador? Peça a um deles para delegar você, ou envie o link.
 Accedi|Sign in|Iniciar sesión|Entrar
 Accedi a STADIUM|Sign in to STADIUM|Inicia sesión en STADIUM|Entrar no STADIUM
 Accesso completato|Signed in|Sesión iniciada|Login concluído
@@ -744,7 +798,8 @@ Partite di campionato ancora da giocare: {0}|League matches still to be played: 
 {0} giocatore|{0} player|{0} jugador|{0} jogador
 Regalo inviato {0}|Gift sent {0}|Regalo enviado {0}|Presente enviado {0}
 Premio: {0}|Prize: {0}|Premio: {0}|Prêmio: {0}
-{0} squadre • {1} giocatori • Premio: {2}|{0} teams • {1} players • Prize: {2}|{0} equipos • {1} jugadores • Premio: {2}|{0} times • {1} jogadores • Prêmio: {2}
+{0} squadre • {1} partecipanti • Premio: {2}|{0} teams • {1} participants • Prize: {2}|{0} equipos • {1} participantes • Premio: {2}|{0} times • {1} participantes • Prêmio: {2}
+{0} squadre • {1} partecipanti|{0} teams • {1} participants|{0} equipos • {1} participantes|{0} times • {1} participantes
 Rinnovandolo inizia l’edizione {0}: restano squadre, giocatori, amministratori, coppe e regali ricevuti. Classifica e risultati di oggi vanno nell’albo d’oro.|Renewing starts edition {0}: teams, players, admins, cups and gifts received stay. Today’s standings and results go to the hall of fame.|Al renovarlo empieza la edición {0}: se mantienen equipos, jugadores, administradores, copas y regalos recibidos. La clasificación y los resultados actuales van al palmarés.|Ao renovar começa a edição {0}: times, jogadores, administradores, taças e presentes recebidos permanecem. A classificação e os resultados atuais vão para a galeria de campeões.
 Eliminare «{0}» con squadre, risultati, albo d’oro, coppe e regali ricevuti? Non si può annullare.|Delete “{0}” with its teams, results, hall of fame, cups and gifts received? This can’t be undone.|¿Eliminar «{0}» con equipos, resultados, palmarés, copas y regalos recibidos? No se puede deshacer.|Excluir “{0}” com times, resultados, galeria de campeões, taças e presentes recebidos? Não é possível desfazer.
 Giornata {0}|Round {0}|Jornada {0}|Rodada {0}

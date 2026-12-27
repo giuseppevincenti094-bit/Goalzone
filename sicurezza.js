@@ -66,9 +66,18 @@
     $('#moderationModal').classList.add('open');
     list.textContent = 'Caricamento…';
     try {
-      const [open, suspended] = await Promise.all([stadiumApi.listReports(), stadiumApi.listSuspended()]);
+      const [open, suspended, results] = await Promise.all([stadiumApi.listReports(), stadiumApi.listSuspended(), stadiumApi.listResultReports()]);
+      const score = (home, away, first, second) => `${home ?? '–'} – ${away ?? '–'}${first === null ? '' : ` (${first} – ${second})`}`;
       cases = open;
-      list.innerHTML = open.map((item, i) => `<article class="card feed-card">
+      const disputes = results.length ? `<h3 class="cup-title">Risultati contestati dagli arbitri</h3>${results.map(item => `<article class="card feed-card">
+          <b data-raw>${esc(item.tournament)}</b><p class="cup-note" data-raw>${esc(item.home || '…')} – ${esc(item.away || '…')}</p>
+          <p style="margin:6px 0">Pubblicato: <b>${score(item.home_score, item.away_score, item.home_extra, item.away_extra)}</b><br>Secondo l’arbitro: <b>${score(item.new_home, item.new_away, item.new_home_extra, item.new_away_extra)}</b></p>
+          <p class="cup-note" data-raw>«${esc(item.note)}»</p>
+          <p class="cup-note">Arbitro: @${esc(item.referee || 'account eliminato')} • Organizzatore: @${esc(item.organizer)} • ${esc(formatPostTime(item.created_at))}</p>
+          <p class="cup-note">Prima di decidere senti entrambi. Dopo la decisione il risultato è bloccato; se lo correggi, un torneo concluso si riapre.</p>
+          <div class="cup-actions"><button class="btn-gold" data-result="${item.id}" data-accept>Correggi come dice l’arbitro</button><button class="btn-soft" data-result="${item.id}">Lascia quello pubblicato</button>
+            <button class="btn-soft" data-cup-open="${item.tournament_id}">Apri il torneo</button></div></article>`).join('')}<h3 class="cup-title">Contenuti segnalati</h3>` : '';
+      list.innerHTML = disputes + (open.map((item, i) => `<article class="card feed-card">
           <div><span class="demo-tag">${KINDS[item.kind]}</span> ${item.is_hidden ? '<span class="demo-tag">NASCOSTO IN ATTESA</span>' : ''}</div>
           <p class="cup-note"><span>${item.people === 1 ? '1 persona' : `${item.people} persone`}</span> • <span>${esc(formatPostTime(item.first_at))}</span>${item.username ? ` • <span>@${esc(item.username)}</span>` : ''}${item.past_removals ? ` • <span>Precedenti: ${item.past_removals}</span>` : ''}</p>
           ${item.reasons.map(reason => `<div style="font-weight:800;font-size:13px">${REASONS[reason]}</div>`).join('')}
@@ -82,7 +91,7 @@
               ${item.target_user ? `<option value="suspend:7">${item.kind === 'user' ? 'Sospendi 7 giorni' : 'Rimuovi e sospendi 7 giorni'}</option><option value="suspend:30">${item.kind === 'user' ? 'Sospendi 30 giorni' : 'Rimuovi e sospendi 30 giorni'}</option><option value="suspend">${item.kind === 'user' ? 'Sospendi senza scadenza' : 'Rimuovi e sospendi senza scadenza'}</option>` : ''}</select></label>
             <label class="signup-field">Motivo (lo legge l’autore)<input name="reason" maxlength="300"></label>
             <div class="cup-error" role="alert"></div><button class="btn-gold">Conferma</button></form></article>`).join('')
-        || '<div class="card feed-card">Nessuna segnalazione da controllare.</div>';
+        || '<div class="card feed-card">Nessuna segnalazione da controllare.</div>');
       if(suspended.length) list.innerHTML += `<h3 class="cup-title">Account sospesi</h3>${suspended.map(item => `<div class="set-row"><span class="set-main"><b>@${esc(item.username)}</b><small><span>${item.until ? `Fino al ${esc(new Date(item.until).toLocaleDateString(stadiumLocale()))}` : 'Senza scadenza'}</span> • <span data-raw>${esc(item.reason)}</span></small></span><button class="btn-soft" data-lift="${item.user_id}">Riattiva</button></div>`).join('')}`;
     } catch(error) {
       console.error('Segnalazioni non caricate:', error.cause || error);
@@ -113,6 +122,24 @@
     }
   });
   list.addEventListener('click', async event => {
+    const {result, accept, cupOpen} = event.target.closest('button')?.dataset || {};
+    if(cupOpen){
+      $('#moderationModal').classList.remove('open');
+      goTab('my-tournaments');
+      return openTournaments(cupOpen, 'calendar');
+    }
+    if(result){
+      if(!confirm(accept === undefined ? 'Confermare il risultato pubblicato?' : 'Cambiare il risultato come dice l’arbitro?')) return;
+      try {
+        await stadiumApi.resolveResult(result, accept !== undefined);
+        toast('Decisione salvata');
+        await openModeration();
+      } catch(error) {
+        console.error('Decisione non salvata:', error.cause || error);
+        toast(error.message);
+      }
+      return;
+    }
     const button = event.target.closest('[data-lift]');
     if(!button || !confirm('Riattivare questo account?')) return;
     try {

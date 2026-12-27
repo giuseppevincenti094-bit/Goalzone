@@ -45,6 +45,7 @@ if(globalThis.document) (() => {
   const SPORT_LIST = {calcio:['⚽','Calcio',3,1], basket:['🏀','Basket',2,0], rugby:['🏉','Rugby',4,2], baseball:['⚾','Baseball',2,1],
     cricket:['🏏','Cricket',2,1], hockey:['🏒','Hockey',3,1], tennis:['🎾','Tennis',1,0]};
   const TABS = {standings:'Classifica', calendar:'Calendario', playoff:'Playoff', teams:'Squadre', lineup:'Formazione', info:'Informazioni', seasons:'Albo d’oro', manage:'⚙️ Gestione'};
+  const ROLES = {player:'Giocatore', coach:'Allenatore', staff:'Dirigente o altro', referee:'Arbitro'};
   const esc = escapePostHtml;
   const root = $('#tournamentsRoot');
   let list = null;
@@ -71,9 +72,11 @@ if(globalThis.document) (() => {
   const playoffs = () => cup.matches.filter(match => match.stage === 'playoff');
   const ranking = () => tournamentStandings(cup.teams, cup.matches, cup.points_win, cup.points_draw);
   const roundName = (round, total) => ['Finale', 'Semifinali', 'Quarti di finale', 'Ottavi di finale', 'Sedicesimi di finale'][total - round];
-  const myTeam = () => cup.players.find(player => player.user_id === currentAccount.id)?.team_id;
+  const me = () => cup.players.find(player => player.user_id === currentAccount.id);
+  const myTeam = () => me()?.team_id;
+  const canStream = () => canEdit() || (!!me()?.can_stream && !cup.finished_at);
   const teamName = id => cup.teams.find(team => team.id === id)?.name || '';
-  const playerName = player => player.person ? personName(player.person) : 'Giocatore con profilo privato';
+  const playerName = player => player.person ? personName(player.person) : player.username ? '@' + player.username : 'Profilo privato';
 
   async function open(id = null, wanted = null){
     const mine = ++request;
@@ -98,8 +101,12 @@ if(globalThis.document) (() => {
   }
 
   function render(){
+    // Le sezioni di «Gestione» aperte restano aperte dopo una modifica.
+    const title = section => section.querySelector('summary').textContent;
+    const opened = [...root.querySelectorAll('details.cup-section[open]')].map(title);
     if(editing) root.innerHTML = form();
     else root.innerHTML = cup ? detail() : index();
+    root.querySelectorAll('details.cup-section').forEach(section => { if(opened.includes(title(section))) section.open = true; });
   }
 
   const example = sport => demoTournament(sport, ...SPORT_LIST[sport].slice(2));
@@ -119,7 +126,7 @@ if(globalThis.document) (() => {
     return html;
   }
 
-  const squad = team => cup.players.filter(player => player.team_id === team).map(player => ({number:player.number, name:playerName(player)}));
+  const squad = team => cup.players.filter(player => player.team_id === team && player.role === 'player').map(player => ({number:player.number, name:playerName(player)}));
 
   function lineup(){
     if(!cup.teams.length) return '<div class="card feed-card">Ancora nessuna squadra.</div>';
@@ -136,7 +143,7 @@ if(globalThis.document) (() => {
     const card = item => `<button class="card cup-card" data-do="open" data-id="${item.id}">
       <span class="cup-icon">${SPORT_LIST[item.sport][0]}</span>
       <span class="cup-main"><b>${esc(item.name)}</b><span>${esc([SPORT_LIST[item.sport][1], place(item)].filter(Boolean).join(' • '))}</span>
-      <span>${item.teams} squadre • ${item.players} giocatori${item.prize ? ' • Premio: ' + esc(item.prize) : ''}</span>
+      <span>${item.teams} squadre • ${item.players} partecipanti${item.prize ? ' • Premio: ' + esc(item.prize) : ''}</span>
       <span>${countHtml(item.id)}${item.season > 1 ? ` • Edizione ${item.season}` : ''}${item.finished_at ? ` • Concluso: ha vinto ${esc(item.champion)}` : ''}</span></span><span aria-hidden="true">›</span></button>`;
     const mine = list.filter(item => item.mine);
     const others = list.filter(item => !item.mine);
@@ -200,9 +207,11 @@ if(globalThis.document) (() => {
   function matchCard(match){
     const direct = match.stage === 'playoff';
     const ready = match.home_team && match.away_team;
+    const lock = match.verified ? 'readonly' : '';
+    const extras = side => `<input type="number" name="${side}" min="0" max="99">`;
     const done = match.home_score !== null;
     const when = match.played_at ? new Date(match.played_at).toLocaleString(stadiumLocale(), {weekday:'short', day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'}) : 'Data da definire';
-    const candidates = cup.players.filter(player => [match.home_team, match.away_team].includes(player.team_id));
+    const candidates = cup.players.filter(player => player.role === 'player' && [match.home_team, match.away_team].includes(player.team_id));
     const best = Math.max(0, ...match.votes.map(vote => vote.votes));
     const winners = match.votes.filter(vote => vote.votes === best).map(vote => candidates.find(player => player.user_id === vote.player_id)).filter(Boolean);
     const choices = candidates.filter(player => player.user_id !== currentAccount.id);
@@ -210,18 +219,27 @@ if(globalThis.document) (() => {
       <div class="cup-line"><span>${esc(slotName(match, 'home_team'))}</span><b>${done ? `${match.home_score} – ${match.away_score}` : 'vs'}</b><span>${esc(slotName(match, 'away_team'))}</span></div>
       ${match.home_extra !== null && match.home_extra !== undefined ? `<div class="cup-note">Spareggio: ${match.home_extra} – ${match.away_extra}</div>` : ''}
       <div class="cup-note">${esc([when, match.venue].filter(Boolean).join(' • '))}</div>
+      ${match.verified ? '<div class="cup-note">✅ Risultato confermato da The Stadium</div>' : ''}
+      ${(match.disputes || []).map(item => `<div class="cup-dispute">⚠️ ${item.referee_id === currentAccount.id ? 'Hai segnalato un altro risultato' : 'L’arbitro segnala un altro risultato'}: <b>${item.home_score} – ${item.away_score}${item.home_extra === null ? '' : ` (${item.home_extra} – ${item.away_extra})`}</b><span data-raw>«${esc(item.note)}»</span>
+        <span>${isManager() ? 'Se è giusto, correggi il risultato. Altrimenti deciderà The Stadium.' : 'In attesa della correzione o della decisione di The Stadium.'}</span></div>`).join('')}
       ${cup.demo ? '' : liveButton(match)}
       ${winners.length ? `<div class="cup-note">⭐ Migliore in campo: ${winners.map(player => esc(playerName(player))).join(', ')} (${best} ${best === 1 ? 'voto' : 'voti'})</div>` : ''}
-      ${done && myTeam() && choices.length ? field('Il tuo voto', `<select data-vote="${match.id}"><option value="">Scegli il migliore in campo</option>${choices.map(player => `<option value="${player.user_id}" ${player.user_id === match.myVote ? 'selected' : ''}>${esc(playerName(player))} — ${esc(teamName(player.team_id))}</option>`).join('')}</select>`) : ''}
+      ${done && me() && choices.length ? field('Il tuo voto', `<select data-vote="${match.id}"><option value="">Scegli il migliore in campo</option>${choices.map(player => `<option value="${player.user_id}" ${player.user_id === match.myVote ? 'selected' : ''}>${esc(playerName(player))} — ${esc(teamName(player.team_id))}</option>`).join('')}</select>`) : ''}
       ${canEdit() ? `<details><summary>${done ? 'Correggi' : 'Inserisci risultato o data'}</summary><form class="cup-form" data-form="match" data-id="${match.id}" ${direct ? 'data-direct' : ''}>
-        ${ready ? `<div class="cup-two">${field(esc(teamName(match.home_team)), `<input type="number" name="home" min="0" max="999" value="${match.home_score ?? ''}">`)}${field(esc(teamName(match.away_team)), `<input type="number" name="away" min="0" max="999" value="${match.away_score ?? ''}">`)}</div>
-        ${direct ? `<div class="cup-two">${field('Spareggio (se è parità)', `<input type="number" name="homeExtra" min="0" max="99" value="${match.home_extra ?? ''}">`)}${field('Spareggio (se è parità)', `<input type="number" name="awayExtra" min="0" max="99" value="${match.away_extra ?? ''}">`)}</div>` : ''}` : '<p class="cup-note">Il risultato si potrà inserire quando si conoscono le due squadre.</p>'}
+        ${ready ? `<div class="cup-two">${field(esc(teamName(match.home_team)), `<input type="number" name="home" min="0" max="999" value="${match.home_score ?? ''}" ${lock}>`)}${field(esc(teamName(match.away_team)), `<input type="number" name="away" min="0" max="999" value="${match.away_score ?? ''}" ${lock}>`)}</div>
+        ${direct ? `<div class="cup-two">${field('Spareggio (se è parità)', `<input type="number" name="homeExtra" min="0" max="99" value="${match.home_extra ?? ''}" ${lock}>`)}${field('Spareggio (se è parità)', `<input type="number" name="awayExtra" min="0" max="99" value="${match.away_extra ?? ''}" ${lock}>`)}</div>` : ''}` : '<p class="cup-note">Il risultato si potrà inserire quando si conoscono le due squadre.</p>'}
         <div class="cup-two">${field('Data e ora', `<input type="datetime-local" name="when" value="${localInput(match.played_at)}">`)}${field('Campo', `<input name="venue" maxlength="120" value="${esc(match.venue)}">`)}</div>
-        <div class="cup-error" role="alert"></div><div class="cup-actions"><button class="btn-gold">Salva</button>${direct ? '' : `<button type="button" class="btn-soft" data-do="removeMatch" data-id="${match.id}">Elimina partita</button>`}</div></form></details>
-      <details><summary>${match.live ? 'Modifica la diretta' : '📹 Aggiungi la diretta'}</summary><form class="cup-form" data-form="live" data-id="${match.id}">
+        <div class="cup-error" role="alert"></div><div class="cup-actions"><button class="btn-gold">Salva</button>${direct || match.verified ? '' : `<button type="button" class="btn-soft" data-do="removeMatch" data-id="${match.id}">Elimina partita</button>`}</div></form></details>` : ''}
+      ${canStream() ? `<details><summary>${match.live ? 'Modifica la diretta' : '📹 Aggiungi la diretta'}</summary><form class="cup-form" data-form="live" data-id="${match.id}">
         ${field('Link della diretta', `<input name="link" inputmode="url" autocapitalize="off" autocomplete="off" placeholder="https://youtube.com/live/…" value="${match.live ? esc(match.live.provider === 'youtube' ? 'https://youtube.com/live/' + match.live.ref : 'https://twitch.tv/' + match.live.ref) : ''}">`)}
         <label class="cup-check"><input type="checkbox" name="allowed"> Ho il permesso dell’organizzatore, del campo e delle persone riprese (dei genitori per i minorenni). Non è una partita professionistica.</label>
         <div class="cup-error" role="alert"></div><div class="cup-actions"><button class="btn-gold">Salva la diretta</button>${match.live ? `<button type="button" class="btn-soft" data-do="removeLive" data-id="${match.id}">Togli la diretta</button>` : ''}<button type="button" class="btn-soft" data-do="guide">❔ Come si fa</button></div></form></details>` : ''}
+      ${me()?.role === 'referee' && !isManager() && done && !match.verified && !match.disputes.some(item => item.referee_id === currentAccount.id) ? `<details><summary>⚠️ Segnala un risultato sbagliato</summary><form class="cup-form" data-form="dispute" data-id="${match.id}" ${direct ? 'data-direct' : ''}>
+        <p class="cup-note">Scrivi il risultato giusto. Lo vedranno gli amministratori del torneo e The Stadium, che può correggerlo.</p>
+        <div class="cup-two">${field(esc(teamName(match.home_team)), '<input type="number" name="home" min="0" max="999">')}${field(esc(teamName(match.away_team)), '<input type="number" name="away" min="0" max="999">')}</div>
+        ${direct ? `<div class="cup-two">${field('Spareggio (se è parità)', extras('homeExtra'))}${field('Spareggio (se è parità)', extras('awayExtra'))}</div>` : ''}
+        ${field('Motivo', '<textarea name="note" maxlength="300" rows="3" placeholder="Per esempio: il secondo gol era stato annullato"></textarea>')}
+        <div class="cup-error" role="alert"></div><button class="btn-gold">Invia segnalazione</button></form></details>` : ''}
     </div>`;
   }
 
@@ -251,22 +269,39 @@ if(globalThis.document) (() => {
 
   const personHtml = (id, person, fallback) => person && !cup.demo ? `<button class="cup-link" data-do="person" data-id="${id}">${esc(personName(person))}</button>` : `<span>${esc(person ? personName(person) : fallback)}</span>`;
 
+  const roleTag = person => person.role === 'player' ? '' : ` <span class="demo-tag">${ROLES[person.role]}</span>`;
+  const ORDER = Object.keys(ROLES);
+
+  // Partecipazione: chi sei nel torneo, richiesta in attesa oppure modulo per iscriversi.
+  function membership(){
+    if(cup.demo) return '';
+    const mine = me();
+    const position = item => `<b>${ROLES[item.role]}</b>${item.team_id ? ` • <span data-raw>${esc(teamName(item.team_id))}</span>` : ''}`;
+    if(mine) return `<div class="card feed-card"><span>Partecipi come</span> ${position(mine)}${mine.can_stream ? '<p class="cup-note">📹 Sei delegato a trasmettere le partite: trovi «Aggiungi la diretta» sotto ogni partita del calendario.</p>' : ''}
+      ${mine.role === 'referee' ? '<p class="cup-note">Se un risultato pubblicato è sbagliato, segnalalo sotto la partita.</p>' : ''}<div class="cup-actions"><button class="btn-soft" data-do="leave">Lascia il torneo</button></div></div>`;
+    if(cup.finished_at) return '';
+    if(cup.myRequest) return `<div class="card feed-card"><span>⏳ Richiesta inviata:</span> ${position(cup.myRequest)}<p class="cup-note">Aspetta la risposta degli amministratori.</p><div class="cup-actions"><button class="btn-soft" data-do="withdraw">Ritira richiesta</button></div></div>`;
+    if(!cup.join_open && !isManager()) return '<p class="cup-note">Le iscrizioni a questo torneo sono chiuse.</p>';
+    const roles = ORDER.filter(role => cup.teams.length || role === 'referee').filter(role => !isManager() || role !== 'referee');
+    if(!roles.length) return '';
+    const usual = {Allenatore:'coach', Arbitro:'referee'}[currentAccount.role] || 'player';
+    return `<form class="card feed-card cup-form" data-form="join"><b>Partecipa al torneo</b>
+      ${field('Il tuo ruolo', `<select name="role">${roles.map(role => `<option value="${role}" ${role === usual ? 'selected' : ''}>${ROLES[role]}</option>`).join('')}</select>`)}
+      <div data-team ${roles.includes(usual) && usual !== 'referee' || !roles.includes('referee') ? '' : 'hidden'}>${field('Squadra', `<select name="team">${cup.teams.map(team => `<option value="${team.id}">${esc(team.name)}</option>`).join('')}</select>`)}</div>
+      ${isManager() ? '' : '<p class="cup-note">Un amministratore deve accettarti. Gli amministratori vedranno il tuo username.</p>'}
+      <div class="cup-error" role="alert"></div><button class="btn-gold">${isManager() ? 'Partecipa' : 'Invia richiesta'}</button></form>`;
+  }
+
   function teams(){
-    const mine = myTeam();
-    const join = team => {
-      if(team.id === mine) return '<button class="btn-soft" data-do="leave">Esci dalla squadra</button>';
-      if(mine || cup.demo || cup.finished_at) return '';
-      if(team.id === cup.requestedTeam) return '<span class="cup-note">⏳ Richiesta inviata: aspetta la risposta degli amministratori.</span><button class="btn-soft" data-do="withdraw">Ritira richiesta</button>';
-      if(isManager()) return `<button class="btn-soft" data-do="join" data-id="${team.id}">Gioco in questa squadra</button>`;
-      return cup.join_open ? `<button class="btn-gold" data-do="join" data-id="${team.id}">Chiedi di giocare qui</button>` : '';
-    };
-    return (!mine && !cup.demo && !cup.finished_at && !isManager() ? `<p class="cup-note">${cup.join_open ? 'Per giocare scegli una squadra e invia la richiesta: un amministratore deve accettarla. Gli amministratori vedranno il tuo username.' : 'Le iscrizioni a questo torneo sono chiuse.'}</p>` : '')
-      + (cup.teams.map(team => {
-        const members = cup.players.filter(player => player.team_id === team.id);
-        return `<div class="card feed-card"><div class="cup-line"><b>${esc(team.name)}</b><span class="cup-note">${members.length} ${members.length === 1 ? 'giocatore' : 'giocatori'}</span></div>
-          ${members.map(player => `<div class="cup-player">${personHtml(player.user_id, player.person, playerName(player))}</div>`).join('')}
-          <div class="cup-actions">${join(team)}</div></div>`;
-      }).join('') || `<div class="card feed-card">Ancora nessuna squadra.${canEdit() ? ' Aggiungile dalla scheda «Gestione».' : ''}</div>`);
+    const list = (title, members, note) => `<div class="card feed-card"><div class="cup-line"><b>${title}</b><span class="cup-note">${note}</span></div>
+      ${members.map(person => `<div class="cup-player"><span>${personHtml(person.user_id, person.person, playerName(person))}${roleTag(person)}</span></div>`).join('')}</div>`;
+    const referees = cup.players.filter(person => person.role === 'referee');
+    return membership() + (cup.teams.map(team => {
+      const members = cup.players.filter(person => person.team_id === team.id).sort((a, b) => (a.role === 'player') - (b.role === 'player'));
+      const count = members.filter(person => person.role === 'player').length;
+      return list(esc(team.name), members, `${count} ${count === 1 ? 'giocatore' : 'giocatori'}`);
+    }).join('') || `<div class="card feed-card">Ancora nessuna squadra.${canEdit() ? ' Aggiungile dalla scheda «Gestione».' : ''}</div>`)
+      + (referees.length ? list('Arbitri', referees, '') : '');
   }
 
   // Edizioni passate: classifica e tabellone con i nomi di allora.
@@ -292,13 +327,15 @@ if(globalThis.document) (() => {
     const regular = league();
     const missing = regular.filter(match => match.home_score === null).length;
     const parts = [];
+    const memberRow = person => `<div class="cup-player"><span>${esc(playerName(person))}</span><span class="cup-actions">${person.role === 'referee' ? '' : `<select data-role="${person.user_id}" aria-label="Ruolo">${ORDER.filter(role => role !== 'referee').map(role => `<option value="${role}" ${role === person.role ? 'selected' : ''}>${ROLES[role]}</option>`).join('')}</select>`}<button class="btn-soft" data-do="removePlayer" data-id="${person.user_id}">Rimuovi</button></span></div>`;
 
-    if(edit) parts.push(card('Richieste di iscrizione', cup.requests.map(item => `<div class="cup-player"><span><button class="cup-link" data-do="person" data-id="${item.user_id}" data-raw>@${esc(item.username)}</button> <span class="cup-note">→ ${esc(teamName(item.team_id))}</span></span>
+    if(edit) parts.push(card('Richieste di iscrizione', cup.requests.map(item => `<div class="cup-player"><span><button class="cup-link" data-do="person" data-id="${item.user_id}" data-raw>@${esc(item.username)}</button> <span class="cup-note"><span>${ROLES[item.role]}</span>${item.team_id ? ` • <span data-raw>${esc(teamName(item.team_id))}</span>` : ''}</span></span>
       <span class="cup-actions"><button class="btn-gold" data-do="accept" data-id="${item.user_id}">Accetta</button><button class="btn-soft" data-do="reject" data-id="${item.user_id}">Rifiuta</button></span></div>`).join('')
       || `<p class="cup-note">${cup.join_open ? 'Nessuna richiesta in attesa.' : 'Le iscrizioni sono chiuse: riaprile da «Dati del torneo».'}</p>`));
 
     if(edit) parts.push(fold(`1. Squadre e giocatori`, `${cup.teams.map(team => `<div class="cup-match"><div class="cup-line"><b>${esc(team.name)}</b><span></span><button class="btn-soft" data-do="removeTeam" data-id="${team.id}">Elimina squadra</button></div>
-        ${cup.players.filter(player => player.team_id === team.id).map(player => `<div class="cup-player"><span>${esc(playerName(player))}</span><button class="btn-soft" data-do="removePlayer" data-id="${player.user_id}">Rimuovi</button></div>`).join('')}</div>`).join('')}
+        ${cup.players.filter(player => player.team_id === team.id).map(memberRow).join('')}</div>`).join('')}
+      ${cup.players.some(person => person.role === 'referee') ? `<div class="cup-match"><b>Arbitri</b>${cup.players.filter(person => person.role === 'referee').map(memberRow).join('')}</div>` : ''}
       <form class="cup-form" data-form="teams">${field('Aggiungi squadre (una per riga)', '<textarea name="names" rows="4" placeholder="Leoni&#10;Falchi"></textarea>')}${error}<button class="btn-gold">Aggiungi</button></form>`, !cup.teams.length));
 
     if(edit){
@@ -323,7 +360,17 @@ if(globalThis.document) (() => {
     }
 
     const final = direct.length ? direct.reduce((last, match) => match.round > last.round ? match : last) : null;
-    if(edit) parts.push(card('📹 Dirette', '<p class="cup-note">Puoi trasmettere le partite con YouTube o Twitch e mostrarle qui. Durante la diretta ogni spettatore può fare un regalo al torneo.</p><div class="cup-actions"><button class="btn-soft" data-do="guide">❔ Come trasmettere una partita</button></div>'));
+    if(edit){
+      const managers = [cup.owner_id, ...cup.admins.map(admin => admin.user_id)];
+      const members = cup.players.filter(person => !managers.includes(person.user_id));
+      const free = members.filter(person => !person.can_stream);
+      parts.push(fold('📹 Dirette', `<p class="cup-note">Puoi trasmettere le partite con YouTube o Twitch e mostrarle qui. Durante la diretta ogni spettatore può fare un regalo al torneo.</p>
+        <div class="cup-actions"><button class="btn-soft" data-do="guide">❔ Come trasmettere una partita</button></div>
+        <div class="cup-match"><b>Persone delegate</b><p class="cup-note">Se non puoi essere presente, delega un partecipante: potrà aggiungere la diretta alle partite, ma non cambiare risultati o squadre.</p>
+        ${members.filter(person => person.can_stream).map(person => `<div class="cup-player"><span>${esc(playerName(person))}${roleTag(person)}</span><button class="btn-soft" data-do="undelegate" data-id="${person.user_id}">Togli delega</button></div>`).join('')}
+        ${free.length ? `<form class="cup-form" data-form="delegate">${field('Partecipante', `<select name="user">${free.map(person => `<option value="${person.user_id}">${esc(playerName(person))}</option>`).join('')}</select>`)}${error}<button class="btn-gold">Delega a trasmettere</button></form>`
+          : members.length ? '' : '<p class="cup-note">Prima accetta almeno un partecipante.</p>'}</div>`));
+    }
     parts.push(cup.finished_at ? card('Torneo concluso', `<p class="cup-note">Rinnovandolo inizia l’edizione ${cup.season + 1}: restano squadre, giocatori, amministratori, coppe e regali ricevuti. Classifica e risultati di oggi vanno nell’albo d’oro.</p>
         <form class="cup-form" data-form="renew">${field('Data di inizio (facoltativa)', '<input type="date" name="starts_on">')}${error}
         <div class="cup-actions"><button class="btn-gold">🔄 Rinnova il torneo</button><button type="button" class="btn-soft" data-do="reopen">Riapri per correggere</button></div></form>`)
@@ -392,9 +439,9 @@ if(globalThis.document) (() => {
       if(!confirm(`Eliminare «${cup.name}» con squadre, risultati, albo d’oro, coppe e regali ricevuti? Non si può annullare.`)) return;
       return change(async () => { await stadiumApi.deleteTournament(cup.id); await open(); }, 'Torneo eliminato', button);
     },
-    join: (id, button) => change(async () => toast(await stadiumApi.joinTeam(cup.id, id) ? 'Sei in squadra' : 'Richiesta inviata agli amministratori'), '', button),
+    undelegate: (id, button) => change(() => stadiumApi.setStreamer(cup.id, id, false), 'Delega tolta', button),
     withdraw: (id, button) => change(() => stadiumApi.withdrawRequest(cup.id), 'Richiesta ritirata', button),
-    accept: (id, button) => change(() => stadiumApi.answerRequest(cup.id, id, true), 'Giocatore accettato', button),
+    accept: (id, button) => change(() => stadiumApi.answerRequest(cup.id, id, true), 'Richiesta accettata', button),
     reject: (id, button) => change(() => stadiumApi.answerRequest(cup.id, id, false), 'Richiesta rifiutata', button),
     removeAdmin(id, button){
       if(confirm('Togliere questo amministratore?')) return change(() => stadiumApi.removeTournamentAdmin(cup.id, id), 'Amministratore rimosso', button);
@@ -416,10 +463,10 @@ if(globalThis.document) (() => {
     },
     reopen: (id, button) => change(() => stadiumApi.finishTournament(cup.id, null), 'Torneo riaperto', button),
     leave(id, button){
-      if(confirm('Uscire dalla squadra? Verranno tolti anche i tuoi voti.')) return change(() => stadiumApi.removePlayer(cup.id, currentAccount.id), 'Sei uscito dalla squadra', button);
+      if(confirm('Lasciare il torneo? Verranno tolti anche i tuoi voti.')) return change(() => stadiumApi.removePlayer(cup.id, currentAccount.id), 'Hai lasciato il torneo', button);
     },
     removePlayer(id, button){
-      if(confirm('Rimuovere il giocatore dal torneo?')) return change(() => stadiumApi.removePlayer(cup.id, id), 'Giocatore rimosso', button);
+      if(confirm('Rimuovere questa persona dal torneo?')) return change(() => stadiumApi.removePlayer(cup.id, id), 'Partecipante rimosso', button);
     },
     removeTeam(id, button){
       if(confirm(`Eliminare la squadra ${teamName(id)}?`)) return change(() => stadiumApi.deleteTeam(id), 'Squadra eliminata', button);
@@ -428,6 +475,16 @@ if(globalThis.document) (() => {
       if(confirm('Eliminare la partita e il suo risultato?')) return change(() => stadiumApi.deleteMatch(id), 'Partita eliminata', button);
     }
   };
+
+  // Risultato scritto in un modulo; negli scontri diretti la parità richiede lo spareggio.
+  function scores(data, direct){
+    const [home, away] = [data.get('home') ?? '', data.get('away') ?? ''];
+    if((home === '') !== (away === '')) throw new Error('Inserisci il risultato di tutte e due le squadre.');
+    const tie = direct && home !== '' && Number(home) === Number(away);
+    const [first, second] = [data.get('homeExtra'), data.get('awayExtra')];
+    if(tie && (!first || !second || Number(first) === Number(second))) throw new Error('In parità qualcuno deve passare: scrivi il risultato dello spareggio (rigori o supplementari).');
+    return {home_score:home === '' ? null : Number(home), away_score:away === '' ? null : Number(away), home_extra:tie ? Number(first) : null, away_extra:tie ? Number(second) : null};
+  }
 
   const forms = {
     cup(data, element){
@@ -463,17 +520,19 @@ if(globalThis.document) (() => {
       return change(() => stadiumApi.addMatches(cup.id, [{round:Number(data.get('round')), home:data.get('home'), away:data.get('away'), playedAt:isoDate(data.get('when'))}]), 'Partita aggiunta', element);
     },
     match(data, element){
-      const [home, away] = [data.get('home') ?? '', data.get('away') ?? ''];
-      if((home === '') !== (away === '')) throw new Error('Inserisci il risultato di tutte e due le squadre.');
-      const extra = {};
-      if('direct' in element.dataset){
-        const tie = home !== '' && Number(home) === Number(away);
-        const [first, second] = [data.get('homeExtra'), data.get('awayExtra')];
-        if(tie && (!first || !second || Number(first) === Number(second))) throw new Error('In parità qualcuno deve passare: scrivi il risultato dello spareggio (rigori o supplementari).');
-        Object.assign(extra, {home_extra:tie ? Number(first) : null, away_extra:tie ? Number(second) : null});
-      }
-      return change(() => stadiumApi.updateMatch(element.dataset.id, {home_score:home === '' ? null : Number(home), away_score:away === '' ? null : Number(away),
-        ...extra, played_at:isoDate(data.get('when')), venue:data.get('venue').trim()}), 'Partita aggiornata', element);
+      const values = scores(data, 'direct' in element.dataset);
+      return change(() => stadiumApi.updateMatch(element.dataset.id, {...values, played_at:isoDate(data.get('when')), venue:data.get('venue').trim()}), 'Partita aggiornata', element);
+    },
+    join(data, element){
+      const role = data.get('role');
+      return change(async () => toast(await stadiumApi.joinTeam(cup.id, role === 'referee' ? null : data.get('team'), role) ? 'Partecipi al torneo' : 'Richiesta inviata agli amministratori'), '', element);
+    },
+    delegate: (data, element) => change(() => stadiumApi.setStreamer(cup.id, data.get('user'), true), 'Delega salvata', element),
+    dispute(data, element){
+      const values = scores(data, 'direct' in element.dataset);
+      if(values.home_score === null) throw new Error('Inserisci il risultato di tutte e due le squadre.');
+      if(data.get('note').trim().length < 3) throw new Error('Scrivi il motivo, da 3 a 300 lettere.');
+      return change(() => stadiumApi.reportResult(element.dataset.id, values, data.get('note').trim()), 'Segnalazione inviata', element);
     },
     live(data, element){
       const link = stadiumApi.parseLiveLink(data.get('link'));
@@ -515,6 +574,9 @@ if(globalThis.document) (() => {
   root.addEventListener('change', event => {
     const select = event.target.closest('[data-vote]');
     if(select?.value) change(() => stadiumApi.voteMvp(select.dataset.vote, select.value), 'Voto registrato', select);
+    const role = event.target.dataset.role;
+    if(role) change(() => stadiumApi.setRole(cup.id, role, event.target.value), 'Ruolo cambiato', event.target);
+    if(event.target.name === 'role') event.target.form.querySelector('[data-team]').hidden = event.target.value === 'referee';
     if('line' in event.target.dataset){ lineTeam = event.target.value; render(); }
     if(event.target.name === 'sport'){
       const [, , win, draw] = SPORT_LIST[event.target.value];

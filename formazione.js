@@ -45,7 +45,7 @@
     const teams = TEAMS.map((name, i) => ({id:'demo-' + i, name}));
     const size = FIELDS[sport][2].length;
     const players = teams.flatMap((team, t) => Array.from({length:size + (size > 1 ? 2 : 0)}, (_, i) => ({
-      user_id:`demo-${t}-${i}`, team_id:team.id, number:i + 1, person:{first_name:SURNAMES[(t * 7 + i) % SURNAMES.length], last_name:''}})));
+      user_id:`demo-${t}-${i}`, role:'player', team_id:team.id, number:i + 1, person:{first_name:SURNAMES[(t * 7 + i) % SURNAMES.length], last_name:''}})));
     const matches = roundRobin(teams.map(team => team.id), false).map((match, i) => {
       const date = new Date();
       date.setDate(date.getDate() + (match.round - 7) * 7 + 3);

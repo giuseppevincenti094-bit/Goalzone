@@ -146,8 +146,8 @@
     ['YouTube con meno di 50 iscritti', '<p class="cup-note">Il minimo di iscritti vale solo per l’app YouTube sul telefono.</p>' + steps(['Dal computer apri youtube.com, premi «Crea» e poi «Trasmetti dal vivo».',
       'Puoi usare la webcam, oppure un’app di trasmissione sul telefono con la «chiave di streaming» che trovi in quella pagina.', 'La chiave è come una password: dalla solo a chi riprende la partita.', 'Copia il link della diretta.'])],
     ['Twitch', '<p class="cup-note">Non serve un minimo di iscritti.</p>' + steps(['Crea un account Twitch e attiva la verifica in due passaggi.', 'Apri l’app Twitch, tocca la tua foto e avvia la diretta con la fotocamera.', 'Copia il link del tuo canale: twitch.tv/iltuonome.'])],
-    ['Metti la diretta su The Stadium', steps(['Apri il torneo di cui sei amministratore e vai su «Calendario» o «Playoff».', 'Sotto la partita premi «Aggiungi la diretta», incolla il link e conferma di avere il permesso.',
-      'Se la partita ha data e ora, la diretta compare anche nella Home da mezz’ora prima.', 'Non sei amministratore? Manda il link a uno di loro.']) + '<p class="cup-note">Per una diretta che non riguarda un torneo usa il pulsante «Diretta» nella Home.</p>'],
+    ['Metti la diretta su The Stadium', steps(['Apri il torneo e vai su «Calendario» o «Playoff».', 'Sotto la partita premi «Aggiungi la diretta», incolla il link e conferma di avere il permesso.',
+      'Se la partita ha data e ora, la diretta compare anche nella Home da mezz’ora prima.', 'Non sei amministratore? Chiedi a uno di loro di delegarti, oppure mandagli il link.']) + '<p class="cup-note">Per una diretta che non riguarda un torneo usa il pulsante «Diretta» nella Home.</p>'],
     ['Se il video non si vede', steps(['Controlla che la diretta sia iniziata e non sia «Privata».', 'In YouTube Studio, nei dettagli del video, attiva «Consenti incorporamento».', 'Gli spettatori possono sempre premere «Apri su YouTube».'])],
     ['Cosa non si può trasmettere', steps(['Partite professionistiche o riprese dalla TV o da un altro sito.', 'Persone che non hanno dato il consenso.', 'Musica di altri: YouTube può bloccare la diretta.'])]
   ];

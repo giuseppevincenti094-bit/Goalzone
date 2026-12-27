@@ -1476,6 +1476,8 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
 .award-row{display:flex;align-items:center;gap:12px;padding:10px 12px;margin-top:8px;border:1px solid var(--border);border-radius:14px;background:var(--surface)}.award-row>i{font-size:26px;font-style:normal}
 .award-row>div{flex:1;min-width:0}.award-row b{display:block;font-size:12px;color:var(--muted)}.award-count{font-size:20px;font-weight:900}
 .live-guide{border-top:1px solid var(--border);padding:4px 0;font-size:13.5px;line-height:1.55}.live-guide summary{cursor:pointer;padding:10px 0;font-weight:800}.live-guide ol{margin:0 0 10px;padding-left:22px}.live-guide li{margin-bottom:6px}
+.cup-dispute{display:block;margin:8px 0;padding:10px 12px;border:1px solid rgba(239,68,68,.4);border-radius:12px;background:rgba(239,68,68,.07);font-size:13px;line-height:1.5}.cup-dispute>span{display:block;font-size:12px;color:var(--muted)}
+.cup-player .cup-actions{margin:0;justify-content:flex-end}.cup-player select{max-width:150px;padding:7px;font:inherit;font-size:13px;border:1px solid var(--border);border-radius:10px;background:var(--surface-2);color:var(--text)}[data-team][hidden]{display:none}
 .demo-tag{display:inline-block;padding:3px 8px;border-radius:6px;background:var(--gold-soft);color:var(--gold-deep);font-size:11px;font-weight:900}
 .demo-sports{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.demo-sports button{width:40px;height:40px;border:1px solid var(--border);border-radius:11px;background:var(--surface-2);font-size:19px;cursor:pointer}.demo-sports button.on{border-color:var(--gold);background:var(--gold-soft)}
 .create{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:59;display:flex;flex-direction:column;align-items:flex-end;gap:10px;pointer-events:none}
@@ -3361,11 +3363,15 @@ function closeNotifications(){
 function renderNotifications(){
   const texts = {follow:'ha iniziato a seguirti', like:'ha messo Mi piace al tuo post', comment:'ha commentato il tuo post', result:'ha pubblicato il risultato della tua partita',
     join_request:'ha chiesto di giocare nel tuo torneo', join_accepted:'ha accettato la tua iscrizione al torneo',
-    join_rejected:'non ha accettato la tua iscrizione al torneo', admin_added:'ti ha scelto come amministratore del suo torneo'};
+    join_rejected:'non ha accettato la tua iscrizione al torneo', admin_added:'ti ha scelto come amministratore del suo torneo',
+    streamer_added:'ti ha delegato a trasmettere le partite del torneo', result_report:'ha segnalato un risultato sbagliato nel tuo torneo',
+    result_review:'ha contestato un risultato: controlla la segnalazione'};
   const site = {
     removed:item => `<b>The Stadium</b> <span>Un tuo contenuto è stato rimosso perché viola le regole.</span> <span data-raw>${escapePostHtml(item.detail)}</span>`,
     suspended:item => `<b>The Stadium</b> <span>Il tuo account è stato sospeso.</span> <span data-raw>${escapePostHtml(item.detail)}</span>`,
-    report_closed:item => `<b>The Stadium</b> <span>${item.detail === 'reject' ? 'Abbiamo controllato la tua segnalazione: il contenuto non viola le regole.' : 'Abbiamo controllato la tua segnalazione e preso provvedimenti. Grazie.'}</span>`
+    report_closed:item => `<b>The Stadium</b> <span>${item.detail === 'reject' ? 'Abbiamo controllato la tua segnalazione: il contenuto non viola le regole.' : 'Abbiamo controllato la tua segnalazione e preso provvedimenti. Grazie.'}</span>`,
+    result_report_closed:item => `<b>The Stadium</b> <span>${item.detail === 'accept' ? 'Il risultato che hai segnalato è stato corretto.' : 'Abbiamo controllato il risultato che hai segnalato: resta quello pubblicato.'}</span>`,
+    result_corrected:() => '<b>The Stadium</b> <span>Abbiamo corretto un risultato del tuo torneo dopo la segnalazione di un arbitro. Se era concluso, controlla e concludilo di nuovo.</span>'
   };
   const describe = item => item.kind === 'cup' ? `ha dato una coppa 🏆 ${item.postId ? 'a un tuo post' : item.tournamentId ? 'al tuo torneo' : 'a te'}` : texts[item.kind];
   $('.notif-dot').hidden = !notifications.some(item => item.unread);
@@ -3383,9 +3389,10 @@ function openNotification(id){
   closeNotifications();
   markNotificationsRead();
   if(!item) return;
+  if(item.kind === 'result_review') return openModeration();
   if(item.tournamentId){
     goTab('my-tournaments');
-    openTournaments(item.tournamentId, item.kind === 'join_request' ? 'manage' : item.kind === 'join_accepted' ? 'teams' : null);
+    openTournaments(item.tournamentId, item.kind === 'join_request' ? 'manage' : item.kind === 'join_accepted' ? 'teams' : ['streamer_added', 'result_report', 'result_report_closed', 'result_corrected'].includes(item.kind) ? 'calendar' : null);
   } else if(item.kind === 'comment') openComments(item.postId);
   else if(item.actor) openPerson(item.actor.id);
 }
@@ -3423,7 +3430,7 @@ async function openStats(){
     const stats = await stadiumApi.siteStats();
     const share = stats.returnBase ? Math.round(stats.returned / stats.returnBase * 100) + '%' : '—';
     const cards = [[stats.users, 'Iscritti'], [stats.new7, 'Nuovi in 7 giorni'], [stats.active1, 'Attivi oggi'], [stats.active7, 'Attivi in 7 giorni'],
-      [stats.active30, 'Attivi in 30 giorni'], [share, 'Tornano dopo una settimana'], [stats.tournaments, 'Tornei'], [stats.players, 'Giocatori nei tornei'], [stats.posts7, 'Post in 7 giorni']];
+      [stats.active30, 'Attivi in 30 giorni'], [share, 'Tornano dopo una settimana'], [stats.tournaments, 'Tornei'], [stats.players, 'Partecipanti ai tornei'], [stats.posts7, 'Post in 7 giorni']];
     const top = Math.max(1, ...stats.days.map(day => day.active));
     $('#statsContent').innerHTML = `<div class="stats-grid">${cards.map(([value, label]) => `<div class="overview-card"><b>${value}</b><span>${label}</span></div>`).join('')}</div>
       <h3 class="cup-title">Persone attive, ultimi 14 giorni</h3>

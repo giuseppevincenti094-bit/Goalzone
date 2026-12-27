@@ -352,7 +352,7 @@ test('tornei: gestione solo all’organizzatore maggiorenne, iscrizione e voto p
   assert.equal((await as(CARLA, 'delete from tournaments')).affectedRows, 0);
   await denied(as(null, 'select 1 from tournaments'));
 
-  const join = (user, team) => as(user, 'select request_join($1, $2) as done', [cup, team]);
+  const join = (user, team) => as(user, "select request_join($1, $2, 'player') as done", [cup, team]);
   const answer = (user, person, accept) => as(user, 'select answer_request($1, $2, $3)', [cup, person, accept]);
   await denied(as(CARLA, 'insert into tournament_players (tournament_id, team_id) values ($1, $2)', [cup, lions]));
   assert.equal((await join(CARLA, hawks)).rows[0].done, false);
@@ -432,7 +432,7 @@ test('tornei: 3 amministratori, playoff, coppe, rinnovo', async () => {
   assert.equal((await as(CARLA, 'delete from tournaments where id = $1', [cup])).affectedRows, 0);
   assert.equal((await as(CARLA, "update tournaments set prize = 'Trofeo' where id = $1", [cup])).affectedRows, 1);
   await denied(as(EVA, "insert into tournament_teams (tournament_id, name) values ($1, 'Intrusi')", [cup]));
-  assert.equal((await as(DINO, 'select request_join($1, $2) as done', [cup, teams[0]])).rows[0].done, true);
+  assert.equal((await as(DINO, "select request_join($1, $2, 'player') as done", [cup, teams[0]])).rows[0].done, true);
 
   const playoffs = (user, list) => as(user, 'select create_playoffs($1, $2::uuid[])', [cup, `{${list}}`]);
   await denied(playoffs(EVA, teams.slice(0, 4)));
@@ -488,7 +488,7 @@ test('tornei: 3 amministratori, playoff, coppe, rinnovo', async () => {
   await denied(renew(ANNA), '22023');
   await finish(CARLA, teams[6]);
   assert.equal((await score(ANNA, 6, [5, 0, null, null])).affectedRows, 0, 'torneo concluso: risultati bloccati');
-  await denied(as(EVA, 'select request_join($1, $2)', [cup, teams[0]]));
+  await denied(as(EVA, "select request_join($1, $2, 'player')", [cup, teams[0]]));
   await finish(CARLA, null); // riaperto
   assert.equal((await score(ANNA, 6, [0, 3, null, null])).affectedRows, 1);
   await finish(CARLA, teams[6]);
@@ -570,6 +570,95 @@ test('dirette delle partite: solo amministratori; regali: uno a diretta, restano
   assert.equal(await totals(CARLA), 4, 'dopo il rinnovo i regali restano');
   await as(ANNA, 'delete from tournaments where id = $1', [cup]);
   assert.equal((await db.query('select 1 from live_gifts')).rows.length, 0);
+});
+
+test('ruoli, delega per le dirette, arbitri e risultati contestati', async () => {
+  const minor = '00000000-0000-4000-8000-0000000000e3';
+  const [REF, COACH, BOSS] = ['1', '2', '3'].map(n => `00000000-0000-4000-8000-0000000000b${n}`);
+  await signUp(REF, 'ref_t', true);
+  await signUp(COACH, 'coach_t', true);
+  await signUp(BOSS, 'boss_t', true);
+  await db.query('insert into app_admins values ($1)', [BOSS]);
+  const cup = (await as(ANNA, "insert into tournaments (name, sport) values ('Ruoli', 'calcio') returning id")).rows[0].id;
+  const [a, b] = (await as(ANNA, "insert into tournament_teams (tournament_id, name) values ($1, 'A1'), ($1, 'B1') returning id", [cup])).rows.map(r => r.id);
+  const match = (await as(ANNA, `insert into tournament_matches (tournament_id, round, home_team, away_team) values ($1, 1, $2, $3) returning id`, [cup, a, b])).rows[0].id;
+  const join = (user, team, role) => as(user, 'select request_join($1, $2, $3)', [cup, team, role]);
+  const answer = user => as(ANNA, 'select answer_request($1, $2, true)', [cup, user]);
+
+  await denied(join(ANNA, null, 'referee')); // chi gestisce non può arbitrare
+  await denied(join(CARLA, a, 'capo'), '23514');
+  await denied(join(CARLA, null, 'player'));
+  await join(REF, a, 'referee'); // l'arbitro non ha squadra, anche se la indica
+  await join(COACH, a, 'coach');
+  await join(CARLA, a, 'player');
+  await join(minor, b, 'player');
+  for (const user of [REF, COACH, CARLA, minor]) await answer(user);
+  assert.equal((await as(ANNA, 'select 1 from member_names($1)', [cup])).rows.length, 4);
+  assert.equal((await as(CARLA, 'select 1 from member_names($1)', [cup])).rows.length, 0);
+  const roles = Object.fromEntries((await as(BRUNO, 'select user_id, role, team_id from tournament_players where tournament_id = $1', [cup])).rows.map(r => [r.user_id, r]));
+  assert.deepEqual([roles[REF].role, roles[REF].team_id, roles[COACH].role], ['referee', null, 'coach']);
+  assert.equal((await as(CARLA, "update tournament_players set role = 'staff' where user_id = $1", [CARLA])).affectedRows, 0);
+  assert.equal((await as(ANNA, "update tournament_players set role = 'staff' where user_id = $1 and tournament_id = $2", [COACH, cup])).affectedRows, 1);
+  await denied(as(ANNA, "update tournament_players set role = 'referee' where user_id = $1 and tournament_id = $2", [COACH, cup]), '23514');
+  await denied(as(ANNA, 'update tournament_players set can_stream = true'));
+
+  // Delega: solo gli amministratori, solo a maggiorenni che partecipano.
+  const delegate = (user, person, on = true) => as(user, 'select set_streamer($1, $2, $3)', [cup, person, on]);
+  const live = user => as(user, "select set_match_live($1, 'youtube', 'abcdefghijk', true)", [match]);
+  await denied(live(REF));
+  await denied(delegate(CARLA, CARLA));
+  await denied(delegate(ANNA, minor), '22023');
+  await delegate(ANNA, REF);
+  assert.equal((await as(REF, "select 1 from notifications where kind = 'streamer_added'")).rows.length, 1);
+  await live(REF);
+  assert.equal((await as(REF, 'update tournament_matches set home_score = 5, away_score = 0')).affectedRows, 0, 'la delega vale solo per la diretta');
+  await delegate(ANNA, REF, false);
+  await denied(live(REF));
+
+  // Contestazione.
+  const report = (user, values, note = 'Gol annullato') => as(user, 'select report_result($1, $2, $3, $4, $5, $6)', [match, ...values, note]);
+  const score = (h, w) => as(ANNA, 'update tournament_matches set home_score = $2, away_score = $3 where id = $1', [match, h, w]);
+  await denied(report(REF, [1, 1, null, null]), '22023'); // nessun risultato da contestare
+  await score(2, 1);
+  await denied(as(CARLA, 'select vote_mvp($1, $2)', [match, COACH]));
+  await denied(report(CARLA, [1, 1, null, null]));
+  await denied(report(ANNA, [1, 1, null, null]));
+  await denied(report(REF, [2, 1, null, null]), '22023');
+  await denied(report(REF, [1, 1, 3, 2]), '22023');
+  await denied(report(REF, [1, 1, null, null], ' '), '23514');
+  await report(REF, [1, 1, null, null]);
+  await denied(report(REF, [0, 1, null, null]), '23505');
+  await denied(as(REF, "insert into result_reports (tournament_id, match_id, home_score, away_score, note) values ($1, $2, 1, 1, 'xxx')", [cup, match]));
+  assert.equal((await as(CARLA, 'select 1 from result_reports')).rows.length, 0);
+  assert.equal((await as(ANNA, 'select 1 from result_reports')).rows.length, 1);
+  assert.equal((await as(ANNA, "select 1 from notifications where kind = 'result_report'")).rows.length, 1);
+  assert.equal((await as(BOSS, "select 1 from notifications where kind = 'result_review'")).rows.length, 1);
+  await denied(as(ANNA, 'select * from list_result_reports()'));
+  await as(ANNA, 'select finish_tournament($1, $2)', [cup, a]);
+  await denied(as(ANNA, 'select renew_tournament($1, null)', [cup]), '55000');
+  await as(ANNA, 'select finish_tournament($1, null)', [cup]);
+
+  // L'amministratore corregge da solo: si chiude senza bloccare il risultato.
+  await score(1, 1);
+  assert.equal((await as(REF, "select 1 from result_reports where status = 'accepted'")).rows.length, 1);
+  await score(3, 0);
+  await report(REF, [3, 1, null, null]);
+  const [item] = (await as(BOSS, 'select id, home, new_away::int, referee, organizer from list_result_reports()')).rows;
+  assert.deepEqual([item.home, item.new_away, item.referee, item.organizer], ['A1', 1, 'ref_t', 'anna']);
+  await as(ANNA, 'select finish_tournament($1, $2)', [cup, a]);
+  await denied(as(ANNA, 'select resolve_result($1, true)', [item.id]));
+  await as(BOSS, 'select resolve_result($1, true)', [item.id]);
+  await denied(as(BOSS, 'select resolve_result($1, true)', [item.id]), '22023');
+  assert.deepEqual((await as(CARLA, 'select home_score::int, away_score::int, verified from tournament_matches where id = $1', [match])).rows, [{ home_score: 3, away_score: 1, verified: true }]);
+  assert.equal((await as(CARLA, 'select finished_at from tournaments where id = $1', [cup])).rows[0].finished_at, null);
+  await denied(score(9, 0), '55000');
+  assert.equal((await as(ANNA, 'delete from tournament_matches where id = $1', [match])).affectedRows, 0);
+  assert.equal((await as(ANNA, "update tournament_matches set venue = 'Campo 2' where id = $1", [match])).affectedRows, 1);
+  await denied(report(REF, [0, 0, null, null]), '22023');
+  assert.equal((await as(REF, "select 1 from notifications where kind = 'result_report_closed' and detail = 'accept'")).rows.length, 2);
+  assert.equal((await as(ANNA, "select 1 from notifications where kind = 'result_corrected'")).rows.length, 1);
+  await as(ANNA, 'delete from tournaments where id = $1', [cup]);
+  await db.query('delete from auth.users where id = any($1::uuid[])', [`{${REF},${COACH},${BOSS}}`]);
 });
 
 test('notifiche: create dal database, private, senza doppioni e senza bloccati', async () => {

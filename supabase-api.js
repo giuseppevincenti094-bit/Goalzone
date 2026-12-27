@@ -553,22 +553,24 @@ globalThis.createStadiumApi = function(client){
   async function getTournament(id){
     const message = 'Impossibile caricare il torneo.';
     const of = (table, columns) => client.from(table).select(columns).eq('tournament_id', id);
-    const [cup, teams, players, matches, votes, own, admins, requests, asked, seasons, videos, gifts, gifted] = await Promise.all([
+    const [cup, teams, players, matches, votes, own, admins, requests, asked, seasons, videos, gifts, gifted, disputes, names] = await Promise.all([
       runCup(client.from('tournaments').select(`*,owner:profiles!tournaments_owner_id_fkey${AUTHOR}`).eq('id', id).maybeSingle(), message),
       runCup(of('tournament_teams', 'id,name').order('name'), message),
-      runCup(of('tournament_players', `user_id,team_id,person:profiles!tournament_players_user_id_fkey${AUTHOR}`).order('created_at'), message),
-      runCup(of('tournament_matches', 'id,stage,round,slot,home_team,away_team,played_at,venue,home_score,away_score,home_extra,away_extra').order('round').order('slot').order('played_at').order('id'), message),
+      runCup(of('tournament_players', `user_id,team_id,role,can_stream,person:profiles!tournament_players_user_id_fkey${AUTHOR}`).order('created_at'), message),
+      runCup(of('tournament_matches', 'id,stage,round,slot,home_team,away_team,played_at,venue,home_score,away_score,home_extra,away_extra,verified').order('round').order('slot').order('played_at').order('id'), message),
       runCup(client.rpc('mvp_votes', {p_tournament:id}), message),
       runCup(of('match_votes', 'match_id,player_id'), message),
       runCup(of('tournament_admins', `user_id,person:profiles!tournament_admins_user_id_fkey${AUTHOR}`).order('created_at'), message),
       runCup(client.rpc('join_requests', {p_tournament:id}), message),
-      runCup(of('tournament_requests', 'team_id').maybeSingle(), message),
+      runCup(of('tournament_requests', 'team_id,role').eq('user_id', await currentUserId()).maybeSingle(), message),
       runCup(of('tournament_seasons', 'season,champion,finished_at,data').order('season', {ascending:false}), message),
       runCup(of('match_lives', 'match_id,provider,ref,created_at'), message),
       tournamentGifts(id),
-      giftedMatches(id)
+      giftedMatches(id),
+      runCup(of('result_reports', 'match_id,referee_id,home_score,away_score,home_extra,away_extra,note').eq('status', 'open').order('created_at'), message),
+      runCup(client.rpc('member_names', {p_tournament:id}), message)
     ]);
-    return cup && {...cup, teams, players, admins, requests, seasons, requestedTeam:asked?.team_id, gifts, matches:matches.map(match => ({...match, live:videos.find(video => video.match_id === match.id), gifted:gifted.includes(match.id),
+    return cup && {...cup, teams, players:players.map(player => ({...player, username:names.find(item => item.user_id === player.user_id)?.username})), admins, requests, seasons, myRequest:asked, gifts, matches:matches.map(match => ({...match, disputes:disputes.filter(item => item.match_id === match.id), live:videos.find(video => video.match_id === match.id), gifted:gifted.includes(match.id),
       votes:votes.filter(vote => vote.match_id === match.id), myVote:own.find(vote => vote.match_id === match.id)?.player_id}))};
   }
 
@@ -583,8 +585,8 @@ globalThis.createStadiumApi = function(client){
     'Squadre non aggiunte.', {'23505':'C’è già una squadra con questo nome.', '23514':'Puoi avere al massimo 32 squadre.'});
   const deleteTeam = id => runCup(client.from('tournament_teams').delete().eq('id', id), 'Squadra non eliminata.');
   // true: iscritto subito (amministratori); false: richiesta inviata.
-  const joinTeam = (id, team) => runCup(client.rpc('request_join', {p_tournament:id, p_team:team}), 'Richiesta non inviata.',
-    {'23505':'Sei già in una squadra di questo torneo.', '42501':'Le iscrizioni a questo torneo sono chiuse.', '54000':'Hai troppe richieste in attesa in altri tornei.'});
+  const joinTeam = (id, team, role) => runCup(client.rpc('request_join', {p_tournament:id, p_team:team, p_role:role}), 'Richiesta non inviata.',
+    {'23505':'Partecipi già a questo torneo.', '42501':'Le iscrizioni a questo torneo sono chiuse.', '54000':'Hai troppe richieste in attesa in altri tornei.'});
   const withdrawRequest = async id => runCup(client.from('tournament_requests').delete().eq('tournament_id', id).eq('user_id', await currentUserId()), 'Richiesta non ritirata.');
   const answerRequest = (id, user, accept) => runCup(client.rpc('answer_request', {p_tournament:id, p_user:user, p_accept:accept}),
     'Risposta non registrata.', {'22023':'La richiesta non c’è più.'});
@@ -596,16 +598,26 @@ globalThis.createStadiumApi = function(client){
   const deletePlayoffs = id => runCup(client.from('tournament_matches').delete().eq('tournament_id', id).eq('stage', 'playoff'), 'Playoff non eliminati.');
   const finishTournament = (id, champion) => runCup(client.rpc('finish_tournament', {p_tournament:id, p_champion:champion}), 'Torneo non aggiornato.',
     {'22023':'Per concludere serve almeno un risultato e, con i playoff, la finale giocata.'});
-  const renewTournament = (id, startsOn) => runCup(client.rpc('renew_tournament', {p_tournament:id, p_starts_on:startsOn}), 'Torneo non rinnovato.');
+  const renewTournament = (id, startsOn) => runCup(client.rpc('renew_tournament', {p_tournament:id, p_starts_on:startsOn}), 'Torneo non rinnovato.',
+    {'55000':'C’è un risultato contestato da un arbitro: prima va corretto o deciso da The Stadium.'});
   const removePlayer = (id, user) => runCup(client.from('tournament_players').delete().eq('tournament_id', id).eq('user_id', user), 'Giocatore non rimosso.');
   const addMatches = (id, matches) => runCup(client.from('tournament_matches').insert(matches.map(match => ({
     tournament_id:id, round:match.round, home_team:match.home, away_team:match.away, played_at:match.playedAt}))), 'Partite non aggiunte.');
   const updateMatch = (id, values) => runCup(client.from('tournament_matches').update(values).eq('id', id), 'Partita non aggiornata.', {
-    P0001:'Il turno successivo è già stato giocato: togli prima quel risultato.'});
+    P0001:'Il turno successivo è già stato giocato: togli prima quel risultato.', '55000':'Questo risultato è stato confermato da The Stadium e non si può cambiare.'});
   const deleteMatch = id => runCup(client.from('tournament_matches').delete().eq('id', id), 'Partita non eliminata.');
   // link null: toglie la diretta. La conferma dei permessi è registrata nel database.
+  const setRole = (id, user, role) => runCup(client.from('tournament_players').update({role}).eq('tournament_id', id).eq('user_id', user), 'Ruolo non cambiato.');
+  const setStreamer = (id, user, allowed) => runCup(client.rpc('set_streamer', {p_tournament:id, p_user:user, p_allowed:allowed}), 'Delega non salvata.',
+    {'22023':'Questa persona non può trasmettere dirette.'});
+  const reportResult = (match, values, note) => runCup(client.rpc('report_result', {p_match:match, p_home:values.home_score, p_away:values.away_score,
+    p_home_extra:values.home_extra, p_away_extra:values.away_extra, p_note:note}), 'Segnalazione non inviata. Riprova.', {'22023':'Il risultato proposto deve essere diverso da quello pubblicato.',
+    '23505':'Hai già segnalato questa partita: aspetta la risposta.', '23514':'Scrivi il motivo, da 3 a 300 lettere.', '54000':'Hai inviato molte segnalazioni oggi.', '42501':'Possono farlo solo gli arbitri del torneo.'});
+  const listResultReports = () => run(client.rpc('list_result_reports'), 'Impossibile caricare i risultati contestati.');
+  const resolveResult = (id, accept) => runCup(client.rpc('resolve_result', {p_report:id, p_accept:accept}), 'Decisione non salvata.', {
+    P0001:'Il turno successivo è già stato giocato: contatta l’organizzatore.', '22023':'La segnalazione è già chiusa.'});
   const setMatchLive = (match, link, allowed) => runCup(client.rpc('set_match_live', {p_match:match, p_provider:link?.provider ?? null, p_ref:link?.ref ?? null, p_allowed:allowed}),
-    'Diretta non salvata.', {'22023':'Conferma di avere il permesso di trasmettere.', '42501':'Possono farlo solo gli amministratori maggiorenni di un torneo in corso.'});
+    'Diretta non salvata.', {'22023':'Conferma di avere il permesso di trasmettere.', '42501':'Possono farlo solo gli amministratori o le persone delegate, maggiorenni, in un torneo in corso.'});
   const giveGift = match => runCup(client.rpc('give_gift', {p_match:match}), 'Regalo non inviato. Riprova.',
     {'23505':'Hai già fatto il tuo regalo in questa diretta.', '42501':'La diretta non è in corso: non si possono fare regali.'});
   const tournamentGifts = id => run(client.rpc('tournament_gifts', {p_tournament:id}), 'Impossibile caricare i regali.');
@@ -676,7 +688,7 @@ globalThis.createStadiumApi = function(client){
 
   return {
     listTournaments, getTournament, saveTournament, deleteTournament, addTeams, deleteTeam, joinTeam, withdrawRequest, answerRequest, addTournamentAdmin, removeTournamentAdmin,
-    setMatchLive, giveGift, giftedMatches, tournamentGifts, liveMatches, managesTournament, createPlayoffs, deletePlayoffs, finishTournament, renewTournament, removePlayer, addMatches, updateMatch, deleteMatch, voteMvp,
+    setRole, setStreamer, reportResult, listResultReports, resolveResult, setMatchLive, giveGift, giftedMatches, tournamentGifts, liveMatches, managesTournament, createPlayoffs, deletePlayoffs, finishTournament, renewTournament, removePlayer, addMatches, updateMatch, deleteMatch, voteMvp,
     setTimeZone, cupsLeft, cupTotals, giveCup, listVenues, addVenue, deleteVenue,
     forYou, markSeen, suggestPeople,
     countryRules, reportContent, listReports, resolveReport, listSuspended, liftSuspension, mySuspension,

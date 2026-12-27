@@ -40,8 +40,9 @@ La migrazione crea:
 | `tournaments`, `tournament_teams`, `tournament_matches` | utenti registrati | organizzatore maggiorenne e amministratori; torneo concluso bloccato finché non si riapre o rinnova |
 | `tournament_admins` | utenti registrati | l'organizzatore con `add_tournament_admin()`, al massimo 2 oltre a lui |
 | `tournament_requests` | la propria; gli amministratori con `join_requests()` | `request_join()`; risposta con `answer_request()` |
-| `tournament_players` | utenti registrati | solo dopo l'accettazione; uscita propria o rimozione degli amministratori |
-| `match_lives` | utenti registrati (non chi l'ha aggiunta) | amministratori del torneo con `set_match_live()`, confermando i permessi |
+| `tournament_players` | utenti registrati | solo dopo l'accettazione; ruolo (giocatore, allenatore, dirigente, arbitro) e delega alle dirette (`set_streamer()`) decisi dagli amministratori |
+| `match_lives` | utenti registrati (non chi l'ha aggiunta) | amministratori e delegati maggiorenni con `set_match_live()`, confermando i permessi |
+| `result_reports` | l'arbitro che l'ha inviata e gli amministratori del torneo | `report_result()`, solo arbitri; decide The Stadium con `resolve_result()`, poi il risultato è bloccato (`verified`) |
 | `live_gifts` | i propri; totali da `tournament_gifts()` | `give_gift()`: uno per utente a diretta in corso, senza valore; restano dopo il rinnovo |
 | `tournament_seasons` | utenti registrati | `renew_tournament()`: edizioni concluse, senza dati personali |
 | `match_votes` | solo il proprio voto; totali da `mvp_votes()` | solo tramite `vote_mvp()` |
