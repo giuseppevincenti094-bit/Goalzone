@@ -513,6 +513,17 @@ globalThis.createStadiumApi = function(client){
   const readNotifications = () => run(client.from('notifications').update({read_at:new Date().toISOString()}).is('read_at', null),
     'Impossibile segnare le notifiche come lette.');
 
+  // ---- Coppe e campi ----
+
+  const cupsLeft = () => run(client.rpc('cups_left'), 'Impossibile caricare le coppe.');
+  const cupTotals = (posts, users) => run(client.rpc('cup_totals', {p_posts:posts, p_users:users}), 'Impossibile caricare le coppe.');
+  const giveCup = (kind, id) => runCup(client.rpc('give_cup', {p_kind:kind, p_target:id}), 'Coppa non assegnata. Riprova.', {
+    P0001:'Hai già usato le 3 coppe di oggi: tornano a mezzanotte.', '23505':'Hai già premiato oggi: potrai farlo di nuovo domani.', '42501':'Non puoi dare una coppa qui.'});
+  const listVenues = text => run(client.rpc('list_venues', {p_text:text}), 'Impossibile caricare i campi.');
+  const addVenue = values => runCup(client.from('venues').insert(values), 'Campo non aggiunto. Riprova.', {
+    '23505':'Questo campo c’è già.', P0001:'Puoi aggiungere al massimo 5 campi al giorno.', '23514':'Controlla i dati del campo.'});
+  const deleteVenue = id => run(client.rpc('delete_venue', {p_venue:id}), 'Campo non eliminato.');
+
   // ---- Numeri del sito ----
 
   const recordVisit = () => run(client.rpc('record_visit'), 'Visita non registrata.');
@@ -521,6 +532,7 @@ globalThis.createStadiumApi = function(client){
 
   return {
     listTournaments, getTournament, saveTournament, deleteTournament, addTeams, deleteTeam, joinTeam, removePlayer, addMatches, updateMatch, deleteMatch, voteMvp,
+    cupsLeft, cupTotals, giveCup, listVenues, addVenue, deleteVenue,
     listNotifications, readNotifications, recordVisit, isAdmin, siteStats,
     client, signUp, signIn, signOut, resendConfirmation, requestPasswordReset, setPassword, loadAccount, updateAccount,
     listPosts, listPostsBy, searchProfiles, checkFile, savePost, deletePost, setLike, addComment,

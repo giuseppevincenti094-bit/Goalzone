@@ -439,6 +439,8 @@ button{cursor:pointer}
 .cup-match details,.cup-form{margin-top:6px}.tournaments-section summary{cursor:pointer;font-size:13px;padding:8px 0;color:var(--gold-deep);font-weight:800}
 .cup-player{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:40px;font-size:13px}.cup-link{border:none;background:none;color:var(--text);font:inherit;text-decoration:underline;cursor:pointer;padding:6px 0;text-align:left}
 .tournaments-section .sec-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.cup-button:disabled{opacity:.75;cursor:default}.venue-search{width:100%;font:inherit;font-size:16px;padding:11px 13px;margin-bottom:12px;border:1px solid var(--border);border-radius:12px;background:var(--surface-2);color:var(--text)}
+@media(max-width:560px){.stories-icon,.cups-hide{display:none}}
 .stats-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.stats-days{display:grid;gap:5px;font-size:12px}.stats-days div{display:grid;grid-template-columns:44px 1fr 28px 78px;gap:8px;align-items:center}.stats-days i{height:10px;border-radius:0 4px 4px 0;background:var(--gold);min-width:1px}.stats-days small{color:var(--muted)}
 .quick-actions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 12px}
 .story-name{display:block;font-size:12px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1549,19 +1551,18 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
     </div>
 
     <div class="hud-btns">
-      <button data-demo class="points-indicator" onclick="openStadiumPoints()" title="Stadium Points">
+      <button class="points-indicator" onclick="$('#cupsModal').classList.add('open')" title="Le tue coppe di oggi" aria-label="Le tue coppe di oggi">
         <span class="points-icon">🏆</span>
-        <strong id="pointsAvailableHeader">3/3</strong>
-        <span>POINTS</span>
+        <strong id="cupsHeader">–/3</strong>
       </button>
-      <button class="icon-btn" onclick="goTab('my-tournaments')" title="Tornei" aria-label="Tornei">
+      <button class="icon-btn cups-hide" onclick="goTab('my-tournaments')" title="Tornei" aria-label="Tornei">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="6" height="5" rx="1"/><rect x="15" y="4" width="6" height="5" rx="1"/><rect x="9" y="15" width="6" height="5" rx="1"/><path d="M6 9v3h12V9M12 12v3"/></svg>
       </button>
       <button class="icon-btn" onclick="openNotifications()" title="Notifiche">
         <span class="notif-dot" hidden></span>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg>
       </button>
-      <button class="icon-btn" onclick="openStoriesDrawer()" title="Storie Live">
+      <button class="icon-btn stories-icon" onclick="openStoriesDrawer()" title="Storie Live">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7V4h3M20 7V4h-3M4 17v3h3M20 17v3h-3"/><circle cx="12" cy="12" r="3"/></svg>
       </button>
       <button class="icon-btn" onclick="toggleTheme()" title="Cambia tema">
@@ -1604,19 +1605,6 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
       </div>
     </div>
 
-    <div data-demo class="card mini-card">
-      <div class="rail-head" style="margin-bottom:8px">
-        <div class="rail-title">👑 Portafoglio</div>
-        <span class="rail-tag">Quote</span>
-      </div>
-      <div class="wallet-row">
-        <div>
-          <div style="font-size:10px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.08em">Saldo Club</div>
-          <div class="wallet-val">€ 84,50</div>
-        </div>
-        <button class="btn-gold" onclick="topUpWallet()">+ €25</button>
-      </div>
-    </div>
   </aside>
 
   <!-- CENTER COLUMN: FEDELE AL MOCKUP -->
@@ -1633,7 +1621,7 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
           <div>
             <div class="profile-name-row">
               <div class="profile-name">Marcus Vance</div>
-              <span data-demo class="profile-metric points">🏆 <strong id="profileNamePoints">0</strong> punti</span>
+              <span class="profile-metric points">🏆 <strong id="profileCups">0</strong> coppe ricevute</span>
               <span data-demo class="profile-metric">👥 <strong id="profileNameFollowers">0</strong> follower</span>
             </div>
             <div class="profile-meta">@marcusvance • Livello 42 • Italia</div>
@@ -1696,22 +1684,6 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
         </div>
       </div>
 
-      <div data-demo class="card" style="padding:14px;margin-top:12px">
-        <div class="rail-head" style="margin-bottom:8px">
-          <div class="rail-title">STADIUM Points</div>
-          <span class="rail-tag" id="profilePointsBalance">3 / 3 oggi</span>
-        </div>
-        <div class="overview-cards">
-          <div class="overview-card"><b id="profileFollowerCount">0</b><span>Follower</span></div>
-          <div class="overview-card"><b id="profilePointsReceived">0</b><span>Ricevuti</span></div>
-          <div class="overview-card"><b id="profilePointsSupporters">0</b><span>Sostenitori</span></div>
-          <div class="overview-card"><b>—</b><span>Posizione community</span></div>
-          <div class="overview-card"><b id="profilePointsGiven">0</b><span>Assegnati oggi</span></div>
-        </div>
-        <div id="profilePointsHistory" style="margin-top:8px"></div>
-        <button class="btn-gold" style="width:100%;margin-top:10px" onclick="openStadiumPoints()">Gestisci STADIUM Points</button>
-      </div>
-
       <div class="card profile-menu" style="padding:4px 14px;margin-top:12px">
         <button onclick="openNotifications()"><span>🔔 Notifiche</span><span>›</span></button>
         <button onclick="openSignupScreen()"><span>🔒 Privacy e sicurezza</span><span>›</span></button>
@@ -1736,7 +1708,12 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
     </section>
 
     <section id="tournamentsSection" class="tournaments-section">
+      <div class="search-tabs" style="max-width:320px">
+        <button class="search-tab on" id="arenaTournaments" onclick="showArena('tournaments')">Tornei</button>
+        <button class="search-tab" id="arenaVenues" onclick="showArena('venues')">Campi</button>
+      </div>
       <div id="tournamentsRoot"></div>
+      <div id="venuesRoot" hidden></div>
     </section>
 
     <section id="messagesSection" class="messages-section" style="display:none">
@@ -1977,28 +1954,14 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
   </div>
 </div>
 
-<!-- STADIUM POINTS MODAL -->
-<div id="stadiumPointsModal" class="modal">
-  <div class="card" style="width:100%;max-width:560px;max-height:82vh;overflow:auto;padding:16px">
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
-      <div>
-        <div style="font-size:14px;font-weight:900">STADIUM POINTS</div>
-        <div id="pointsAvailableModal" style="font-size:9px;color:var(--muted);font-weight:800;margin-top:3px">3/3 DISPONIBILI OGGI</div>
-      </div>
-      <button class="btn-soft" style="padding:5px 10px" onclick="closeStadiumPoints()">✕</button>
-    </div>
-    <div class="points-modal-grid">
-      <div class="points-action">
-        <h3>Regala a un utente</h3>
-        <p>Premia un atleta della community. Il saldo si aggiorna dal server alle 00:00 UTC.</p>
-        <div id="pointsUsersList" class="points-list"></div>
-      </div>
-      <div class="points-action">
-        <h3>Sostieni un torneo</h3>
-        <p>Supporta il torneo preferito senza modificare risultati o classifiche sportive.</p>
-        <div id="pointsTournamentsList" class="points-list"></div>
-      </div>
-    </div>
+<!-- COPPE DI OGGI -->
+<div id="cupsModal" class="modal" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="card" style="padding:18px;width:100%;max-width:420px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b style="font-size:16px">🏆 Le tue coppe</b>
+      <button class="btn-soft" style="padding:5px 10px" onclick="$('#cupsModal').classList.remove('open')" aria-label="Chiudi">✕</button></div>
+    <p id="cupsModalLeft" style="font-size:16px;font-weight:800"></p>
+    <p style="font-size:13px;line-height:1.6;color:var(--muted)">Ogni giorno hai 3 coppe per premiare i post, gli utenti e i campi che ti piacciono. A mezzanotte (ora italiana) tornano 3: quelle non usate non si accumulano. Allo stesso post, utente o campo puoi darne una al giorno. Le coppe non hanno valore in denaro.</p>
+    <button class="btn-gold" style="width:100%" onclick="$('#cupsModal').classList.remove('open');openVenues()">Scopri i campi</button>
   </div>
 </div>
 
@@ -2059,12 +2022,13 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
     </div>
     <div class="search-bar">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.2 4.2"/></svg>
-      <input id="globalSearchInput" type="search" placeholder="Cerca utenti o tornei..." oninput="renderGlobalSearch()">
+      <input id="globalSearchInput" type="search" placeholder="Cerca utenti, tornei o campi..." oninput="renderGlobalSearch()">
     </div>
     <div class="search-tabs">
       <button class="search-tab on" id="searchAllTab" onclick="setSearchFilter('all')">Tutti</button>
       <button class="search-tab" id="searchUsersTab" onclick="setSearchFilter('users')">Utenti</button>
       <button class="search-tab" id="searchTournamentsTab" onclick="setSearchFilter('tournaments')">Tornei</button>
+      <button class="search-tab" id="searchVenuesTab" onclick="setSearchFilter('venues')">Campi</button>
     </div>
     <div id="globalSearchResults" class="search-results"></div>
   </div>
@@ -2514,6 +2478,7 @@ function enterAccount(){
       $('#signupScreen').classList.add('hidden');
       applyRegisteredProfile(account);
       refreshNotifications();
+      refreshCups();
       recordVisit();
       stadiumApi.isAdmin().then(admin => $('#statsButton').hidden = !admin)
         .catch(error => console.error('Permessi non controllati:', error.cause || error));
@@ -2543,6 +2508,8 @@ function leaveAccount(){
   notificationsRequest++;
   renderNotifications();
   clearTournaments();
+  clearCups();
+  $('#cupsModal').classList.remove('open');
   lastVisitDay = '';
   $('#statsButton').hidden = true;
   $('#statsModal').classList.remove('open');
@@ -2939,8 +2906,8 @@ function closeGlobalSearch(){
 
 function setSearchFilter(filter){
   globalSearchFilter = filter;
-  document.querySelectorAll('.search-tab').forEach(tab => tab.classList.remove('on'));
-  $({all:'searchAllTab',users:'searchUsersTab',tournaments:'searchTournamentsTab'}[filter])?.classList.add('on');
+  document.querySelectorAll('#globalSearchModal .search-tab').forEach(tab => tab.classList.remove('on'));
+  $({all:'#searchAllTab',users:'#searchUsersTab',tournaments:'#searchTournamentsTab',venues:'#searchVenuesTab'}[filter])?.classList.add('on');
   renderGlobalSearch();
 }
 
@@ -2954,9 +2921,11 @@ function renderGlobalSearch(){
   $('#globalSearchResults').innerHTML = note('Ricerca…');
   globalSearchTimer = setTimeout(async () => {
     try {
-      const [people, tournaments] = await Promise.all([
-        globalSearchFilter === 'tournaments' ? [] : stadiumApi.searchProfiles(query),
-        globalSearchFilter === 'users' ? [] : stadiumApi.listTournaments(query)
+      const wants = kind => globalSearchFilter === 'all' || globalSearchFilter === kind;
+      const [people, tournaments, fields] = await Promise.all([
+        wants('users') ? stadiumApi.searchProfiles(query) : [],
+        wants('tournaments') ? stadiumApi.listTournaments(query) : [],
+        wants('venues') ? stadiumApi.listVenues(query) : []
       ]);
       if(request !== globalSearchRequest) return;
       $('#globalSearchResults').innerHTML = people.map(person => `
@@ -2966,6 +2935,10 @@ function renderGlobalSearch(){
       </button>`).join('') + tournaments.slice(0, 20).map(tournament => `
       <button class="search-result" onclick="openSearchedTournament('${tournament.id}')">
         <span class="search-result-person"><span class="search-result-avatar">${sportIcon(tournament.sport)}</span><span><span class="search-result-name">${escapePostHtml(tournament.name)}</span><span class="search-result-meta" style="display:block">${escapePostHtml([tournament.city, tournament.teams + ' squadre'].filter(Boolean).join(' • '))}</span></span></span>
+        <span style="color:var(--gold-deep)">›</span>
+      </button>`).join('') + fields.slice(0, 20).map(field => `
+      <button class="search-result" data-field="${escapePostHtml(field.name)}" onclick="closeGlobalSearch();openVenues(this.dataset.field)">
+        <span class="search-result-person"><span class="search-result-avatar">📍</span><span><span class="search-result-name">${escapePostHtml(field.name)}</span><span class="search-result-meta" style="display:block">${escapePostHtml([field.city, field.country].join(', '))} • 🏆 ${field.total}</span></span></span>
         <span style="color:var(--gold-deep)">›</span>
       </button>`).join('') || note('Nessun risultato trovato');
     } catch(error) {
@@ -3184,12 +3157,13 @@ function closeNotifications(){
 
 function renderNotifications(){
   const texts = {follow:'ha iniziato a seguirti', like:'ha messo Mi piace al tuo post', comment:'ha commentato il tuo post', result:'ha pubblicato il risultato della tua partita'};
+  const describe = item => item.kind === 'cup' ? `ha dato una coppa 🏆 ${item.postId ? 'a un tuo post' : 'a te'}` : texts[item.kind];
   $('.notif-dot').hidden = !notifications.some(item => item.unread);
   $('#notificationsList').innerHTML = notifications.map(item => {
     const name = item.actor ? personName(item.actor) : 'Un utente';
     return `<button class="notification-row" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent;color:var(--text);text-align:left" onclick="openNotification('${item.id}')">
       <span class="notification-avatar${item.actor?.avatarUrl ? ' has-photo' : ''}">${avatarContent(name, item.actor?.avatarUrl)}</span>
-      <span class="notification-copy" style="font-size:12px"><b>${escapePostHtml(name)}</b> ${texts[item.kind]}<span class="notification-time" style="display:block;font-size:10px">${escapePostHtml(formatPostTime(item.createdAt))}</span></span>
+      <span class="notification-copy" style="font-size:12px"><b>${escapePostHtml(name)}</b> ${describe(item)}<span class="notification-time" style="display:block;font-size:10px">${escapePostHtml(formatPostTime(item.createdAt))}</span></span>
       ${item.unread ? '<span class="notification-unread"></span>' : ''}</button>`;
   }).join('') || '<div style="padding:18px;text-align:center;color:var(--muted);font-size:12px">Nessuna notifica.</div>';
 }
@@ -3599,6 +3573,7 @@ async function openPerson(id){
       </div>
       <div class="quick-actions">
         ${blocked ? '' : '<button id="followButton" class="btn-gold" onclick="toggleFollow()"></button>'}
+        ${blocked ? '' : cupButton('user', id, false, 'btn-soft')}
         ${allowed ? '<button class="btn-gold" onclick="messagePerson()">✉️ Invia messaggio</button>' : ''}
         ${storyGroups.some(group => group.author.id === id) ? '<button class="btn-soft" onclick="watchPersonStory()">Guarda storia</button>' : ''}
         <button class="btn-soft" onclick="toggleBlock()">${blocked ? 'Sblocca' : 'Blocca'}</button>
@@ -3612,9 +3587,10 @@ async function openPerson(id){
         ${post.attachments.length ? `<div class="post-feed-media ${post.attachments.length > 1 ? 'two' : 'one'}">${post.attachments.map(item => item.type === 'video'
           ? `<video src="${escapePostHtml(item.url)}" controls></video>`
           : `<img src="${escapePostHtml(item.url)}" alt="${escapePostHtml(item.name)}">`).join('')}</div>` : ''}
-        <div style="font-size:10px;color:var(--muted);margin-top:8px">🤝 ${post.likes} • 💬 ${post.comments.length}</div>
+        <div class="cup-actions" style="align-items:center;font-size:12px;color:var(--muted)">${blocked ? '' : cupButton('post', post.id, false, 'btn-soft')}<span>🤝 ${post.likes} • 💬 ${post.comments.length}</span></div>
       </article>`).join('') || message('Non ha ancora pubblicato post.'));
     showFollow();
+    loadCupTotals(posts.map(post => post.id), [id]);
   } catch(error) {
     if(token !== openedPerson) return;
     console.error('Impossibile aprire il profilo:', error.cause || error);
@@ -3892,6 +3868,7 @@ async function refreshUserPosts(){
     publishedUserPosts = posts;
     userPostsAvailable = true;
     renderPublishedPosts();
+    loadCupTotals(posts.map(post => post.id));
   } catch(error) {
     if(request !== userPostsRequest) return;
     console.error('Impossibile caricare i post:', error.cause || error);
@@ -4001,6 +3978,7 @@ function renderPublishedPosts(status = ''){
         </div>` : ''}
       <div class="feed-actions">
         <button class="f-act ${post.liked ? 'on' : ''}" aria-label="Mi piace" aria-pressed="${!!post.liked}" onclick="likeUserPost('${post.id}')">🤝 <span>${post.likes}</span></button>
+        ${cupButton('post', post.id, post.own)}
         <button class="f-act" onclick="openComments('${post.id}')">💬 Commenta (${post.comments.length})</button>
         <button class="f-act" onclick="openPostShare('${post.id}')">↗ Condividi</button>
       </div>
@@ -4237,146 +4215,6 @@ async function postComment(){
 /* =========================================================
    WALLET & BOTTOM NAV
    ========================================================= */
-let walletVal = 84.50;
-function topUpWallet(){
-  walletVal += 25;
-  const el = document.querySelector('.wallet-val');
-  if(el) el.textContent = '€ ' + walletVal.toFixed(2).replace('.', ',');
-  toast('Ricarica di €25,00 completata 👑');
-}
-
-let stadiumPointsStatus = null;
-
-function idempotencyKey(){
-  if(window.crypto?.randomUUID) return window.crypto.randomUUID();
-  return `sp-${Date.now()}-${Math.random().toString(36).slice(2)}`;
-}
-
-// Il server degli STADIUM Points non esiste ancora: per riattivarli servono le API
-// /api/stadium-points/* e la rimozione di data-demo dalle relative sezioni.
-const STADIUM_POINTS_ENABLED = false;
-
-async function loadStadiumPoints(){
-  if(!STADIUM_POINTS_ENABLED) return;
-  try{
-    const [statusRes, usersRes, tournamentsRes, profileRes] = await Promise.all([
-      fetch('/api/stadium-points/status'),
-      fetch('/api/stadium-points/users'),
-      fetch('/api/stadium-points/tournaments'),
-      fetch('/api/stadium-points/profile/1')
-    ]);
-    if(!statusRes.ok) throw new Error('Stadium Points non disponibile');
-    stadiumPointsStatus = await statusRes.json();
-    const users = await usersRes.json();
-    const tournaments = await tournamentsRes.json();
-    const profile = await profileRes.json();
-    updateStadiumPointsUI(users.users || [], tournaments.tournaments || [], profile);
-  }catch(error){
-    toast('Impossibile sincronizzare STADIUM Points');
-  }
-}
-
-function updateStadiumPointsUI(users,tournaments,publicProfile){
-  if(!stadiumPointsStatus) return;
-  const available = stadiumPointsStatus.available;
-  $('#pointsAvailableHeader').textContent = `${available}/3`;
-  $('#pointsAvailableModal').textContent = `${available}/3 DISPONIBILI OGGI`;
-  $('#profilePointsBalance').textContent = `${available} / 3 oggi`;
-  $('#profilePointsReceived').textContent = stadiumPointsStatus.received;
-  $('#profilePointsSupporters').textContent = stadiumPointsStatus.supporters;
-  $('#profilePointsGiven').textContent = 3 - available;
-  if(publicProfile){
-    $('#profileFollowerCount').textContent = publicProfile.followers;
-    $('#profileNameFollowers').textContent = publicProfile.followers;
-  }
-  $('#profileNamePoints').textContent = stadiumPointsStatus.received;
-  $('#pointsUsersList').innerHTML = users.map(user => `
-    <div class="points-row">
-      <div class="points-row-person"><span class="points-avatar">${user.avatar_initials}</span><span>${user.display_name}<small style="display:block;color:var(--muted)">${user.followers} follower • ${user.total_points} punti</small></span></div>
-      <div style="display:flex;gap:5px">
-        <button class="btn-soft" onclick="followStadiumUser(${user.id})" title="Segui utente">Segui</button>
-        <button class="btn-soft" onclick="giveStadiumPoint(${user.id})">+1</button>
-      </div>
-    </div>`).join('');
-  $('#pointsTournamentsList').innerHTML = tournaments.map(tournament => `
-    <div class="points-row">
-      <div class="points-row-person"><span class="points-avatar">🏆</span><span>${tournament.name}<small style="display:block;color:var(--muted)">${tournament.total_points} punti • ${tournament.supporter_count} sostenitori</small></span></div>
-      <button class="btn-soft" onclick="supportStadiumTournament('${tournament.id}')">+1 Punto</button>
-    </div>`).join('');
-  $('#tournamentCommunityRanking').innerHTML = tournaments
-    .slice()
-    .sort((a,b) => b.total_points - a.total_points || b.supporter_count - a.supporter_count)
-    .map((tournament,index) => `
-      <div class="tournament-ranking-row ${index === 0 ? 'top' : ''}">
-        <span class="tournament-ranking-position">${index + 1}</span>
-        <div class="tournament-ranking-info">
-          <div class="tournament-ranking-name">${tournament.name}</div>
-          <div class="tournament-ranking-meta">${tournament.sport} • ${tournament.supporter_count} sostenitori</div>
-        </div>
-        <div class="tournament-ranking-points">${tournament.total_points}<span>punti</span></div>
-      </div>`).join('') || '<div class="points-history-item"><span>Non ci sono ancora punti</span></div>';
-  const selectedKey = $('#managementSport')?.value || 'basket';
-  const selectedTournamentId = selectedKey === 'calcio' ? 'calcio-a11' : selectedKey;
-  const selectedTournament = tournaments.find(tournament => tournament.id === selectedTournamentId);
-  if(selectedTournament){
-    if($('#tournamentPointsTotal')) $('#tournamentPointsTotal').textContent = selectedTournament.total_points;
-    if($('#tournamentSupporters')) $('#tournamentSupporters').textContent = selectedTournament.supporter_count;
-    if($('#tournamentNamePoints')) $('#tournamentNamePoints').textContent = selectedTournament.total_points;
-    if($('#tournamentNameSupporters')) $('#tournamentNameSupporters').textContent = selectedTournament.supporter_count;
-  }
-  $('#profilePointsHistory').innerHTML = (stadiumPointsStatus.history || []).slice(0,5).map(item => `
-    <div class="points-history-item"><span>${item.recipient || item.tournament || 'Supporto community'}</span><b style="color:var(--gold-deep)">+${item.amount}</b></div>`).join('') || '<div class="points-history-item"><span>Nessun punto assegnato oggi</span></div>';
-}
-
-async function giveStadiumPoint(recipientId){
-  await postStadiumPoint('/api/stadium-points/give',{recipientId,amount:1,idempotencyKey:idempotencyKey()},'Punto inviato');
-}
-
-async function followStadiumUser(followedId){
-  try{
-    const response = await fetch('/api/stadium-points/follow',{
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({followedId})
-    });
-    const result = await response.json();
-    if(!response.ok) throw new Error(result.error || 'Operazione non consentita');
-    toast(result.following ? 'Ora segui questo utente' : 'Follow già presente');
-    await loadStadiumPoints();
-  }catch(error){
-    toast(error.message);
-  }
-}
-
-async function supportStadiumTournament(tournamentId){
-  await postStadiumPoint('/api/stadium-points/support',{tournamentId,amount:1,idempotencyKey:idempotencyKey()},'Torneo sostenuto');
-}
-
-async function postStadiumPoint(url,payload,successMessage){
-  try{
-    const response = await fetch(url,{
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body:JSON.stringify(payload)
-    });
-    const result = await response.json();
-    if(!response.ok) throw new Error(result.error || 'Operazione non consentita');
-    toast(result.duplicate ? 'Assegnazione già registrata' : successMessage);
-    await loadStadiumPoints();
-  }catch(error){
-    toast(error.message);
-  }
-}
-
-function openStadiumPoints(){
-  loadStadiumPoints();
-  $('#stadiumPointsModal').classList.add('open');
-}
-
-function closeStadiumPoints(){
-  $('#stadiumPointsModal').classList.remove('open');
-}
-
 function goTab(tab){
   document.body.classList.toggle('in-messages', tab === 'messages');
   stopLivePlayer();
@@ -4416,6 +4254,7 @@ function goTab(tab){
     if(homeFeed) homeFeed.style.display = 'none';
     if(tournaments){
       tournaments.style.display = 'block';
+      showArena('tournaments');
       openTournaments();
       scrollTopPage();
     }
@@ -4437,11 +4276,11 @@ function goTab(tab){
 /* INIT */
 showAuthMode('login');
 renderStories();
-loadStadiumPoints();
 renderAdSlots();
 renderConversations();
 </script>
 <script src="tornei.js"></script>
+<script src="coppe.js"></script>
 <script>
 initAccount();
 </script>

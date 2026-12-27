@@ -41,6 +41,8 @@ La migrazione crea:
 | `tournament_players` | utenti registrati | iscrizione propria; rimozione anche dall'organizzatore |
 | `match_votes` | solo il proprio voto; totali da `mvp_votes()` | solo tramite `vote_mvp()` |
 | `notifications` | destinatario | create dal database; il destinatario le segna lette o le elimina |
+| `venues` | utenti registrati, solo tramite `list_venues()` | proposta di un utente (5 al giorno); eliminazione degli amministratori |
+| `cups` | nessuno; totali da `cup_totals()` e `list_venues()` | solo tramite `give_cup()`: 3 al giorno, ora italiana, non cumulabili |
 | `activity_days`, `app_admins` | nessuno; totali da `site_stats()` solo per gli amministratori | `record_visit()`; amministratori solo dalla dashboard |
 | `user_blocks` | chi ha bloccato | chi blocca |
 | bucket privato `post-media` (50 MB per file) | proprietario del file e chi può vedere il post, la storia o la foto profilo | nella propria cartella |

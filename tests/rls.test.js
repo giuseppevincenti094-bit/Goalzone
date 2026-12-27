@@ -429,3 +429,55 @@ test('numeri del sito: solo amministratori, solo totali', async () => {
   assert.deepEqual(stats, { active: 1, base: 0, days: 14 });
   assert.equal((await as(CARLA, 'select is_admin() as a')).rows[0].a, false);
 });
+
+test('coppe: 3 al giorno, non cumulabili, mai a sé stessi', async () => {
+  const give = async (user, kind, target) => (await as(user, 'select give_cup($1, $2) as n', [kind, target])).rows[0].n;
+  const left = async user => (await as(user, 'select cups_left() as n')).rows[0].n;
+  const minor = '00000000-0000-4000-8000-0000000000e3';
+  await db.query('delete from notifications');
+  await as(CARLA, "insert into venues (name, sport, city, country) values ('Campo Centrale', 'calcio', 'Milano', 'Italia')");
+  await denied(as(ANNA, "insert into venues (name, sport, city, country) values (' campo centrale', 'calcio', 'milano', 'Italia')"), '23505');
+  await denied(as(null, "select * from list_venues('')"));
+  const [venue] = (await as(ANNA, "select * from list_venues('milano calcio')")).rows;
+  assert.equal(venue.name, 'Campo Centrale');
+  assert.equal((await as(ANNA, "select * from list_venues('roma')")).rows.length, 0);
+
+  assert.equal(await left(CARLA), 3);
+  assert.equal(await give(CARLA, 'post', post(1)), 2);
+  await denied(give(CARLA, 'post', post(1)), '23505');
+  assert.equal(await left(CARLA), 2, 'una coppa rifiutata non si consuma');
+  await denied(give(CARLA, 'user', CARLA));
+  await denied(give(CARLA, 'user', BRUNO));       // profilo privato
+  await denied(give(CARLA, 'post', post(2)));     // post privato
+  await denied(give(CARLA, 'venue', post(1)));
+  await denied(give(CARLA, 'altro', ANNA));
+  await denied(give(ANNA, 'post', post(1)));      // post proprio
+  assert.equal(await give(CARLA, 'user', ANNA), 1);
+  assert.equal(await give(CARLA, 'venue', venue.id), 0);
+  await denied(give(CARLA, 'user', minor), 'P0001');
+  await denied(as(CARLA, 'insert into cups (giver_id, recipient_id) values ($1, $2)', [CARLA, ANNA]));
+  await denied(as(CARLA, 'select 1 from cups'));
+  await denied(give(null, 'user', ANNA));
+
+  const total = async (user, posts, users) => (await as(user, 'select total::int, given from cup_totals($1::uuid[], $2::uuid[])', [`{${posts}}`, `{${users}}`])).rows;
+  assert.deepEqual(await total(CARLA, [post(1)], []), [{ total: 1, given: true }]);
+  assert.deepEqual(await total(ANNA, [], [ANNA]), [{ total: 2, given: false }], 'coppa diretta più quella del post');
+  assert.deepEqual(await total(CARLA, [post(2)], [BRUNO]), []);
+  assert.equal((await as(ANNA, "select 1 from notifications where kind = 'cup'")).rows.length, 2);
+
+  // Il giorno dopo tornano 3, non 3 più quelle avanzate.
+  await db.query('delete from cups where venue_id is not null');
+  assert.equal(await left(CARLA), 1);
+  await db.query('update cups set day = day - 1');
+  assert.equal(await left(CARLA), 3);
+  assert.equal(await give(CARLA, 'post', post(1)), 2);
+  assert.deepEqual(await total(CARLA, [post(1)], []), [{ total: 2, given: true }]);
+
+  await denied(as(CARLA, 'select delete_venue($1)', [venue.id]));
+  await as(ANNA, 'select delete_venue($1)', [venue.id]); // amministratrice
+  const add = n => as(CARLA, "insert into venues (name, sport, city, country) values ($1, 'calcio', 'Roma', 'Italia')", ['Campo ' + n]);
+  for (const n of [1, 2, 3, 4, 5]) await add(n);
+  await denied(add(6), 'P0001');
+  await db.query('delete from venues');
+  await db.query('delete from cups');
+});
