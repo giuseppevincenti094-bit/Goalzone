@@ -518,6 +518,61 @@ test('tornei: 3 amministratori, playoff, coppe, rinnovo', async () => {
   await db.query('delete from auth.users where id = any($1::uuid[])', [`{${DINO},${EVA}}`]);
 });
 
+test('dirette delle partite: solo amministratori; regali: uno a diretta, restano al torneo', async () => {
+  const minor = '00000000-0000-4000-8000-0000000000e3';
+  const cup = (await as(ANNA, "insert into tournaments (name, sport) values ('Live', 'calcio') returning id")).rows[0].id;
+  const [a, b] = (await as(ANNA, "insert into tournament_teams (tournament_id, name) values ($1, 'A1'), ($1, 'B1') returning id", [cup])).rows.map(r => r.id);
+  const addMatch = async round => (await as(ANNA, `insert into tournament_matches (tournament_id, round, home_team, away_team)
+    values ($1, $2, $3, $4) returning id`, [cup, round, a, b])).rows[0].id;
+  const [first, second] = [await addMatch(1), await addMatch(2)];
+  const live = (user, match, ref = 'abcdefghijk', allowed = true, provider = 'youtube') =>
+    as(user, 'select set_match_live($1, $2, $3, $4)', [match, provider, ref, allowed]);
+  const gift = (user, match, kind = 'star') => as(user, 'select give_gift($1, $2)', [match, kind]);
+  const totals = async user => (await as(user, 'select kind, total::int from tournament_gifts($1) order by kind', [cup])).rows;
+
+  await denied(live(CARLA, first));
+  await denied(live(ANNA, first, 'abcdefghijk', false), '22023');
+  await denied(live(ANNA, first, 'https://x'), '23514');
+  await denied(gift(CARLA, first)); // nessuna diretta
+  await live(ANNA, first);
+  assert.equal((await as(CARLA, 'select match_id, provider, ref from match_lives')).rows.length, 1);
+  await denied(as(CARLA, 'select added_by from match_lives'));
+  await denied(as(ANNA, 'delete from match_lives'));
+  await denied(as(null, 'select ref from match_lives'));
+  await denied(as(null, 'select * from live_matches()'));
+  assert.deepEqual((await as(CARLA, 'select tournament, home, away from live_matches()')).rows, [{ tournament: 'Live', home: 'A1', away: 'B1' }]);
+
+  await denied(gift(ANNA, first)); // chi gestisce il torneo no
+  await denied(gift(CARLA, first, 'soldi'), '23514');
+  await gift(CARLA, first);
+  await denied(gift(CARLA, first, 'fire'), '23505');
+  await gift(minor, first, 'fire');
+  await gift(BRUNO, first);
+  await denied(as(CARLA, "insert into live_gifts (tournament_id, match_id, giver_id, kind) values ($1, $2, $3, 'star')", [cup, second, CARLA]));
+  assert.equal((await as(CARLA, 'select 1 from live_gifts')).rows.length, 1, 'ognuno vede solo i propri');
+  await as(ANNA, 'select set_match_live($1, null, null, false)', [first]);
+  await live(ANNA, first, 'zzzzzzzzzzz');
+  await denied(gift(CARLA, first), '23505'); // cambiare il link non dà un altro regalo
+
+  await live(ANNA, second);
+  await as(ANNA, "update tournament_matches set played_at = now() + interval '2 days' where id = $1", [second]);
+  await denied(gift(CARLA, second)); // non ancora iniziata
+  assert.equal((await as(CARLA, 'select 1 from live_matches()')).rows.length, 1);
+  await as(ANNA, 'update tournament_matches set played_at = now(), home_score = null where id = $1', [second]);
+  await gift(CARLA, second, 'crown');
+  await as(ANNA, 'update tournament_matches set home_score = 1, away_score = 0 where id = $1', [first]);
+  await denied(as(ANNA, 'select give_gift($1, $2)', [first, 'star']));
+  assert.deepEqual(await totals(CARLA), [{ kind: 'crown', total: 1 }, { kind: 'fire', total: 1 }, { kind: 'star', total: 2 }]);
+
+  await as(ANNA, 'select finish_tournament($1, $2)', [cup, a]);
+  await denied(live(ANNA, second));
+  await as(ANNA, 'select renew_tournament($1, null)', [cup]);
+  assert.equal((await as(CARLA, 'select match_id from match_lives')).rows.length, 0);
+  assert.equal((await totals(CARLA)).reduce((sum, row) => sum + row.total, 0), 4, 'dopo il rinnovo i regali restano');
+  await as(ANNA, 'delete from tournaments where id = $1', [cup]);
+  assert.equal((await db.query('select 1 from live_gifts')).rows.length, 0);
+});
+
 test('notifiche: create dal database, private, senza doppioni e senza bloccati', async () => {
   await db.query('delete from notifications');
   const mine = async user => (await as(user, 'select kind from notifications order by kind')).rows.map(row => row.kind);

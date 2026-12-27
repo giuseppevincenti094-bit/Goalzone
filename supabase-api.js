@@ -553,7 +553,7 @@ globalThis.createStadiumApi = function(client){
   async function getTournament(id){
     const message = 'Impossibile caricare il torneo.';
     const of = (table, columns) => client.from(table).select(columns).eq('tournament_id', id);
-    const [cup, teams, players, matches, votes, own, admins, requests, asked, seasons] = await Promise.all([
+    const [cup, teams, players, matches, votes, own, admins, requests, asked, seasons, videos, gifts, gifted] = await Promise.all([
       runCup(client.from('tournaments').select(`*,owner:profiles!tournaments_owner_id_fkey${AUTHOR}`).eq('id', id).maybeSingle(), message),
       runCup(of('tournament_teams', 'id,name').order('name'), message),
       runCup(of('tournament_players', `user_id,team_id,person:profiles!tournament_players_user_id_fkey${AUTHOR}`).order('created_at'), message),
@@ -563,9 +563,12 @@ globalThis.createStadiumApi = function(client){
       runCup(of('tournament_admins', `user_id,person:profiles!tournament_admins_user_id_fkey${AUTHOR}`).order('created_at'), message),
       runCup(client.rpc('join_requests', {p_tournament:id}), message),
       runCup(of('tournament_requests', 'team_id').maybeSingle(), message),
-      runCup(of('tournament_seasons', 'season,champion,finished_at,data').order('season', {ascending:false}), message)
+      runCup(of('tournament_seasons', 'season,champion,finished_at,data').order('season', {ascending:false}), message),
+      runCup(of('match_lives', 'match_id,provider,ref,created_at'), message),
+      runCup(client.rpc('tournament_gifts', {p_tournament:id}), message),
+      giftedMatches(id)
     ]);
-    return cup && {...cup, teams, players, admins, requests, seasons, requestedTeam:asked?.team_id, matches:matches.map(match => ({...match,
+    return cup && {...cup, teams, players, admins, requests, seasons, requestedTeam:asked?.team_id, gifts, matches:matches.map(match => ({...match, live:videos.find(video => video.match_id === match.id), gifted:gifted.includes(match.id),
       votes:votes.filter(vote => vote.match_id === match.id), myVote:own.find(vote => vote.match_id === match.id)?.player_id}))};
   }
 
@@ -600,6 +603,14 @@ globalThis.createStadiumApi = function(client){
   const updateMatch = (id, values) => runCup(client.from('tournament_matches').update(values).eq('id', id), 'Partita non aggiornata.', {
     P0001:'Il turno successivo è già stato giocato: togli prima quel risultato.'});
   const deleteMatch = id => runCup(client.from('tournament_matches').delete().eq('id', id), 'Partita non eliminata.');
+  // link null: toglie la diretta. La conferma dei permessi è registrata nel database.
+  const setMatchLive = (match, link, allowed) => runCup(client.rpc('set_match_live', {p_match:match, p_provider:link?.provider ?? null, p_ref:link?.ref ?? null, p_allowed:allowed}),
+    'Diretta non salvata.', {'22023':'Conferma di avere il permesso di trasmettere.', '42501':'Possono farlo solo gli amministratori maggiorenni di un torneo in corso.'});
+  const giveGift = (match, kind) => runCup(client.rpc('give_gift', {p_match:match, p_kind:kind}), 'Regalo non inviato. Riprova.',
+    {'23505':'Hai già fatto il tuo regalo in questa diretta.', '42501':'La diretta non è in corso: non si possono fare regali.'});
+  const giftedMatches = async id => (await runCup(client.from('live_gifts').select('match_id').eq('tournament_id', id).not('match_id', 'is', null), 'Impossibile caricare i regali.')).map(row => row.match_id);
+  const liveMatches = () => run(client.rpc('live_matches'), 'Impossibile caricare le partite in diretta.');
+  const managesTournament = id => run(client.rpc('manages_tournament', {p_tournament:id}), 'Impossibile aprire la diretta. Riprova.');
   const voteMvp = (match, player) => runCup(client.rpc('vote_mvp', {p_match:match, p_player:player}), 'Voto non registrato.');
 
   // ---- Notifiche ----
@@ -664,7 +675,7 @@ globalThis.createStadiumApi = function(client){
 
   return {
     listTournaments, getTournament, saveTournament, deleteTournament, addTeams, deleteTeam, joinTeam, withdrawRequest, answerRequest, addTournamentAdmin, removeTournamentAdmin,
-    createPlayoffs, deletePlayoffs, finishTournament, renewTournament, removePlayer, addMatches, updateMatch, deleteMatch, voteMvp,
+    setMatchLive, giveGift, giftedMatches, liveMatches, managesTournament, createPlayoffs, deletePlayoffs, finishTournament, renewTournament, removePlayer, addMatches, updateMatch, deleteMatch, voteMvp,
     setTimeZone, cupsLeft, cupTotals, giveCup, listVenues, addVenue, deleteVenue,
     forYou, markSeen, suggestPeople,
     countryRules, reportContent, listReports, resolveReport, listSuspended, liftSuspension, mySuspension,

@@ -80,7 +80,6 @@ Rinunciare a gestire questo torneo?|Stop managing this tournament?|¿Dejar de ge
 Non sei più amministratore|You are no longer an admin|Ya no eres administrador|Você não é mais administrador
 Potrai concluderlo dopo aver inserito almeno un risultato.|You can end it after entering at least one result.|Podrás terminarlo tras poner al menos un resultado.|Você poderá encerrá-lo após inserir pelo menos um resultado.
 Prima inserisci il risultato della finale.|Enter the result of the final first.|Pon antes el resultado de la final.|Insira antes o resultado da final.
-Dopo potrai rinnovarlo per una nuova edizione senza perdere le coppe.|Afterwards you can renew it for a new edition without losing its cups.|Después podrás renovarlo para una nueva edición sin perder las copas.|Depois você poderá renová-lo para uma nova edição sem perder as taças.
 Concludi il torneo|End the tournament|Terminar el torneo|Encerrar o torneio
 Concludere il torneo? I risultati non si potranno più cambiare, a meno di riaprirlo.|End the tournament? Results can no longer be changed unless you reopen it.|¿Terminar el torneo? Los resultados ya no se podrán cambiar, salvo que lo reabras.|Encerrar o torneio? Os resultados não poderão mais ser alterados, a menos que você o reabra.
 Torneo concluso|Tournament ended|Torneo terminado|Torneio encerrado
@@ -104,6 +103,79 @@ non ha accettato la tua iscrizione al torneo|declined your tournament request|no
 ti ha scelto come amministratore del suo torneo|made you an admin of their tournament|te ha elegido administrador de su torneo|escolheu você como administrador do torneio
 ha dato una coppa 🏆 al tuo torneo|gave your tournament a cup 🏆|ha dado una copa 🏆 a tu torneo|deu uma taça 🏆 ao seu torneio
 Vengono eliminati per sempre profilo, post, storie, messaggi, coppe e i tornei che hai creato, anche per chi vi partecipa. I tornei con un altro amministratore passano a lui.|Your profile, posts, stories, messages, cups and the tournaments you created are deleted forever, also for their players. Tournaments with another admin are handed over to them.|Se eliminan para siempre tu perfil, publicaciones, historias, mensajes, copas y los torneos que creaste, también para quienes participan. Los torneos con otro administrador pasan a él.|Seu perfil, posts, stories, mensagens, taças e os torneios que você criou são excluídos para sempre, também para quem participa. Os torneios com outro administrador passam para ele.
+Diretta in programma|Live scheduled|Directo programado|Live programada
+Guarda la diretta|Watch live|Ver el directo|Assistir à live
+Rivedi la partita|Watch the match again|Volver a ver el partido|Rever a partida
+Stella|Star|Estrella|Estrela
+Fuoco|Fire|Fuego|Fogo
+Applauso|Applause|Aplauso|Aplauso
+Tamburo|Drum|Tambor|Tambor
+Corona|Crown|Corona|Coroa
+Su questo schermo la diretta si apre direttamente su Twitch. Poi torna qui per il tuo regalo.|On this screen the live opens directly on Twitch. Then come back here for your gift.|En esta pantalla el directo se abre en Twitch. Luego vuelve aquí para tu regalo.|Nesta tela a live abre direto na Twitch. Depois volte aqui para o seu presente.
+Gli spettatori possono fare un regalo al tuo torneo durante la diretta.|Viewers can give your tournament a gift during the live.|Los espectadores pueden hacer un regalo a tu torneo durante el directo.|Os espectadores podem dar um presente ao seu torneio durante a live.
+Regalo inviato. Grazie! Ne avrai un altro alla prossima diretta.|Gift sent. Thank you! You’ll have another one at the next live.|Regalo enviado. ¡Gracias! Tendrás otro en el próximo directo.|Presente enviado. Obrigado! Você terá outro na próxima live.
+Hai un regalo per questo torneo|You have a gift for this tournament|Tienes un regalo para este torneo|Você tem um presente para este torneio
+È gratis: uno per ogni diretta. È un segno di apprezzamento, senza valore in denaro.|It’s free: one per live. It’s a sign of appreciation with no cash value.|Es gratis: uno por directo. Es una muestra de aprecio, sin valor en dinero.|É grátis: um por live. É um sinal de apreço, sem valor em dinheiro.
+Regalo inviato|Gift sent|Regalo enviado|Presente enviado
+Regalo non inviato. Riprova.|Gift not sent. Try again.|Regalo no enviado. Inténtalo de nuevo.|Presente não enviado. Tente novamente.
+Hai già fatto il tuo regalo in questa diretta.|You have already given your gift in this live.|Ya has hecho tu regalo en este directo.|Você já deu seu presente nesta live.
+La diretta non è in corso: non si possono fare regali.|The live is not on right now: gifts are not possible.|El directo no está en curso: no se pueden hacer regalos.|A live não está no ar: não é possível dar presentes.
+Impossibile caricare i regali.|Could not load gifts.|No se han podido cargar los regalos.|Não foi possível carregar os presentes.
+Impossibile aprire la diretta. Riprova.|Could not open the live. Try again.|No se ha podido abrir el directo. Inténtalo de nuevo.|Não foi possível abrir a live. Tente novamente.
+Vai al torneo|Go to the tournament|Ir al torneo|Ir ao torneio
+Aggiungi la diretta|Add the live|Añadir el directo|Adicionar a live
+Modifica la diretta|Edit the live|Editar el directo|Editar a live
+Link della diretta|Live link|Enlace del directo|Link da live
+Ho il permesso dell’organizzatore, del campo e delle persone riprese (dei genitori per i minorenni). Non è una partita professionistica.|I have permission from the organiser, the venue and the people filmed (from parents for minors). It is not a professional match.|Tengo permiso del organizador, del campo y de las personas grabadas (de los padres si son menores). No es un partido profesional.|Tenho permissão do organizador, do local e das pessoas filmadas (dos pais, se menores). Não é uma partida profissional.
+Conferma di avere il permesso di trasmettere.|Confirm that you have permission to stream.|Confirma que tienes permiso para transmitir.|Confirme que você tem permissão para transmitir.
+Salva la diretta|Save the live|Guardar el directo|Salvar a live
+Togli la diretta|Remove the live|Quitar el directo|Remover a live
+Togliere la diretta da questa partita?|Remove the live from this match?|¿Quitar el directo de este partido?|Remover a live desta partida?
+Diretta aggiunta|Live added|Directo añadido|Live adicionada
+Diretta tolta|Live removed|Directo quitado|Live removida
+Diretta non salvata.|Live not saved.|Directo no guardado.|Live não salva.
+Possono farlo solo gli amministratori maggiorenni di un torneo in corso.|Only adult admins of an ongoing tournament can do this.|Solo pueden hacerlo los administradores mayores de edad de un torneo en curso.|Só administradores maiores de idade de um torneio em andamento podem fazer isso.
+Come si fa|How to do it|Cómo se hace|Como fazer
+Come si trasmette una partita|How to stream a match|Cómo transmitir un partido|Como transmitir uma partida
+Come trasmettere una partita|How to stream a match|Cómo transmitir un partido|Como transmitir uma partida
+Dirette|Lives|Directos|Lives
+Puoi trasmettere le partite con YouTube o Twitch e mostrarle qui. Durante la diretta ogni spettatore può fare un regalo al torneo.|You can stream matches with YouTube or Twitch and show them here. During the live each viewer can give the tournament a gift.|Puedes transmitir los partidos con YouTube o Twitch y mostrarlos aquí. Durante el directo cada espectador puede hacer un regalo al torneo.|Você pode transmitir as partidas com YouTube ou Twitch e mostrá-las aqui. Durante a live cada espectador pode dar um presente ao torneio.
+Prima della partita|Before the match|Antes del partido|Antes da partida
+Chiedi il permesso all’organizzatore, al campo e ai giocatori. Se ci sono minorenni serve quello scritto dei genitori.|Ask the organiser, the venue and the players for permission. If there are minors you need their parents’ written consent.|Pide permiso al organizador, al campo y a los jugadores. Si hay menores hace falta el permiso escrito de los padres.|Peça permissão ao organizador, ao local e aos jogadores. Se houver menores, é preciso a autorização escrita dos pais.
+Attiva le dirette almeno il giorno prima: la prima volta possono servire 24 ore.|Enable live streaming at least the day before: the first time it can take 24 hours.|Activa los directos al menos el día antes: la primera vez puede tardar 24 horas.|Ative as lives pelo menos no dia anterior: na primeira vez pode levar 24 horas.
+Prepara telefono carico, caricatore portatile, treppiede e una buona connessione.|Get a charged phone, a power bank, a tripod and a good connection.|Prepara el teléfono cargado, una batería externa, un trípode y una buena conexión.|Prepare o telefone carregado, bateria portátil, tripé e uma boa conexão.
+Fai una prova di un minuto e controlla immagine e audio.|Do a one-minute test and check picture and sound.|Haz una prueba de un minuto y revisa imagen y sonido.|Faça um teste de um minuto e verifique imagem e som.
+YouTube dal telefono|YouTube from your phone|YouTube desde el teléfono|YouTube pelo telefone
+Servono almeno 50 iscritti al canale e 16 anni compiuti.|You need at least 50 channel subscribers and to be 16 or older.|Se necesitan al menos 50 suscriptores en el canal y 16 años cumplidos.|São necessários pelo menos 50 inscritos no canal e 16 anos completos.
+Apri l’app YouTube, premi «Crea» (+) e poi «Dal vivo».|Open the YouTube app, tap “Create” (+) and then “Live”.|Abre la app de YouTube, pulsa «Crear» (+) y luego «En directo».|Abra o app do YouTube, toque em “Criar” (+) e depois em “Ao vivo”.
+Scrivi il titolo, per esempio «Leoni – Falchi», e scegli «Pubblico» o «Non in elenco». Se scegli «Privato» nessuno la vedrà.|Enter the title, for example “Lions – Hawks”, and choose “Public” or “Unlisted”. If you choose “Private” nobody will see it.|Escribe el título, por ejemplo «Leones – Halcones», y elige «Público» u «Oculto». Si eliges «Privado» nadie lo verá.|Escreva o título, por exemplo “Leões – Falcões”, e escolha “Público” ou “Não listado”. Se escolher “Privado”, ninguém verá.
+Metti il telefono in orizzontale e avvia la diretta.|Hold the phone horizontally and start the live.|Pon el teléfono en horizontal e inicia el directo.|Coloque o telefone na horizontal e inicie a live.
+Premi «Condividi» e copia il link.|Tap “Share” and copy the link.|Pulsa «Compartir» y copia el enlace.|Toque em “Compartilhar” e copie o link.
+YouTube con meno di 50 iscritti|YouTube with fewer than 50 subscribers|YouTube con menos de 50 suscriptores|YouTube com menos de 50 inscritos
+Il minimo di iscritti vale solo per l’app YouTube sul telefono.|The subscriber minimum applies only to the YouTube phone app.|El mínimo de suscriptores solo vale para la app de YouTube en el teléfono.|O mínimo de inscritos vale só para o app do YouTube no telefone.
+Dal computer apri youtube.com, premi «Crea» e poi «Trasmetti dal vivo».|On a computer open youtube.com, click “Create” and then “Go live”.|En el ordenador abre youtube.com, pulsa «Crear» y luego «Emitir en directo».|No computador abra youtube.com, clique em “Criar” e depois em “Transmitir ao vivo”.
+Puoi usare la webcam, oppure un’app di trasmissione sul telefono con la «chiave di streaming» che trovi in quella pagina.|You can use the webcam, or a streaming app on your phone with the “stream key” shown on that page.|Puedes usar la webcam, o una app de transmisión en el teléfono con la «clave de emisión» que aparece en esa página.|Você pode usar a webcam, ou um app de transmissão no telefone com a “chave de transmissão” que aparece nessa página.
+La chiave è come una password: dalla solo a chi riprende la partita.|The key is like a password: give it only to the person filming the match.|La clave es como una contraseña: dásela solo a quien graba el partido.|A chave é como uma senha: dê só a quem filma a partida.
+Copia il link della diretta.|Copy the live link.|Copia el enlace del directo.|Copie o link da live.
+Non serve un minimo di iscritti.|No minimum number of followers is needed.|No hace falta un mínimo de seguidores.|Não é preciso um mínimo de seguidores.
+Crea un account Twitch e attiva la verifica in due passaggi.|Create a Twitch account and turn on two-factor authentication.|Crea una cuenta de Twitch y activa la verificación en dos pasos.|Crie uma conta na Twitch e ative a verificação em duas etapas.
+Apri l’app Twitch, tocca la tua foto e avvia la diretta con la fotocamera.|Open the Twitch app, tap your photo and go live with the camera.|Abre la app de Twitch, toca tu foto e inicia el directo con la cámara.|Abra o app da Twitch, toque na sua foto e inicie a live com a câmera.
+Copia il link del tuo canale: twitch.tv/iltuonome.|Copy your channel link: twitch.tv/yourname.|Copia el enlace de tu canal: twitch.tv/tunombre.|Copie o link do seu canal: twitch.tv/seunome.
+Metti la diretta su The Stadium|Put the live on The Stadium|Pon el directo en The Stadium|Coloque a live no The Stadium
+Apri il torneo di cui sei amministratore e vai su «Calendario» o «Playoff».|Open the tournament you manage and go to “Schedule” or “Playoffs”.|Abre el torneo que administras y ve a «Calendario» o «Playoffs».|Abra o torneio que você administra e vá em “Calendário” ou “Playoffs”.
+Sotto la partita premi «Aggiungi la diretta», incolla il link e conferma di avere il permesso.|Under the match tap “Add the live”, paste the link and confirm you have permission.|Debajo del partido pulsa «Añadir el directo», pega el enlace y confirma que tienes permiso.|Abaixo da partida toque em “Adicionar a live”, cole o link e confirme que tem permissão.
+Se la partita ha data e ora, la diretta compare anche nella Home da mezz’ora prima.|If the match has a date and time, the live also appears on Home from half an hour before.|Si el partido tiene fecha y hora, el directo aparece también en Inicio desde media hora antes.|Se a partida tem data e hora, a live aparece também na página inicial meia hora antes.
+Non sei amministratore? Manda il link a uno di loro.|Not an admin? Send the link to one of them.|¿No eres administrador? Envía el enlace a uno de ellos.|Não é administrador? Envie o link a um deles.
+Per una diretta che non riguarda un torneo usa il pulsante «Diretta» nella Home.|For a live that is not part of a tournament use the “Live” button on Home.|Para un directo que no es de un torneo usa el botón «Directo» en Inicio.|Para uma live que não é de um torneio use o botão “Live” na página inicial.
+Se il video non si vede|If the video doesn’t show|Si el vídeo no se ve|Se o vídeo não aparece
+Controlla che la diretta sia iniziata e non sia «Privata».|Check that the live has started and is not “Private”.|Comprueba que el directo haya empezado y no sea «Privado».|Verifique se a live começou e não está “Privada”.
+In YouTube Studio, nei dettagli del video, attiva «Consenti incorporamento».|In YouTube Studio, in the video details, turn on “Allow embedding”.|En YouTube Studio, en los detalles del vídeo, activa «Permitir inserción».|No YouTube Studio, nos detalhes do vídeo, ative “Permitir incorporação”.
+Gli spettatori possono sempre premere «Apri su YouTube».|Viewers can always tap “Open on YouTube”.|Los espectadores siempre pueden pulsar «Abrir en YouTube».|Os espectadores sempre podem tocar em “Abrir no YouTube”.
+Cosa non si può trasmettere|What you can’t stream|Qué no se puede transmitir|O que não se pode transmitir
+Partite professionistiche o riprese dalla TV o da un altro sito.|Professional matches, or footage from TV or another site.|Partidos profesionales o grabados de la TV o de otro sitio.|Partidas profissionais ou filmadas da TV ou de outro site.
+Persone che non hanno dato il consenso.|People who have not given consent.|Personas que no han dado su consentimiento.|Pessoas que não deram consentimento.
+Musica di altri: YouTube può bloccare la diretta.|Other people’s music: YouTube may block the live.|Música ajena: YouTube puede bloquear el directo.|Música de outras pessoas: o YouTube pode bloquear a live.
+Dopo potrai rinnovarlo per una nuova edizione senza perdere coppe e regali.|Afterwards you can renew it for a new edition without losing cups and gifts.|Después podrás renovarlo para una nueva edición sin perder copas ni regalos.|Depois você poderá renová-lo para uma nova edição sem perder taças e presentes.
 Accedi|Sign in|Iniciar sesión|Entrar
 Accedi a STADIUM|Sign in to STADIUM|Inicia sesión en STADIUM|Entrar no STADIUM
 Accesso completato|Signed in|Sesión iniciada|Login concluído
@@ -671,10 +743,13 @@ Edizione {0}|Edition {0}|Edición {0}|Edição {0}
 Spareggio: {0}|Tie-break: {0}|Desempate: {0}|Desempate: {0}
 Le prime {0}|Top {0}|Los {0} primeros|Os {0} primeiros
 Partite di campionato ancora da giocare: {0}|League matches still to be played: {0}|Partidos de liga por jugar: {0}|Partidas do campeonato por jogar: {0}
-Rinnovandolo inizia l’edizione {0}: restano squadre, giocatori, amministratori e coppe ricevute. Classifica e risultati di oggi vanno nell’albo d’oro.|Renewing starts edition {0}: teams, players, admins and cups received stay. Today’s standings and results go to the hall of fame.|Al renovarlo empieza la edición {0}: se mantienen equipos, jugadores, administradores y copas recibidas. La clasificación y los resultados actuales van al palmarés.|Ao renovar começa a edição {0}: times, jogadores, administradores e taças recebidas permanecem. A classificação e os resultados atuais vão para a galeria de campeões.
-Eliminare «{0}» con squadre, risultati, albo d’oro e coppe ricevute? Non si può annullare.|Delete “{0}” with its teams, results, hall of fame and cups received? This can’t be undone.|¿Eliminar «{0}» con equipos, resultados, palmarés y copas recibidas? No se puede deshacer.|Excluir “{0}” com times, resultados, galeria de campeões e taças recebidas? Não é possível desfazer.
-{0} squadre • {1} giocatori • 🎁 {2}|{0} teams • {1} players • 🎁 {2}|{0} equipos • {1} jugadores • 🎁 {2}|{0} times • {1} jogadores • 🎁 {2}
 {0} giocatore|{0} player|{0} jugador|{0} jogador
+🎁 Regali ricevuti: {0}|🎁 Gifts received: {0}|🎁 Regalos recibidos: {0}|🎁 Presentes recebidos: {0}
+Regalo inviato {0}|Gift sent {0}|Regalo enviado {0}|Presente enviado {0}
+Premio: {0}|Prize: {0}|Premio: {0}|Prêmio: {0}
+{0} squadre • {1} giocatori • Premio: {2}|{0} teams • {1} players • Prize: {2}|{0} equipos • {1} jugadores • Premio: {2}|{0} times • {1} jogadores • Prêmio: {2}
+Rinnovandolo inizia l’edizione {0}: restano squadre, giocatori, amministratori, coppe e regali ricevuti. Classifica e risultati di oggi vanno nell’albo d’oro.|Renewing starts edition {0}: teams, players, admins, cups and gifts received stay. Today’s standings and results go to the hall of fame.|Al renovarlo empieza la edición {0}: se mantienen equipos, jugadores, administradores, copas y regalos recibidos. La clasificación y los resultados actuales van al palmarés.|Ao renovar começa a edição {0}: times, jogadores, administradores, taças e presentes recebidos permanecem. A classificação e os resultados atuais vão para a galeria de campeões.
+Eliminare «{0}» con squadre, risultati, albo d’oro, coppe e regali ricevuti? Non si può annullare.|Delete “{0}” with its teams, results, hall of fame, cups and gifts received? This can’t be undone.|¿Eliminar «{0}» con equipos, resultados, palmarés, copas y regalos recibidos? No se puede deshacer.|Excluir “{0}” com times, resultados, galeria de campeões, taças e presentes recebidos? Não é possível desfazer.
 Giornata {0}|Round {0}|Jornada {0}|Rodada {0}
 {0} squadre • {1} giocatori|{0} teams • {1} players|{0} equipos • {1} jugadores|{0} times • {1} jogadores
 {0} squadre • {1} giocatori • 🏆 {2}|{0} teams • {1} players • 🏆 {2}|{0} equipos • {1} jugadores • 🏆 {2}|{0} times • {1} jogadores • 🏆 {2}

@@ -41,6 +41,8 @@ La migrazione crea:
 | `tournament_admins` | utenti registrati | l'organizzatore con `add_tournament_admin()`, al massimo 2 oltre a lui |
 | `tournament_requests` | la propria; gli amministratori con `join_requests()` | `request_join()`; risposta con `answer_request()` |
 | `tournament_players` | utenti registrati | solo dopo l'accettazione; uscita propria o rimozione degli amministratori |
+| `match_lives` | utenti registrati (non chi l'ha aggiunta) | amministratori del torneo con `set_match_live()`, confermando i permessi |
+| `live_gifts` | i propri; totali da `tournament_gifts()` | `give_gift()`: uno per utente a diretta in corso, senza valore; restano dopo il rinnovo |
 | `tournament_seasons` | utenti registrati | `renew_tournament()`: edizioni concluse, senza dati personali |
 | `match_votes` | solo il proprio voto; totali da `mvp_votes()` | solo tramite `vote_mvp()` |
 | `notifications` | destinatario | create dal database; il destinatario le segna lette o le elimina |

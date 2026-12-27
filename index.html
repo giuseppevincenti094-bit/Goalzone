@@ -1469,6 +1469,14 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
 .cup-champion{text-align:center;padding:16px;margin-top:12px}.cup-champion b{display:block;font-size:20px;margin-top:4px;overflow-wrap:anywhere}
 .cup-main .cup-count,.cup-main .cup-count span{display:inline}.cup-main .cup-role .demo-tag{display:inline-block;margin:0;color:var(--gold-deep)}.cup-badge{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;margin-left:5px;border-radius:9px;background:var(--live);color:#fff;font-size:11px}
 .cup-section>b,.cup-section>summary{display:block;font-size:14px}.cup-section .cup-player .cup-actions{margin:0;flex-wrap:nowrap}
+.live-box{width:100%;max-width:640px;max-height:92vh;overflow:auto;padding:16px}.live-head{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.live-head>div{flex:1;min-width:0;overflow-wrap:anywhere}.live-head b{display:block;font-size:15px}.live-head div>span{font-size:13px;color:var(--muted)}
+#matchLivePlayer iframe{display:block;width:100%;aspect-ratio:16/9;min-height:200px;border:0;border-radius:12px;background:#000}
+.gift-box{margin-top:12px;padding:12px;border:1px solid var(--border-gold);border-radius:14px;background:var(--gold-soft);font-size:14px}
+.gift-choice{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0 6px}.gift-choice button{min-width:0;padding:8px 2px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text);font:inherit;font-size:10.5px;cursor:pointer}
+.gift-choice i{display:block;font-size:24px;font-style:normal}.gift-choice button:disabled{opacity:.5}
+.gift-total{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:14px}.gift-total>span{display:flex;flex-wrap:wrap;gap:10px}
+.live-guide{border-top:1px solid var(--border);padding:4px 0;font-size:13.5px;line-height:1.55}.live-guide summary{cursor:pointer;padding:10px 0;font-weight:800}.live-guide ol{margin:0 0 10px;padding-left:22px}.live-guide li{margin-bottom:6px}
 .demo-tag{display:inline-block;padding:3px 8px;border-radius:6px;background:var(--gold-soft);color:var(--gold-deep);font-size:11px;font-weight:900}
 .demo-sports{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.demo-sports button{width:40px;height:40px;border:1px solid var(--border);border-radius:11px;background:var(--surface-2);font-size:19px;cursor:pointer}.demo-sports button.on{border-color:var(--gold);background:var(--gold-soft)}
 .create{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:59;display:flex;flex-direction:column;align-items:flex-end;gap:10px;pointer-events:none}
@@ -1917,6 +1925,7 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
           </div>
         </div>
       </div>
+      <div id="matchLives"></div>
       <div id="liveStreams"></div>
       <div class="search-tabs" style="max-width:320px">
         <button class="search-tab on" id="feedForYouTab" onclick="setFeedFilter('foryou')">Per te</button>
@@ -2197,11 +2206,20 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b style="font-size:16px">🔴 Vai in diretta</b>
       <button type="button" class="btn-soft" style="padding:5px 10px" onclick="closeGoLive()" aria-label="Chiudi">✕</button></div>
     <p style="font-size:13px;line-height:1.5;color:var(--muted)">Avvia la diretta su YouTube o Twitch, poi incolla qui il link. Riprendi altre persone solo con il loro consenso; per i minori serve quello dei genitori.</p>
+    <button type="button" class="btn-soft" style="width:100%;margin:10px 0" onclick="openLiveGuide()">❔ Come si trasmette una partita</button>
     <label class="signup-field">Titolo<input id="liveTitle" maxlength="120" placeholder="Finale del torneo"></label>
     <label class="signup-field" style="margin-top:10px">Link<input id="liveLink" inputmode="url" autocapitalize="off" placeholder="https://youtube.com/live/… oppure https://twitch.tv/…"></label>
     <div id="liveError" role="alert" style="min-height:18px;margin:8px 0;font-size:12px;color:var(--live)"></div>
     <button id="liveSubmit" class="btn-gold" style="width:100%">Pubblica la diretta</button>
   </form>
+</div>
+
+<!-- DIRETTA DI UNA PARTITA E GUIDA -->
+<div id="matchLiveModal" class="modal"><div class="card live-box" id="matchLiveContent"></div></div>
+<div id="liveGuideModal" class="modal" style="z-index:210" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="card live-box"><div class="live-head"><div><b>Come trasmettere una partita</b></div>
+    <button class="btn-soft" onclick="$('#liveGuideModal').classList.remove('open')" aria-label="Chiudi">✕</button></div>
+    <div id="liveGuideContent"></div></div>
 </div>
 
 <!-- GLOBAL SEARCH MODAL -->
@@ -2681,6 +2699,8 @@ function leaveAccount(){
   closeGoLive();
   lives = [];
   renderLives();
+  closeMatchLive();
+  $('#matchLives').replaceChildren();
   conversations = [];
   closeChat();
   storyGroups = [];
@@ -3543,6 +3563,7 @@ let livesRequest = 0;
 
 async function refreshLives(){
   if(!currentAccount) return;
+  refreshMatchLives();
   const request = ++livesRequest;
   try {
     const items = await stadiumApi.listLives();
@@ -4493,6 +4514,7 @@ renderConversations();
 <script src="sicurezza.js"></script>
 <script src="perte.js"></script>
 <script src="formazione.js"></script>
+<script src="dirette.js"></script>
 <script src="tornei.js"></script>
 <script src="coppe.js"></script>
 <script src="emoji.js"></script>
