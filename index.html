@@ -1423,9 +1423,8 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
 .camera.has-result .camera-done{display:flex}.camera.has-result :is(.camera-live,#cameraView){display:none}
 /* Per te */
 .main-col,.main-col>section{min-width:0}
-.feed-why{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding-top:8px;border-top:1px solid var(--border);font-size:11.5px;color:var(--muted)}.feed-why button{flex:none;border:none;background:none;padding:6px 0;color:inherit;font:inherit;text-decoration:underline;cursor:pointer}
-.feed-end{text-align:center}.sport-chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.sport-chips button{padding:9px 13px;border:1px solid var(--border);border-radius:99px;background:var(--surface-2);color:var(--text);font-size:13px;font-weight:700;cursor:pointer}.sport-chips button.on{border-color:var(--gold);background:var(--gold-soft)}
-.people-row{display:flex;gap:10px;overflow-x:auto;margin-top:12px;padding-bottom:4px;scrollbar-width:thin}.people-item{flex:0 0 128px;padding:12px 8px;border:1px solid var(--border);border-radius:14px;text-align:center}.people-open{display:block;width:100%;border:none;background:none;color:var(--text);cursor:pointer}.people-open .post-avatar{margin:0 auto 8px}.people-open b{display:block;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.people-open small{display:block;margin:3px 0 10px;font-size:11px;color:var(--muted)}
+.feed-end{text-align:center}
+.people-row{display:flex;gap:10px;overflow-x:auto;margin-top:12px;padding-bottom:4px;scrollbar-width:thin}.people-item{flex:0 0 128px;padding:12px 8px;border:1px solid var(--border);border-radius:14px;text-align:center}.people-open{display:block;width:100%;border:none;background:none;color:var(--text);cursor:pointer}.people-open .post-avatar{margin:0 auto 8px}.people-open b{display:block;margin-bottom:10px;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.people-open small{display:block;margin:3px 0 10px;font-size:11px;color:var(--muted)}
 /* Campo, pallino, app */
 .report-reason{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);font-size:14px;cursor:pointer}.report-reason input{width:20px;height:20px;flex:none;accent-color:var(--gold)}
 .report-link{border:none;background:none;padding:2px 0;color:inherit;font:inherit;text-decoration:underline;opacity:.8;cursor:pointer}
@@ -1774,9 +1773,6 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
       <div class="card set-card"><div class="rail-title">Privacy</div>
         <div id="setPrivacy"></div>
       </div>
-      <div class="card set-card"><div class="rail-title">Cosa vuoi vedere</div>
-        <div id="setFeed"></div>
-      </div>
       <div class="card set-card"><div class="rail-title">Avvisi</div>
         <div id="setNotices"></div>
         <p class="set-note">Scegli per cosa ricevere un avviso nella campanella.</p>
@@ -1877,7 +1873,6 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
                 <button class="post-tool" data-emoji="postText" aria-expanded="false">😊 Emoji</button>
                 <button class="post-tool" onclick="addPostNote()">📝 Nota</button>
                 <button class="post-tool" onclick="openPostLocation()">📍 Luogo</button>
-                <select class="post-tool" id="postSport" aria-label="Sport del post"><option value="">🏅 Sport</option><option value="calcio">⚽ Calcio</option><option value="basket">🏀 Basket</option><option value="tennis">🎾 Tennis</option><option value="rugby">🏉 Rugby</option><option value="cricket">🏏 Cricket</option><option value="hockey">🏒 Hockey</option><option value="baseball">⚾ Baseball</option></select>
                 <button class="post-tool" id="goLiveButton" onclick="openGoLive()" hidden>🔴 Diretta</button>
               </div>
               <div>
@@ -3990,7 +3985,6 @@ function resetPostDraft(){
   userPostAttachments.forEach(releaseAttachmentPreview);
   userPostAttachments = [];
   $('#postText').value = '';
-  $('#postSport').value = '';
   showPostEditing(false);
   renderPostAttachments();
 }
@@ -4105,7 +4099,7 @@ async function publishUserPost(){
       attachments.push(item.file && item.type === 'image' && item.file.type !== 'image/gif'
         ? {...item, file:await preparePhoto(item.file, 2048)} : item);
     }
-    await stadiumApi.savePost({id, text, attachments, sport:$('#postSport').value, lang:stadiumLang()}, previous);
+    await stadiumApi.savePost({id, text, attachments, lang:stadiumLang()}, previous);
     if(version === postDraftVersion) resetPostDraft();
     toast(isEditing ? 'Post aggiornato' : 'Post pubblicato nel feed e nel profilo');
     await refreshUserPosts();
@@ -4125,7 +4119,7 @@ function renderPublishedPosts(status = ''){
     $('#profilePosts').innerHTML = message;
     return;
   }
-  const markup = (posts, extra = '') => posts.map(post => `
+  const markup = posts => posts.map(post => `
     <article class="card post-feed-card feed-card" data-post="${post.id}" ${post.own ? 'data-own-post' : ''}>
       <div class="post-feed-head">
         <div class="post-feed-author" ${post.author ? `role="button" tabindex="0" style="cursor:pointer" onclick="openPerson('${post.author.id}')"` : ''}>
@@ -4146,7 +4140,7 @@ function renderPublishedPosts(status = ''){
         ${cupButton('post', post.id, post.own)}
         <button class="f-act" onclick="openComments('${post.id}')">💬 Commenta (${post.comments.length})</button>
         <button class="f-act" onclick="openPostShare('${post.id}')">↗ Condividi</button>
-      </div>${extra}
+      </div>
     </article>`).join('');
   $('#publishedPosts').innerHTML = feedFilter === 'followed'
     ? markup(publishedUserPosts.filter(post => post.followed)) || '<div class="card feed-card">Nessun post dalle persone che segui.</div>'
@@ -4197,7 +4191,6 @@ function editUserPost(id){
   resetPostDraft();
   editingPostId = id;
   $('#postText').value = post.text;
-  $('#postSport').value = post.sport || '';
   userPostAttachments = post.attachments.map(item => ({...item}));
   showPostEditing(true);
   renderPostAttachments();

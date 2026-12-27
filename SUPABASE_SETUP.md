@@ -45,8 +45,8 @@ La migrazione crea:
 | `cups` | nessuno; totali da `cup_totals()` e `list_venues()` | solo tramite `give_cup()`: 3 al giorno, a mezzanotte nel fuso dell'utente, non cumulabili |
 | `cup_zones` | nessuno | solo tramite `set_time_zone()`, un cambio ogni 24 ore |
 | `country_rules` | tutti | dashboard: età minima diversa da 16 e chiusura delle iscrizioni (`is_open = false`) per Paese |
-| `post_views`, `post_dislikes` | solo l'utente a cui si riferiscono | `mark_seen()`; inserimento ed eliminazione propri; `reset_feed()` |
-| funzioni `for_you()`, `suggest_people()` | post e persone consigliati, con il motivo | nessuna |
+| `post_views` | solo l'utente a cui si riferisce | `mark_seen()`; chi si oppone alla personalizzazione: `profile_private.personal_feed = false` dalla dashboard |
+| funzioni `for_you()`, `suggest_people()` | post e persone consigliati | nessuna |
 | `reports` | solo amministratori con `list_reports()` | `report_content()`; decisione con `resolve_report()` |
 | `suspensions` | il proprio stato | solo amministratori con `resolve_report()` e `lift_suspension()` |
 | `hidden_content` | nessuno | database: contenuti nascosti in attesa di controllo |

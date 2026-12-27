@@ -130,22 +130,22 @@ globalThis.createStadiumApi = function(client){
       }
     };
     const mine = (table, column, columns = '*', order = 'created_at') => all(table, columns, query => query.eq(column, id).order(order));
-    const {email, username, privacy, muted, feedSports, personalFeed, registeredAt, firstName, lastName, birthDate, sport, role, city, country} = await loadAccount();
-    const [posts, comments, likes, messages, following, followers, blocked, stories, lives, tournaments, teams, votes, notices, seen, disliked, other, files] = await Promise.all([
+    const {email, username, privacy, muted, registeredAt, firstName, lastName, birthDate, sport, role, city, country} = await loadAccount();
+    const [posts, comments, likes, messages, following, followers, blocked, stories, lives, tournaments, teams, votes, notices, seen, other, files] = await Promise.all([
       mine('posts', 'author_id', '*,post_attachments(path,type,name)'), mine('post_comments', 'author_id'), mine('post_likes', 'user_id', '*', 'post_id'),
       all('messages', '*', query => query.or(`sender_id.eq.${id},recipient_id.eq.${id}`).order('created_at')),
       mine('follows', 'follower_id'), mine('follows', 'followed_id'), mine('user_blocks', 'blocker_id', '*', 'blocked_id'),
       mine('stories', 'author_id'), mine('live_streams', 'author_id', '*', 'started_at'), mine('tournaments', 'owner_id', '*', 'id'),
       mine('tournament_players', 'user_id'), mine('match_votes', 'voter_id', '*', 'match_id'), mine('notifications', 'user_id'),
-      mine('post_views', 'user_id', '*', 'seen_at'), mine('post_dislikes', 'user_id'),
+      mine('post_views', 'user_id', '*', 'seen_at'),
       run(client.rpc('my_other_data'), 'Copia dei dati non riuscita. Riprova.'), listOwnFiles(id)
     ]);
     const links = {};
     for(let i = 0; i < files.length; i += 100) Object.assign(links, await signPaths(files.slice(i, i + 100)));
     return {creato_il:new Date().toISOString(),
-      account:{email, username, nome:firstName, cognome:lastName, data_di_nascita:birthDate, sport, ruolo:role, citta:city, paese:country, iscritto_dal:registeredAt, privacy, avvisi_disattivati:muted, sport_preferiti:feedSports, personalizzazione:personalFeed},
+      account:{email, username, nome:firstName, cognome:lastName, data_di_nascita:birthDate, sport, ruolo:role, citta:city, paese:country, iscritto_dal:registeredAt, privacy, avvisi_disattivati:muted},
       post:posts, commenti:comments, mi_piace:likes, messaggi:messages, seguiti:following, follower:followers, bloccati:blocked, storie:stories, dirette:lives,
-      tornei_creati:tournaments, iscrizioni_ai_tornei:teams, voti:votes, notifiche:notices, post_visti:seen, non_mi_interessa:disliked, ...other, file_link_validi_un_ora:links};
+      tornei_creati:tournaments, iscrizioni_ai_tornei:teams, voti:votes, notifiche:notices, post_visti:seen, ...other, file_link_validi_un_ora:links};
   }
 
   // ---- Profilo ----
@@ -167,7 +167,6 @@ globalThis.createStadiumApi = function(client){
         directMessages:row.private.allow_messages
       },
       muted:row.private.muted_notifications || [],
-      feedSports:row.private.feed_sports, personalFeed:row.private.personal_feed,
       registeredAt:row.created_at
     };
   }
@@ -407,7 +406,7 @@ globalThis.createStadiumApi = function(client){
 
   // ---- Post ----
 
-  const POST_COLUMNS = `id,text,sport,created_at,author_id,
+  const POST_COLUMNS = `id,text,created_at,author_id,
     author:profiles!posts_author_id_fkey${AUTHOR},
     attachments:post_attachments(path,type,name,position),
     likes:post_likes(user_id),
@@ -455,7 +454,7 @@ globalThis.createStadiumApi = function(client){
   async function toPosts(rows, id){
     const urls = await signPaths(rows.flatMap(post => [post.author?.avatar_path, ...post.attachments.map(item => item.path)]));
     return rows.map(post => ({
-      id:post.id, text:post.text, sport:post.sport || '', createdAt:post.created_at, own:post.author_id === id,
+      id:post.id, text:post.text, createdAt:post.created_at, own:post.author_id === id,
       author:withAvatar(post.author, urls),
       likes:post.likes.length, liked:post.likes.some(like => like.user_id === id),
       attachments:post.attachments.map(item => ({
@@ -483,7 +482,7 @@ globalThis.createStadiumApi = function(client){
 
   // attachments: elementi nuovi {type,name,file} oppure già salvati {type,name,path}.
   // previous: il post prima della modifica, se esiste.
-  async function savePost({id, text, attachments, sport, lang}, previous){
+  async function savePost({id, text, attachments, lang}, previous){
     const userId = await currentUserId();
     const uploaded = [];
     try {
@@ -498,7 +497,7 @@ globalThis.createStadiumApi = function(client){
         }
         rows.push({path, type:item.type, name:item.name.slice(0, 255)});
       }
-      await run(client.rpc('save_post', {p_id:id, p_text:text, p_attachments:rows, p_sport:sport || null, p_lang:lang || ''}), 'Impossibile salvare il post.');
+      await run(client.rpc('save_post', {p_id:id, p_text:text, p_attachments:rows, p_lang:lang || ''}), 'Impossibile salvare il post.');
     } catch(error) {
       await removeFiles(uploaded);
       throw error;
@@ -613,21 +612,12 @@ globalThis.createStadiumApi = function(client){
 
   const forYou = lang => run(client.rpc('for_you', {p_lang:lang}), 'Impossibile caricare i consigli.');
   const markSeen = ids => run(client.rpc('mark_seen', {p_posts:ids}), 'Post visti non registrati.');
-  const resetFeed = () => run(client.rpc('reset_feed'), 'Operazione non riuscita. Riprova.');
-  const dislikePost = async id => {
-    const {error} = await client.from('post_dislikes').insert({post_id:id});
-    if(error && error.code !== '23505') fail(error, 'Operazione non riuscita. Riprova.');
-  };
-  async function setFeedPrefs(values){
-    const id = await currentUserId();
-    await run(client.from('profile_private').update(values).eq('id', id).select('id').single(), 'Impossibile salvare le preferenze.');
-  }
   async function suggestPeople(){
     const rows = await run(client.rpc('suggest_people'), 'Impossibile caricare i consigli.');
     if(!rows.length) return [];
     const people = await run(client.from('profiles').select(PROFILE).in('id', rows.map(row => row.user_id)), 'Impossibile caricare i consigli.');
     const urls = await signPaths(people.map(person => person.avatar_path));
-    return rows.map(row => ({reason:row.reason, person:withAvatar(people.find(person => person.id === row.user_id), urls)})).filter(row => row.person);
+    return rows.map(row => withAvatar(people.find(person => person.id === row.user_id), urls)).filter(Boolean);
   }
 
   // ---- Sicurezza ----
@@ -656,7 +646,7 @@ globalThis.createStadiumApi = function(client){
   return {
     listTournaments, getTournament, saveTournament, deleteTournament, addTeams, deleteTeam, joinTeam, removePlayer, addMatches, updateMatch, deleteMatch, voteMvp,
     setTimeZone, cupsLeft, cupTotals, giveCup, listVenues, addVenue, deleteVenue,
-    forYou, markSeen, resetFeed, dislikePost, setFeedPrefs, suggestPeople,
+    forYou, markSeen, suggestPeople,
     countryRules, reportContent, listReports, resolveReport, listSuspended, liftSuspension, mySuspension,
     listNotifications, readNotifications, recordVisit, isAdmin, siteStats,
     signOutEverywhere, changePassword, changeEmail, deleteAccount, exportData, setMutedNotifications, listBlocked,
