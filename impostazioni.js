@@ -29,6 +29,7 @@
     $('#setPrivacy').innerHTML = PRIVACY.map(([key, title, note]) => toggle('privacy', key, title, note, account.privacy[key] && (key !== 'approximateLocation' || isAdult(account.birthDate)))).join('');
     // La posizione dei minorenni resta sempre nascosta: lo impone il database.
     if(!isAdult(account.birthDate)) $('#setPrivacy [data-privacy=approximateLocation]').disabled = true;
+    renderFeedSettings();
     $('#setNotices').innerHTML = NOTICES.map(([key, title]) => toggle('notice', key, title, '', !account.muted?.includes(key))).join('');
   };
 

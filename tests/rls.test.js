@@ -620,3 +620,57 @@ test('segnalazioni: nascondere, rimuovere, sospendere, avvisare', async () => {
 
   await denied(as(GAIA, "insert into post_comments (post_id, text) select $1, 'x' from generate_series(1, 61)", [post(1)]), '54000');
 });
+
+test('«Per te»: gusti, varietà, post visti, minorenni e controllo dell’utente', async () => {
+  const id = n => `00000000-0000-4000-8000-0000000003${n}`;
+  const pid = n => `30000000-0000-4000-8000-0000000000${n}`;
+  const [IO, UNO, DUE, TRE, TEEN] = ['01', '02', '03', '04', '05'].map(id);
+  const { rows: [d] } = await db.query("select (current_date - interval '17 years')::date::text as teen");
+  await signUp(IO, 'ioio', true, { sport: '' });
+  for (const [user, name] of [[UNO, 'uno'], [DUE, 'due'], [TRE, 'tre']]) await signUp(user, name, true, { sport: '' });
+  await signUp(TEEN, 'teen2', true, { sport: '', birth_date: d.teen });
+  await db.exec("update profiles set created_at = now() - interval '60 days' where username in ('ioio','uno','due','tre','teen2')");
+  const post = (user, n, sport = null) => as(user, 'select save_post($1, $2, $3, $4, $5)', [pid(n), 'Post ' + n, '[]', sport, 'it']);
+  await post(UNO, 11, 'basket'); await post(UNO, 12, 'basket'); await post(UNO, 13, 'basket');
+  await post(DUE, 21, 'tennis'); await post(TRE, 31, 'calcio'); await post(TEEN, 41, 'calcio'); await post(IO, 51);
+  await denied(as(UNO, 'select save_post($1, $2, $3, $4)', [pid(14), 'x', '[]', 'scacchi']), '23514');
+  const feed = async (user = IO) => (await as(user, "select post_id, reason from for_you('it')")).rows
+    .filter(row => row.post_id.startsWith('3')).map(row => ({ n: row.post_id.slice(-2), reason: row.reason }));
+
+  let list = await feed();
+  assert.equal(list.length, 5);
+  assert.ok(!list.some(row => ['51', '41'].includes(row.n)), 'né i propri né i minorenni non seguiti');
+  await as(IO, "update profile_private set feed_sports = '{tennis}' where id = $1", [IO]);
+  list = await feed();
+  assert.deepEqual(list[0], { n: '21', reason: 'sport:tennis' });
+  await denied(as(IO, "update profile_private set feed_sports = '{scacchi}' where id = $1", [IO]), '23514');
+
+  await as(IO, 'insert into follows (followed_id) values ($1)', [UNO]);
+  list = await feed();
+  assert.equal(list[0].reason, 'followed');
+  assert.ok(list.findIndex(row => row.n === '21') < 3, 'i post dello stesso autore non occupano tutto l’inizio');
+
+  const first = list[0].n;
+  await as(IO, 'select mark_seen($1::uuid[])', [`{${pid(first)}}`]);
+  assert.notEqual((await feed())[0].n, first, 'il post già visto scende');
+  assert.equal((await as(UNO, 'select 1 from post_views')).rows.length, 0);
+  await as(IO, 'insert into post_dislikes (post_id) values ($1)', [pid(21)]);
+  assert.ok(!(await feed()).some(row => row.n === '21'), 'non mi interessa');
+  await denied(as(IO, 'insert into post_views (user_id, post_id) values ($1, $2)', [IO, pid(31)]));
+
+  await as(IO, 'select reset_feed()');
+  assert.equal((await as(IO, 'select post_id from post_views union all select post_id from post_dislikes')).rows.length, 0);
+  await as(IO, 'update profile_private set personal_feed = false where id = $1', [IO]);
+  await as(IO, 'select mark_seen($1::uuid[])', [`{${pid(31)}}`]);
+  assert.equal((await as(IO, 'select 1 from post_views')).rows.length, 0, 'spento: nessun dato raccolto');
+  await as(TEEN, 'select mark_seen($1::uuid[])', [`{${pid(31)}}`]);
+  assert.equal((await as(TEEN, 'select 1 from post_views')).rows.length, 0, 'spento per i minorenni');
+
+  const people = async user => (await as(user, 'select user_id from suggest_people()')).rows.map(row => row.user_id);
+  const mine = await people(IO);
+  assert.ok(mine.includes(DUE) && !mine.includes(UNO) && !mine.includes(TEEN) && !mine.includes(IO));
+  await as(IO, 'insert into user_blocks (blocked_id) values ($1)', [TRE]);
+  assert.ok(!(await feed()).some(row => row.n === '31'));
+  await denied(as(null, "select for_you('it')"));
+  await denied(as(IO, 'select feed_is_personal($1)', [UNO]));
+});

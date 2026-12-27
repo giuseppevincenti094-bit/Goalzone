@@ -535,6 +535,35 @@ letto|read|leído|lido
 https://youtube.com/live/… oppure https://twitch.tv/…|https://youtube.com/live/… or https://twitch.tv/…|https://youtube.com/live/… o https://twitch.tv/…|https://youtube.com/live/… ou https://twitch.tv/…
 È già la tua email.|That is already your email.|Ya es tu correo.|Já é o seu e-mail.
 Stai modificando il tuo post: cambia il testo qui sotto e premi «Salva modifiche».|You are editing your post: change the text below and tap “Save changes”.|Estás editando tu publicación: cambia el texto y pulsa «Guardar cambios».|Você está editando seu post: altere o texto abaixo e toque em “Salvar alterações”.
+Per te|For you|Para ti|Para você
+Recenti|Latest|Recientes|Recentes
+Non mi interessa|Not interested|No me interesa|Não tenho interesse
+Capito: te ne mostreremo meno|Got it: we will show you fewer like this|Entendido: te mostraremos menos así|Entendi: vamos mostrar menos assim
+Ti piacciono i suoi post|You like their posts|Te gustan sus publicaciones|Você curte os posts dessa pessoa
+Apprezzato dalla community|Popular in the community|Popular en la comunidad|Popular na comunidade
+Nuovo nella community|New to the community|Nuevo en la comunidad|Novo na comunidade
+Da scoprire|To discover|Por descubrir|Para descobrir
+Ancora nessun post. Il primo può essere il tuo.|No posts yet. Yours could be the first.|Aún no hay publicaciones. La tuya puede ser la primera.|Ainda não há posts. O seu pode ser o primeiro.
+Mostra altri|Show more|Mostrar más|Mostrar mais
+Sei in pari|You are all caught up|Estás al día|Você está em dia
+Hai visto i consigli di oggi. Torna più tardi o segui nuove persone.|You have seen today’s picks. Come back later or follow new people.|Ya viste las sugerencias de hoy. Vuelve más tarde o sigue a más personas.|Você viu as sugestões de hoje. Volte mais tarde ou siga novas pessoas.
+Qui è ancora tutto da scoprire|Everything is still to discover here|Aquí está todo por descubrir|Aqui ainda há tudo para descobrir
+Segui qualcuno o scegli gli sport che ti piacciono.|Follow someone or choose the sports you like.|Sigue a alguien o elige los deportes que te gustan.|Siga alguém ou escolha os esportes de que gosta.
+Aggiorna|Refresh|Actualizar|Atualizar
+Cosa ti piace?|What do you like?|¿Qué te gusta?|Do que você gosta?
+Scegli gli sport: la sezione «Per te» parte da qui.|Choose your sports: “For you” starts from here.|Elige los deportes: «Para ti» empieza por aquí.|Escolha os esportes: “Para você” começa por aqui.
+Mi piace tutto|I like everything|Me gusta todo|Gosto de tudo
+Persone da seguire|People to follow|Personas para seguir|Pessoas para seguir
+Ora lo segui|Now following|Ahora lo sigues|Agora você segue
+Gusti salvati|Preferences saved|Gustos guardados|Preferências salvas
+Dimenticare post visti, «Non mi interessa» e sport scelti?|Forget seen posts, “Not interested” and chosen sports?|¿Olvidar publicaciones vistas, «No me interesa» y deportes elegidos?|Esquecer posts vistos, “Não tenho interesse” e esportes escolhidos?
+Si ricomincia da zero|Starting from scratch|Empezamos de cero|Começando do zero
+Ricomincia da zero|Start from scratch|Empezar de cero|Começar do zero
+Cosa vuoi vedere|What you want to see|Qué quieres ver|O que você quer ver
+Impara dai miei gusti|Learn from my tastes|Aprende de mis gustos|Aprender com meus gostos
+Usa Mi piace, commenti, coppe e post già visti per scegliere cosa mostrarti. Se è spento contano solo gli sport scelti, chi segui e le novità.|Uses likes, comments, cups and posts you have seen to choose what to show. When off, only chosen sports, people you follow and new posts count.|Usa los me gusta, comentarios, copas y publicaciones vistas para elegir qué mostrarte. Si está apagado, solo cuentan los deportes elegidos, a quién sigues y las novedades.|Usa curtidas, comentários, taças e posts já vistos para escolher o que mostrar. Desligado, só contam os esportes escolhidos, quem você segue e as novidades.
+Gli sport che ti piacciono:|Sports you like:|Deportes que te gustan:|Esportes de que você gosta:
+Sport del post|Sport of this post|Deporte de la publicación|Esporte do post
 Questo è un esempio: squadre, giocatori e risultati sono inventati. Serve a far vedere come apparirà un torneo vero.|This is an example: teams, players and results are made up. It shows what a real tournament will look like.|Esto es un ejemplo: equipos, jugadores y resultados son inventados. Muestra cómo se verá un torneo real.|Este é um exemplo: times, jogadores e resultados são inventados. Mostra como será um torneio real.`;
   globalThis.STADIUM_TEXTS = Object.fromEntries(texts.trim().split('\n').map(line => { const [key, ...rest] = line.split('|'); return [key, rest]; }));
 
@@ -550,6 +579,8 @@ Dai una coppa ({0})|Give a cup ({0})|Dar una copa ({0})|Dar uma taça ({0})
 Dai una coppa. Ricevute: {0}|Give a cup. Received: {0}|Dar una copa. Recibidas: {0}|Dar uma taça. Recebidas: {0}
 Coppe ricevute: {0}|Cups received: {0}|Copas recibidas: {0}|Taças recebidas: {0}
 Commenta ({0})|Comment ({0})|Comentar ({0})|Comentar ({0})
+Segui {0}|You follow {0}|Sigues a {0}|Você segue {0}
+Ti interessa: {0}|You are interested in: {0}|Te interesa: {0}|Você se interessa por: {0}
 Post ({0})|Posts ({0})|Publicaciones ({0})|Posts ({0})
 Fino al {0}|Until {0}|Hasta el {0}|Até {0}
 Giornata {0}|Round {0}|Jornada {0}|Rodada {0}
