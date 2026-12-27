@@ -506,3 +506,38 @@ test('coppe: la giornata segue il fuso dell’utente, senza coppe in più cambia
   await denied(as(CARLA, 'select 1 from cup_zones'));
   await db.query('delete from cups');
 });
+
+test('impostazioni: avvisi disattivati, copia dei dati e cancellazione dell’account', async () => {
+  const DARIO = '00000000-0000-4000-8000-0000000000d1';
+  await signUp(DARIO, 'dario', true);
+  await savePost(DARIO, post(8), 'Post di Dario');
+  await as(DARIO, "update profile_private set muted_notifications = '{like}' where id = $1", [DARIO]);
+  await denied(as(DARIO, "update profile_private set muted_notifications = '{altro}' where id = $1", [DARIO]), '23514');
+  await as(CARLA, 'insert into post_likes (post_id) values ($1)', [post(8)]);
+  await as(CARLA, "insert into post_comments (post_id, text) values ($1, '👏')", [post(8)]);
+  const { rows } = await as(DARIO, 'select kind from notifications');
+  assert.deepEqual(rows.map(row => row.kind), ['comment']);
+
+  await as(DARIO, "select give_cup('user', $1)", [CARLA]);
+  const given = async user => (await as(user, "select jsonb_array_length(my_other_data() -> 'coppe_date') as n")).rows[0].n;
+  assert.equal(await given(DARIO), 1);
+  assert.equal(await given(CARLA), 0);
+  await denied(as(null, 'select my_other_data()'));
+
+  const remove = (user, age) => db.transaction(async tx => {
+    await tx.query("select set_config('request.jwt.claims', $1, true)", [JSON.stringify(
+      { sub: user, amr: age === null ? undefined : [{ method: 'password', timestamp: Math.floor(Date.now() / 1000) - age }] })]);
+    await tx.exec('set local role authenticated');
+    await tx.query('select delete_account()');
+  });
+  await denied(remove(DARIO, null));
+  await denied(remove(DARIO, 3600));
+  await denied(as(null, 'select delete_account()'));
+  await remove(DARIO, 5);
+  const count = async sql => (await db.query(`select count(*)::int as n from ${sql}`, [DARIO])).rows[0].n;
+  assert.equal(await count('auth.users where id = $1'), 0);
+  assert.equal(await count('profiles where id = $1'), 0);
+  assert.equal(await count('posts where author_id = $1'), 0);
+  assert.equal(await count('cups where giver_id = $1'), 0);
+  assert.equal((await db.query('select count(*)::int as n from profiles where id = $1', [CARLA])).rows[0].n, 1);
+});

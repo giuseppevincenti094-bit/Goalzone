@@ -1115,7 +1115,7 @@ body{
 .theme-selector{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
 .theme-option{border:1px solid var(--border);border-radius:14px;padding:10px;background:var(--surface);color:var(--text);text-align:left}
 .theme-option.on{border-color:var(--border-gold);box-shadow:0 8px 20px -16px rgba(214,181,109,.55)}
-.theme-preview{height:64px;border-radius:9px;margin-bottom:8px;border:1px solid rgba(127,127,127,.12);position:relative;overflow:hidden}
+.theme-preview{display:block;height:64px;border-radius:9px;margin-bottom:8px;border:1px solid rgba(127,127,127,.12);position:relative;overflow:hidden}
 .theme-preview::before{content:'';position:absolute;left:8px;right:8px;top:9px;height:8px;border-radius:5px;background:rgba(214,181,109,.58)}
 .theme-preview::after{content:'';position:absolute;left:8px;bottom:8px;width:42%;height:24px;border-radius:6px;background:rgba(214,181,109,.18)}
 .theme-preview.dark{background:#090A0C}
@@ -1374,6 +1374,44 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
 @media (max-width:600px){
   .ambient-sport{width:105vw;right:-30vw;top:18vh}
 }
+/* Impostazioni, fotocamera, emoji */
+.set-card{padding:14px;margin-bottom:12px}
+.set-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--border);font-size:13px}
+.set-card>div>.set-row:last-child{border-bottom:none}
+.set-main{flex:1;min-width:0}.set-main b{display:block}.set-main small{display:block;margin-top:2px;font-size:11.5px;line-height:1.4;color:var(--muted)}
+.set-value{text-align:right;min-width:0;overflow-wrap:anywhere}
+.set-switch{appearance:none;flex:none;width:44px;height:26px;border-radius:99px;background:var(--surface-2);border:1px solid var(--muted);position:relative;cursor:pointer;transition:background .15s}
+.set-switch::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:var(--muted);transition:transform .15s}
+.set-switch:checked{background:var(--gold);border-color:var(--gold)}.set-switch:checked::after{transform:translateX(18px);background:#fff}
+.set-switch:disabled{opacity:.5}.set-switch:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.set-link,.set-card summary{display:flex;width:100%;justify-content:space-between;padding:13px 0;border:none;border-bottom:1px solid var(--border);background:none;color:var(--text);font-size:13px;font-weight:700;text-align:left;text-decoration:none;cursor:pointer}
+.set-link[hidden]{display:none}.set-card>:last-child:is(.set-link),.set-card>details:last-child>summary{border-bottom:none}
+.set-card summary{list-style:none}.set-card summary::-webkit-details-marker{display:none}.set-card summary::after{content:"›"}.set-card details[open] summary::after{content:"⌄"}
+.set-card form{display:grid;gap:10px;padding:12px 0}.set-card .signup-field input{font-size:16px}
+.set-note,.set-error{margin:8px 0 0;font-size:12px;line-height:1.45;color:var(--muted)}.set-error{margin:0;color:var(--text)}
+.set-danger{color:var(--live)}
+.emoji-button{padding:6px 9px;font-size:18px;line-height:1}
+.emoji-panel{max-height:210px;overflow-y:auto;padding:8px 10px;border-top:1px solid var(--border);background:var(--surface-2)}
+.emoji-name{margin:4px 0;font-size:11px;font-weight:800;color:var(--muted)}
+.emoji-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr))}
+.emoji-grid button{height:38px;border:none;border-radius:8px;background:none;font-size:22px;line-height:1;cursor:pointer}.emoji-grid button:hover{background:var(--gold-soft)}
+.camera{display:none;position:fixed;inset:0;z-index:180;flex-direction:column;background:#000;color:#fff}
+.camera.open{display:flex}
+.camera-close{position:absolute;top:14px;right:14px;z-index:2}
+.camera-time{position:absolute;top:22px;left:16px;z-index:2;font-size:14px;font-weight:800;text-shadow:0 1px 3px #000}
+.camera-stage{flex:1;min-height:0;position:relative}
+.camera-stage video,.camera-stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#cameraView.mirror{transform:scaleX(-1)}
+#cameraError{position:absolute;inset:0;display:grid;place-items:center;padding:30px;text-align:center;font-size:15px;line-height:1.5}
+#cameraError:empty{display:none}
+.camera-live,.camera-done{padding:10px 16px calc(18px + env(safe-area-inset-bottom));width:100%;max-width:460px;margin:0 auto}
+.camera-live .search-tabs{max-width:220px;margin:0 auto 12px}.camera .search-tab{font-size:13px}
+.camera-buttons{display:grid;grid-template-columns:1fr 72px 1fr;align-items:center}.camera-buttons>:last-child{justify-self:end}
+.camera-shot{width:72px;height:72px;border-radius:50%;border:5px solid #fff;background:#fff;background-clip:content-box;padding:4px;cursor:pointer}
+.camera-shot:disabled{opacity:.35}
+.camera:has(#cameraVideo.on) .camera-shot{background-color:#e5333d}.camera.recording .camera-shot{border-radius:22px}
+.camera-done{display:none;gap:8px}.camera-done button{flex:1}
+.camera.has-result .camera-done{display:flex}.camera.has-result :is(.camera-live,#cameraView){display:none}
 </style>
 <!-- Supabase Client -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script>
@@ -1565,8 +1603,8 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
       <button class="icon-btn stories-icon" onclick="openStoriesDrawer()" title="Storie Live">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7V4h3M20 7V4h-3M4 17v3h3M20 17v3h-3"/><circle cx="12" cy="12" r="3"/></svg>
       </button>
-      <button class="icon-btn" onclick="toggleTheme()" title="Cambia tema">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1111.2 3 7 7 0 0021 12.8z"/></svg>
+      <button class="icon-btn" onclick="openSettings()" title="Impostazioni" aria-label="Impostazioni">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-2.9 1.2V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-2.9-1.2l-.1.1a2 2 0 11-2.8-2.8l.1-.1A1.7 1.7 0 003 14H3a2 2 0 110-4h.1a1.7 1.7 0 001.2-2.9l-.1-.1A2 2 0 117 4.200l.1.1A1.7 1.7 0 0010 3.100V3a2 2 0 114 0v.1a1.7 1.7 0 002.9 1.200l.1-.1a2 2 0 112.800 2.800l-.1.1A1.7 1.7 0 0020.900 10H21a2 2 0 110 4h-.1a1.700 1.700 0 00-1.500 1z"/></svg>
       </button>
     </div>
   </div>
@@ -1627,7 +1665,8 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
             <div class="profile-meta">@marcusvance • Livello 42 • Italia</div>
           </div>
         </div>
-        <button class="btn-gold" onclick="openSignupScreen()">Modifica</button>
+        <div class="quick-actions" style="margin:0"><button class="btn-gold" onclick="openSignupScreen()">Modifica</button>
+        <button class="btn-soft" onclick="openSettings()">⚙️ Impostazioni</button></div>
       </div>
       <div class="quick-actions">
         <button class="btn-soft" onclick="openFollowList('followers')"><b id="ownFollowers">0</b> follower</button>
@@ -1636,6 +1675,7 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
       <div class="quick-actions">
         <button class="btn-soft" id="changeAvatarButton" onclick="$('#avatarInput').click()">📷 Cambia foto profilo</button>
         <button class="btn-soft" id="removeAvatarButton" onclick="removeAvatar()" hidden>Rimuovi foto</button>
+        <button class="btn-soft" onclick="openCamera()">📸 Fotocamera</button>
         <button class="btn-soft" onclick="chooseStory()">➕ Aggiungi storia</button>
         <button class="btn-soft" onclick="openStoriesDrawer()">Guarda le storie</button>
       </div>
@@ -1684,13 +1724,30 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
         </div>
       </div>
 
-      <div class="card profile-menu" style="padding:4px 14px;margin-top:12px">
-        <button onclick="openNotifications()"><span>🔔 Notifiche</span><span>›</span></button>
-        <button onclick="openSignupScreen()"><span>🔒 Privacy e sicurezza</span><span>›</span></button>
-        <button onclick="window.open('privacy.html','_blank','noopener')"><span>📄 Informativa privacy</span><span>›</span></button>
-        <button onclick="window.open('termini.html','_blank','noopener')"><span>📄 Termini di utilizzo</span><span>›</span></button>
-        <div style="padding:12px 2px;border-bottom:1px solid var(--border)">
-          <div style="font-size:11px;font-weight:900;margin-bottom:8px">Aspetto applicazione</div>
+    </section>
+
+    <section id="settingsSection" style="display:none">
+      <div class="sec-head"><div class="sec-title">Impostazioni</div><button class="btn-soft" onclick="goTab('profile')">‹ Profilo</button></div>
+      <div class="card set-card"><div class="rail-title">I tuoi dati</div>
+        <div id="setData"></div>
+        <button class="btn-gold" onclick="openSignupScreen()">Modifica i dati</button>
+      </div>
+      <div class="card set-card"><div class="rail-title">Privacy</div>
+        <div id="setPrivacy"></div>
+      </div>
+      <div class="card set-card"><div class="rail-title">Avvisi</div>
+        <div id="setNotices"></div>
+        <p class="set-note">Scegli per cosa ricevere un avviso nella campanella.</p>
+      </div>
+      <div class="card set-card"><div class="rail-title">Sicurezza</div>
+        <details><summary>Cambia email</summary><form data-form="email" novalidate><label class="signup-field">Nuova email<input name="email" type="email" autocomplete="email"></label><label class="signup-field">Password attuale<input name="password" type="password" autocomplete="current-password"></label><div class="set-error" role="status"></div><button type="submit" class="btn-gold">Cambia email</button></form></details>
+        <details><summary>Cambia password</summary><form data-form="password" novalidate><label class="signup-field">Password attuale<input name="password" type="password" autocomplete="current-password"></label><label class="signup-field">Nuova password<input name="next" type="password" autocomplete="new-password" placeholder="Almeno 8 caratteri"></label><label class="signup-field">Ripeti la nuova password<input name="again" type="password" autocomplete="new-password"></label><div class="set-error" role="status"></div><button type="submit" class="btn-gold">Cambia password</button></form></details>
+        <button class="set-link" onclick="logoutEverywhere()"><span>Esci da tutti i dispositivi</span><span>›</span></button>
+      </div>
+      <div class="card set-card"><div class="rail-title">Utenti bloccati</div>
+        <div id="setBlocked"></div>
+      </div>
+      <div class="card set-card"><div class="rail-title">Aspetto</div>
           <div class="theme-selector">
             <button id="themeDarkOption" class="theme-option on" onclick="setTheme('dark')">
               <span class="theme-preview dark"></span>
@@ -1701,10 +1758,18 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
               <span class="theme-label"><span>Chiaro</span><span>○</span></span>
             </button>
           </div>
-        </div>
-        <button id="statsButton" onclick="openStats()" hidden><span>📊 Numeri del sito</span><span>›</span></button>
-        <button onclick="logoutAccount()"><span>🚪 Esci</span><span>›</span></button>
       </div>
+      <div class="card set-card"><div class="rail-title">I miei dati</div>
+        <button class="set-link" id="setDownload" onclick="downloadMyData()"><span>Scarica una copia dei miei dati</span><span>›</span></button>
+        <details><summary>Elimina account</summary><form data-form="remove" novalidate><p class="set-note">Vengono eliminati per sempre profilo, post, storie, messaggi, coppe e i tornei che hai creato, anche per chi vi partecipa.</p><label class="signup-field">Password attuale<input name="password" type="password" autocomplete="current-password"></label><div class="set-error" role="status"></div><button type="submit" class="btn-soft set-danger">Elimina per sempre</button></form></details>
+      </div>
+      <div class="card set-card"><div class="rail-title">Aiuto e informazioni</div>
+        <a class="set-link" href="mailto:info@thestadium.live"><span>Contattaci o segnala un problema</span><span>›</span></a>
+        <a class="set-link" href="privacy.html" target="_blank" rel="noopener"><span>Informativa privacy</span><span>›</span></a>
+        <a class="set-link" href="termini.html" target="_blank" rel="noopener"><span>Termini di utilizzo</span><span>›</span></a>
+        <button class="set-link" id="statsButton" onclick="openStats()" hidden><span>Numeri del sito</span><span>›</span></button>
+      </div>
+      <button class="btn-soft" style="width:100%" onclick="logoutAccount()">Esci</button>
     </section>
 
     <section id="tournamentsSection" class="tournaments-section">
@@ -1730,7 +1795,8 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
             <button class="btn-soft" style="padding:6px 10px" onclick="openPerson(activeChat?.userId)">👤 Vedi profilo</button>
           </div>
           <div id="chatMessages" class="chat-messages"></div>
-          <div class="chat-composer">
+          <div class="chat-composer" data-emoji-row>
+            <button type="button" class="btn-soft emoji-button" data-emoji="chatInput" aria-label="Aggiungi emoji" aria-expanded="false" title="Emoji">😊</button>
             <input id="chatInput" maxlength="2000" placeholder="Scrivi un messaggio..." onkeydown="if(event.key==='Enter')sendChatMessage()">
             <button class="btn-gold" id="chatSend" onclick="sendChatMessage()">Invia</button>
           </div>
@@ -1744,6 +1810,7 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
         <div class="sec-title">La community</div>
       </div>
       <div class="quick-actions">
+        <button class="btn-soft" onclick="openCamera()">📸 Fotocamera</button>
         <button class="btn-soft" onclick="chooseStory()">➕ Aggiungi storia</button>
         <button class="btn-soft" onclick="openStoriesDrawer()">Guarda le storie</button>
       </div>
@@ -1754,10 +1821,11 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
             <div id="postEditNotice" role="status" style="display:none;margin-bottom:8px;font-size:12px;font-weight:800">✏️ Stai modificando il tuo post: cambia il testo qui sotto e premi «Salva modifiche».</div>
             <textarea id="postText" class="post-input" placeholder="Condividi una vittoria, una nota, una foto o un video..."></textarea>
             <div id="postAttachments" class="post-attachments"></div>
-            <div class="post-composer-actions">
+            <div class="post-composer-actions" data-emoji-row>
               <div class="post-tool-row">
                 <button class="post-tool" onclick="document.getElementById('postPhotoInput').click()">📷 Foto</button>
                 <button class="post-tool" onclick="document.getElementById('postVideoInput').click()">🎬 Video</button>
+                <button class="post-tool" data-emoji="postText" aria-expanded="false">😊 Emoji</button>
                 <button class="post-tool" onclick="addPostNote()">📝 Nota</button>
                 <button class="post-tool" onclick="openPostLocation()">📍 Luogo</button>
                 <button class="post-tool" id="goLiveButton" onclick="openGoLive()" hidden>🔴 Diretta</button>
@@ -1897,6 +1965,23 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
   </div>
 </div>
 
+<!-- FOTOCAMERA -->
+<div id="cameraModal" class="camera" role="dialog" aria-modal="true" aria-label="Fotocamera">
+  <button class="btn-soft camera-close" onclick="closeCamera()" aria-label="Chiudi">✕</button>
+  <div id="cameraTime" class="camera-time"></div>
+  <div class="camera-stage">
+    <video id="cameraView" muted playsinline></video>
+    <div id="cameraResult"></div>
+    <p id="cameraError" role="alert"></p>
+  </div>
+  <div class="camera-live">
+    <div class="search-tabs"><button class="search-tab" id="cameraPhoto">Foto</button><button class="search-tab" id="cameraVideo">Video</button></div>
+    <div class="camera-buttons"><span></span><button id="cameraShot" class="camera-shot"></button><button id="cameraFlip" class="btn-soft" aria-label="Cambia fotocamera" title="Cambia fotocamera" hidden>🔄</button></div>
+  </div>
+  <div class="camera-done"><button class="btn-soft" id="cameraAgain">Rifai</button><button class="btn-soft" id="cameraPost">Usa in un post</button><button class="btn-gold" id="cameraStory">Pubblica storia</button></div>
+</div>
+<input id="cameraInput" type="file" accept="image/*,video/*" capture="environment" hidden>
+
 <!-- STORY VIEWER -->
 <div id="storyModal" class="modal">
   <div class="story-shell">
@@ -1928,8 +2013,9 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
       <button class="btn-soft" style="padding:5px 10px" onclick="closeComments()">✕</button>
     </div>
     <div id="commentsBox" style="padding:14px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;flex:1"></div>
-    <div style="display:flex;gap:8px;padding:12px;border-top:1px solid var(--border);background:var(--surface-2)">
-      <input id="commentInput" placeholder="Scrivi un commento..." onkeydown="if(event.key==='Enter')postComment()" style="flex:1;border:1px solid var(--border);border-radius:12px;padding:9px 12px;font-size:12px;background:var(--surface);color:var(--text);outline:none">
+    <div data-emoji-row style="display:flex;gap:8px;padding:12px;border-top:1px solid var(--border);background:var(--surface-2)">
+      <button type="button" class="btn-soft emoji-button" data-emoji="commentInput" aria-label="Aggiungi emoji" aria-expanded="false" title="Emoji">😊</button>
+      <input id="commentInput" maxlength="2000" placeholder="Scrivi un commento..." onkeydown="if(event.key==='Enter')postComment()" style="flex:1;min-width:0;border:1px solid var(--border);border-radius:12px;padding:9px 12px;font-size:12px;background:var(--surface);color:var(--text);outline:none">
       <button class="btn-gold" onclick="postComment()">Invia</button>
     </div>
   </div>
@@ -2236,12 +2322,6 @@ function toast(msg){
   setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 320); }, 2300);
 }
 
-function toggleTheme(){
-  const cur = document.documentElement.getAttribute('data-theme');
-  const next = cur === 'light' ? 'dark' : 'light';
- setTheme(next);
-}
-
 function setTheme(next){
   document.documentElement.setAttribute('data-theme', next);
  document.getElementById('themeDarkOption')?.classList.toggle('on', next === 'dark');
@@ -2509,6 +2589,8 @@ function leaveAccount(){
   renderNotifications();
   clearTournaments();
   clearCups();
+  clearSettings();
+  closeCamera();
   $('#cupsModal').classList.remove('open');
   lastVisitDay = '';
   $('#statsButton').hidden = true;
@@ -2565,6 +2647,7 @@ function initAccount(){
         $('#newPasswordModal').classList.add('open');
         $('#newPassword').focus();
       }
+      if(redirect.get('type') === 'email_change') toast('Indirizzo email confermato');
       if(redirect.get('type') === 'signup') toast('Email confermata: benvenuto in STADIUM');
     } catch(error) {
       console.error('Impossibile aprire l’account:', error.cause || error);
@@ -2687,7 +2770,9 @@ async function completeSignup(){
    if(profileEditing){
      await stadiumApi.updateAccount(account);
      closeProfileEdit();
+     const inSettings = $('#settingsSection').style.display !== 'none';
      await enterAccount();
+     if(inSettings) openSettings();
      toast('Profilo aggiornato');
      return;
    }
@@ -2825,6 +2910,10 @@ function renderStories(){
     <button class="story-item add" onclick="chooseStory()">
       <span class="story-ring"><span class="story-in">＋</span></span>
       <span class="story-txt"><span class="story-name">Aggiungi storia</span><span class="story-meta">Foto o video, visibile 24 ore</span></span>
+    </button>
+    <button class="story-item add" onclick="openCamera()">
+      <span class="story-ring"><span class="story-in">📸</span></span>
+      <span class="story-txt"><span class="story-name">Fotocamera</span><span class="story-meta">Scatta o registra adesso</span></span>
     </button>` + storyGroups.map((group, i) => {
     const name = group.own ? 'La tua storia' : personName(group.author);
     const photo = group.author.avatarUrl;
@@ -2865,10 +2954,15 @@ function chooseStory(){
   $('#storyInput').click();
 }
 
-async function publishStory(event){
+function publishStory(event){
   const file = event.target.files[0];
   event.target.value = '';
-  if(!file || publishingStory || !currentAccount) return;
+  if(file) uploadStory(file);
+}
+
+// Restituisce true se la storia è stata pubblicata.
+async function uploadStory(file){
+  if(!file || publishingStory || !currentAccount) return false;
   publishingStory = true;
   toast('Caricamento della storia…');
   try {
@@ -2878,9 +2972,11 @@ async function publishStory(event){
     await stadiumApi.addStory(media);
     toast('Storia pubblicata: sarà visibile per 24 ore');
     await refreshStories();
+    return true;
   } catch(error) {
     console.error('Storia non pubblicata:', error.cause || error);
     toast(error.message);
+    return false;
   } finally {
     publishingStory = false;
   }
@@ -3665,8 +3761,9 @@ function renderStory(){
   if(story.type === 'video'){
     media.playsInline = true;
     media.onloadedmetadata = () => {
-      if(current()) startStoryTimer(Number.isFinite(media.duration) ? Math.max(1, media.duration) : 30);
+      if(current()) startStoryTimer(Number.isFinite(media.duration) ? Math.max(1, media.duration) : 60);
     };
+    media.onended = () => { if(current()) nextStory(); };
   } else {
     media.alt = `Storia di ${name}`;
     media.onload = () => { if(current()) startStoryTimer(5); };
@@ -3878,16 +3975,19 @@ async function refreshUserPosts(){
 }
 
 function handlePostAttachments(event,type){
-  [...event.target.files].slice(0,4).forEach(file => {
-    const problem = stadiumApi.checkFile(file);
-    if(problem){
-      toast(problem);
-      return;
-    }
-    userPostAttachments.push({type,name:file.name,file,url:URL.createObjectURL(file)});
-  });
+  [...event.target.files].slice(0,4).forEach(file => addPostFile(file, type));
   event.target.value = '';
+}
+
+function addPostFile(file, type = file.type.split('/')[0]){
+  const problem = stadiumApi.checkFile(file);
+  if(problem){
+    toast(problem);
+    return false;
+  }
+  userPostAttachments.push({type,name:file.name,file,url:URL.createObjectURL(file)});
   renderPostAttachments();
+  return true;
 }
 
 function renderPostAttachments(){
@@ -4163,7 +4263,7 @@ function openComments(id = null){
   renderComments();
   $('#commentInput').focus();
 }
-function closeComments(){ $('#commentsModal').classList.remove('open'); }
+function closeComments(){ closeEmoji(); $('#commentsModal').classList.remove('open'); }
 
 function renderComments(){
   const post = commentsPostId === null ? null : publishedUserPosts.find(item => item.id === commentsPostId);
@@ -4216,6 +4316,7 @@ async function postComment(){
    WALLET & BOTTOM NAV
    ========================================================= */
 function goTab(tab){
+  closeEmoji();
   document.body.classList.toggle('in-messages', tab === 'messages');
   stopLivePlayer();
   maybeSponsorBreak();
@@ -4225,7 +4326,12 @@ function goTab(tab){
   const messages = document.getElementById('messagesSection');
   const homeFeed = document.getElementById('homeFeedSection');
   const mainSections = document.querySelectorAll('.main-col > section:not(.profile-section):not(.tournaments-section):not(.messages-section):not(#homeFeedSection)');
-  if(tab === 'home'){
+  $('#settingsSection').style.display = 'none';
+  if(tab === 'settings'){
+    [profile, tournaments, messages, homeFeed].forEach(section => section.style.display = 'none');
+    $('#settingsSection').style.display = 'block';
+    scrollTopPage();
+  } else if(tab === 'home'){
     $('#bn-home')?.classList.add('on');
     if(profile) profile.style.display = 'none';
     if(tournaments) tournaments.style.display = 'none';
@@ -4281,6 +4387,9 @@ renderConversations();
 </script>
 <script src="tornei.js"></script>
 <script src="coppe.js"></script>
+<script src="emoji.js"></script>
+<script src="fotocamera.js"></script>
+<script src="impostazioni.js"></script>
 <script>
 initAccount();
 </script>

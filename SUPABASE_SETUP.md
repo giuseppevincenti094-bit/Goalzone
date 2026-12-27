@@ -44,6 +44,7 @@ La migrazione crea:
 | `venues` | utenti registrati, solo tramite `list_venues()` | proposta di un utente (5 al giorno); eliminazione degli amministratori |
 | `cups` | nessuno; totali da `cup_totals()` e `list_venues()` | solo tramite `give_cup()`: 3 al giorno, a mezzanotte nel fuso dell'utente, non cumulabili |
 | `cup_zones` | nessuno | solo tramite `set_time_zone()`, un cambio ogni 24 ore |
+| funzioni `delete_account()`, `my_other_data()` | copia dei propri dati | elimina il proprio account, solo entro 10 minuti dall'inserimento della password |
 | `activity_days`, `app_admins` | nessuno; totali da `site_stats()` solo per gli amministratori | `record_visit()`; amministratori solo dalla dashboard |
 | `user_blocks` | chi ha bloccato | chi blocca |
 | bucket privato `post-media` (50 MB per file) | proprietario del file e chi può vedere il post, la storia o la foto profilo | nella propria cartella |

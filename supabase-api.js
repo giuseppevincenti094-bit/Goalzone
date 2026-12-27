@@ -75,6 +75,76 @@ globalThis.createStadiumApi = function(client){
   // Solo questo dispositivo: le altre sessioni dell'utente restano attive.
   const signOut = () => run(client.auth.signOut({scope:'local'}), 'Uscita non riuscita. Riprova.');
 
+  const signOutEverywhere = () => run(client.auth.signOut({scope:'global'}), 'Uscita non riuscita. Riprova.');
+
+  // Chiede di nuovo la password prima delle operazioni delicate.
+  async function confirmPassword(password){
+    const {data:{session}} = await client.auth.getSession();
+    if(!session) throw new Error('Sessione scaduta: accedi di nuovo.');
+    const {error} = await client.auth.signInWithPassword({email:session.user.email, password});
+    if(error?.code === 'invalid_credentials') throw new Error('La password attuale non è corretta.', {cause:error});
+    if(error) fail(error, 'Verifica della password non riuscita. Riprova.');
+  }
+  async function changePassword(current, next){
+    await confirmPassword(current);
+    await run(client.auth.updateUser({password:next}), 'Impossibile salvare la password. Riprova.');
+  }
+  async function changeEmail(password, email, emailRedirectTo){
+    await confirmPassword(password);
+    const {error} = await client.auth.updateUser({email}, {emailRedirectTo});
+    if(error) fail(error, 'Cambio email non riuscito. Controlla l’indirizzo e riprova.');
+  }
+
+  // Tutti i file nella propria cartella, comprese le sottocartelle.
+  async function listOwnFiles(folder){
+    const found = [];
+    for(let offset = 0; ; offset += 100){
+      const items = await run(client.storage.from(BUCKET).list(folder, {limit:100, offset}), 'Impossibile leggere i file.');
+      for(const item of items){
+        const path = `${folder}/${item.name}`;
+        if(item.id) found.push(path); else found.push(...await listOwnFiles(path));
+      }
+      if(items.length < 100) return found;
+    }
+  }
+
+  async function deleteAccount(password){
+    await confirmPassword(password);
+    const paths = await listOwnFiles(await currentUserId());
+    await run(client.rpc('delete_account'), 'Account non eliminato. Riprova.');
+    for(let i = 0; i < paths.length; i += 100) await removeFiles(paths.slice(i, i + 100));
+    await signOut();
+  }
+
+  // Copia dei propri dati. I link ai file valgono un'ora.
+  async function exportData(){
+    const id = await currentUserId();
+    const all = async (table, columns, filter) => {
+      const rows = [];
+      for(let from = 0; ; from += 1000){
+        const page = await run(filter(client.from(table).select(columns)).range(from, from + 999), 'Copia dei dati non riuscita. Riprova.');
+        rows.push(...page);
+        if(page.length < 1000) return rows;
+      }
+    };
+    const mine = (table, column, columns = '*', order = 'created_at') => all(table, columns, query => query.eq(column, id).order(order));
+    const {email, username, privacy, muted, registeredAt, firstName, lastName, birthDate, sport, role, city, country} = await loadAccount();
+    const [posts, comments, likes, messages, following, followers, blocked, stories, lives, tournaments, teams, votes, notices, other, files] = await Promise.all([
+      mine('posts', 'author_id', '*,post_attachments(path,type,name)'), mine('post_comments', 'author_id'), mine('post_likes', 'user_id', '*', 'post_id'),
+      all('messages', '*', query => query.or(`sender_id.eq.${id},recipient_id.eq.${id}`).order('created_at')),
+      mine('follows', 'follower_id'), mine('follows', 'followed_id'), mine('user_blocks', 'blocker_id', '*', 'blocked_id'),
+      mine('stories', 'author_id'), mine('live_streams', 'author_id', '*', 'started_at'), mine('tournaments', 'owner_id', '*', 'id'),
+      mine('tournament_players', 'user_id'), mine('match_votes', 'voter_id', '*', 'match_id'), mine('notifications', 'user_id'),
+      run(client.rpc('my_other_data'), 'Copia dei dati non riuscita. Riprova.'), listOwnFiles(id)
+    ]);
+    const links = {};
+    for(let i = 0; i < files.length; i += 100) Object.assign(links, await signPaths(files.slice(i, i + 100)));
+    return {creato_il:new Date().toISOString(),
+      account:{email, username, nome:firstName, cognome:lastName, data_di_nascita:birthDate, sport, ruolo:role, citta:city, paese:country, iscritto_dal:registeredAt, privacy, avvisi_disattivati:muted},
+      post:posts, commenti:comments, mi_piace:likes, messaggi:messages, seguiti:following, follower:followers, bloccati:blocked, storie:stories, dirette:lives,
+      tornei_creati:tournaments, iscrizioni_ai_tornei:teams, voti:votes, notifiche:notices, ...other, file_link_validi_un_ora:links};
+  }
+
   // ---- Profilo ----
 
   async function loadAccount(){
@@ -93,6 +163,7 @@ globalThis.createStadiumApi = function(client){
         approximateLocation:row.private.show_location,
         directMessages:row.private.allow_messages
       },
+      muted:row.private.muted_notifications || [],
       registeredAt:row.created_at
     };
   }
@@ -108,6 +179,11 @@ globalThis.createStadiumApi = function(client){
       birth_date:account.birthDate, country:account.country, city:account.city,
       show_location:account.privacy.approximateLocation, allow_messages:account.privacy.directMessages
     }).eq('id', id).select('id').single(), 'Impossibile salvare i dati personali.');
+  }
+
+  async function setMutedNotifications(kinds){
+    const id = await currentUserId();
+    await run(client.from('profile_private').update({muted_notifications:kinds}).eq('id', id).select('id').single(), 'Impossibile salvare gli avvisi.');
   }
 
   // Sostituisce la foto profilo; file null la rimuove.
@@ -318,6 +394,9 @@ globalThis.createStadiumApi = function(client){
   const canMessage = userId => run(client.rpc('can_message', {p_user:userId}), 'Impossibile verificare i messaggi.');
   const isBlocked = async userId => (await run(client.from('user_blocks').select('blocked_id').eq('blocked_id', userId),
     'Impossibile verificare il blocco.')).length > 0;
+  // person è null se il profilo è privato.
+  const listBlocked = async () => (await run(client.from('user_blocks').select(`blocked_id,person:profiles!user_blocks_blocked_id_fkey${AUTHOR}`),
+    'Impossibile caricare gli utenti bloccati.')).map(row => ({id:row.blocked_id, person:row.person}));
   const setBlocked = (userId, blocked) => blocked
     ? run(client.from('user_blocks').insert({blocked_id:userId}), 'Blocco non riuscito. Riprova.')
     : run(client.from('user_blocks').delete().eq('blocked_id', userId), 'Sblocco non riuscito. Riprova.');
@@ -535,6 +614,7 @@ globalThis.createStadiumApi = function(client){
     listTournaments, getTournament, saveTournament, deleteTournament, addTeams, deleteTeam, joinTeam, removePlayer, addMatches, updateMatch, deleteMatch, voteMvp,
     setTimeZone, cupsLeft, cupTotals, giveCup, listVenues, addVenue, deleteVenue,
     listNotifications, readNotifications, recordVisit, isAdmin, siteStats,
+    signOutEverywhere, changePassword, changeEmail, deleteAccount, exportData, setMutedNotifications, listBlocked,
     client, signUp, signIn, signOut, resendConfirmation, requestPasswordReset, setPassword, loadAccount, updateAccount,
     listPosts, listPostsBy, searchProfiles, checkFile, savePost, deletePost, setLike, addComment,
     parseLiveLink, listLives, startLive, endLives, getProfile, followInfo, setFollowing, listFollows, listConversations, listMessages, sendMessage, canMessage, isBlocked, setBlocked,
