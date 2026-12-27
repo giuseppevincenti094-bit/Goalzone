@@ -19,7 +19,7 @@
 
   function cupState(kind, id){
     const {total = 0, given = false} = totals.get(id) || {};
-    return {total, given, label:given ? kind === 'post' ? `${total} ✓` : `${total} • premiato oggi` : kind === 'user' ? `Dai una coppa (${total})` : `${total}`};
+    return {total, given, label:given ? kind === 'post' ? `${total} ✓` : `${total} • premiato oggi` : kind === 'user' || kind === 'tournament' ? `Dai una coppa (${total})` : `${total}`};
   }
 
   // Pulsante aggiornato sul posto, senza ridisegnare i post.
@@ -42,10 +42,10 @@
     if(currentAccount) $('#profileCups').textContent = totals.get(currentAccount.id)?.total ?? 0;
   }
 
-  globalThis.loadCupTotals = async function(posts, users = []){
-    if(!posts.length && !users.length) return;
+  globalThis.loadCupTotals = async function(posts, users = [], tournaments = []){
+    if(!posts.length && !users.length && !tournaments.length) return;
     try {
-      const rows = await stadiumApi.cupTotals(posts, users);
+      const rows = await stadiumApi.cupTotals(posts, users, tournaments);
       if(!currentAccount) return;
       rows.forEach(row => totals.set(row.target, row));
       showCups();

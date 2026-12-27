@@ -539,28 +539,33 @@ globalThis.createStadiumApi = function(client){
 
   async function listTournaments(text){
     const id = await currentUserId();
-    let query = client.from('tournaments').select('id,name,sport,city,country,prize,owner_id,teams:tournament_teams(count),players:tournament_players(count)');
+    let query = client.from('tournaments').select('id,name,sport,city,country,prize,owner_id,season,finished_at,champion,teams:tournament_teams(count),players:tournament_players(count)');
     for(const word of text.replace(/[^\p{L}\p{N}\p{M}\s-]/gu, ' ').split(/\s+/).filter(Boolean).slice(0, 5)) query = query.ilike('name', `%${word}%`);
-    const [rows, joined] = await Promise.all([
+    const [rows, joined, managed] = await Promise.all([
       runCup(query.order('created_at', {ascending:false}).limit(100), 'Impossibile caricare i tornei.'),
-      runCup(client.from('tournament_players').select('tournament_id').eq('user_id', id), 'Impossibile caricare i tornei.')
+      runCup(client.from('tournament_players').select('tournament_id').eq('user_id', id), 'Impossibile caricare i tornei.'),
+      runCup(client.from('tournament_admins').select('tournament_id').eq('user_id', id), 'Impossibile caricare i tornei.')
     ]);
-    const playing = new Set(joined.map(row => row.tournament_id));
+    const playing = new Set([...joined, ...managed].map(row => row.tournament_id));
     return rows.map(row => ({...row, teams:row.teams[0].count, players:row.players[0].count, mine:row.owner_id === id || playing.has(row.id)}));
   }
 
   async function getTournament(id){
     const message = 'Impossibile caricare il torneo.';
     const of = (table, columns) => client.from(table).select(columns).eq('tournament_id', id);
-    const [cup, teams, players, matches, votes, own] = await Promise.all([
+    const [cup, teams, players, matches, votes, own, admins, requests, asked, seasons] = await Promise.all([
       runCup(client.from('tournaments').select(`*,owner:profiles!tournaments_owner_id_fkey${AUTHOR}`).eq('id', id).maybeSingle(), message),
       runCup(of('tournament_teams', 'id,name').order('name'), message),
       runCup(of('tournament_players', `user_id,team_id,person:profiles!tournament_players_user_id_fkey${AUTHOR}`).order('created_at'), message),
-      runCup(of('tournament_matches', 'id,round,home_team,away_team,played_at,venue,home_score,away_score').order('round').order('played_at').order('id'), message),
+      runCup(of('tournament_matches', 'id,stage,round,slot,home_team,away_team,played_at,venue,home_score,away_score,home_extra,away_extra').order('round').order('slot').order('played_at').order('id'), message),
       runCup(client.rpc('mvp_votes', {p_tournament:id}), message),
-      runCup(of('match_votes', 'match_id,player_id'), message)
+      runCup(of('match_votes', 'match_id,player_id'), message),
+      runCup(of('tournament_admins', `user_id,person:profiles!tournament_admins_user_id_fkey${AUTHOR}`).order('created_at'), message),
+      runCup(client.rpc('join_requests', {p_tournament:id}), message),
+      runCup(of('tournament_requests', 'team_id').maybeSingle(), message),
+      runCup(of('tournament_seasons', 'season,champion,finished_at,data').order('season', {ascending:false}), message)
     ]);
-    return cup && {...cup, teams, players, matches:matches.map(match => ({...match,
+    return cup && {...cup, teams, players, admins, requests, seasons, requestedTeam:asked?.team_id, matches:matches.map(match => ({...match,
       votes:votes.filter(vote => vote.match_id === match.id), myVote:own.find(vote => vote.match_id === match.id)?.player_id}))};
   }
 
@@ -574,12 +579,26 @@ globalThis.createStadiumApi = function(client){
   const addTeams = (id, names) => runCup(client.from('tournament_teams').insert(names.map(name => ({tournament_id:id, name}))),
     'Squadre non aggiunte.', {'23505':'C’è già una squadra con questo nome.', '23514':'Puoi avere al massimo 32 squadre.'});
   const deleteTeam = id => runCup(client.from('tournament_teams').delete().eq('id', id), 'Squadra non eliminata.');
-  const joinTeam = (id, team) => runCup(client.from('tournament_players').insert({tournament_id:id, team_id:team}),
-    'Iscrizione non riuscita.', {'23505':'Sei già in una squadra di questo torneo.', '42501':'Le iscrizioni a questo torneo sono chiuse.'});
+  // true: iscritto subito (amministratori); false: richiesta inviata.
+  const joinTeam = (id, team) => runCup(client.rpc('request_join', {p_tournament:id, p_team:team}), 'Richiesta non inviata.',
+    {'23505':'Sei già in una squadra di questo torneo.', '42501':'Le iscrizioni a questo torneo sono chiuse.', '54000':'Hai troppe richieste in attesa in altri tornei.'});
+  const withdrawRequest = async id => runCup(client.from('tournament_requests').delete().eq('tournament_id', id).eq('user_id', await currentUserId()), 'Richiesta non ritirata.');
+  const answerRequest = (id, user, accept) => runCup(client.rpc('answer_request', {p_tournament:id, p_user:user, p_accept:accept}),
+    'Risposta non registrata.', {'22023':'La richiesta non c’è più.'});
+  const addTournamentAdmin = (id, username) => runCup(client.rpc('add_tournament_admin', {p_tournament:id, p_username:username}), 'Amministratore non aggiunto.', {
+    '22023':'Non puoi aggiungere questa persona: deve essere maggiorenne e avere il profilo pubblico, oppure giocare già nel torneo.',
+    '23505':'È già amministratore.', '23514':'Il torneo ha già 3 amministratori.'});
+  const removeTournamentAdmin = (id, user) => runCup(client.from('tournament_admins').delete().eq('tournament_id', id).eq('user_id', user), 'Amministratore non rimosso.');
+  const createPlayoffs = (id, teams) => runCup(client.rpc('create_playoffs', {p_tournament:id, p_teams:teams}), 'Playoff non creati.', {'23505':'I playoff ci sono già.'});
+  const deletePlayoffs = id => runCup(client.from('tournament_matches').delete().eq('tournament_id', id).eq('stage', 'playoff'), 'Playoff non eliminati.');
+  const finishTournament = (id, champion) => runCup(client.rpc('finish_tournament', {p_tournament:id, p_champion:champion}), 'Torneo non aggiornato.',
+    {'22023':'Per concludere serve almeno un risultato e, con i playoff, la finale giocata.'});
+  const renewTournament = (id, startsOn) => runCup(client.rpc('renew_tournament', {p_tournament:id, p_starts_on:startsOn}), 'Torneo non rinnovato.');
   const removePlayer = (id, user) => runCup(client.from('tournament_players').delete().eq('tournament_id', id).eq('user_id', user), 'Giocatore non rimosso.');
   const addMatches = (id, matches) => runCup(client.from('tournament_matches').insert(matches.map(match => ({
     tournament_id:id, round:match.round, home_team:match.home, away_team:match.away, played_at:match.playedAt}))), 'Partite non aggiunte.');
-  const updateMatch = (id, values) => runCup(client.from('tournament_matches').update(values).eq('id', id), 'Partita non aggiornata.');
+  const updateMatch = (id, values) => runCup(client.from('tournament_matches').update(values).eq('id', id), 'Partita non aggiornata.', {
+    P0001:'Il turno successivo è già stato giocato: togli prima quel risultato.'});
   const deleteMatch = id => runCup(client.from('tournament_matches').delete().eq('id', id), 'Partita non eliminata.');
   const voteMvp = (match, player) => runCup(client.rpc('vote_mvp', {p_match:match, p_player:player}), 'Voto non registrato.');
 
@@ -587,10 +606,10 @@ globalThis.createStadiumApi = function(client){
 
   async function listNotifications(){
     const rows = await run(client.from('notifications')
-      .select(`id,kind,detail,post_id,actor_id,created_at,read_at,actor:profiles!notifications_actor_id_fkey${AUTHOR},match:tournament_matches(tournament_id)`)
+      .select(`id,kind,detail,post_id,tournament_id,actor_id,created_at,read_at,actor:profiles!notifications_actor_id_fkey${AUTHOR},match:tournament_matches(tournament_id)`)
       .order('created_at', {ascending:false}).limit(50), 'Impossibile caricare le notifiche.');
     const urls = await signPaths(rows.map(row => row.actor?.avatar_path));
-    return rows.map(row => ({id:row.id, kind:row.kind, detail:row.detail, postId:row.post_id, tournamentId:row.match?.tournament_id, createdAt:row.created_at,
+    return rows.map(row => ({id:row.id, kind:row.kind, detail:row.detail, postId:row.post_id, tournamentId:row.tournament_id || row.match?.tournament_id, createdAt:row.created_at,
       unread:!row.read_at, actor:withAvatar(row.actor, urls)}));
   }
   const readNotifications = () => run(client.from('notifications').update({read_at:new Date().toISOString()}).is('read_at', null),
@@ -600,7 +619,7 @@ globalThis.createStadiumApi = function(client){
 
   const setTimeZone = zone => run(client.rpc('set_time_zone', {p_zone:zone}), 'Fuso orario non registrato.');
   const cupsLeft = () => run(client.rpc('cups_left'), 'Impossibile caricare le coppe.');
-  const cupTotals = (posts, users) => run(client.rpc('cup_totals', {p_posts:posts, p_users:users}), 'Impossibile caricare le coppe.');
+  const cupTotals = (posts, users, tournaments = []) => run(client.rpc('cup_totals', {p_posts:posts, p_users:users, p_tournaments:tournaments}), 'Impossibile caricare le coppe.');
   const giveCup = (kind, id) => runCup(client.rpc('give_cup', {p_kind:kind, p_target:id}), 'Coppa non assegnata. Riprova.', {
     P0001:'Hai già usato le 3 coppe di oggi: tornano a mezzanotte.', '23505':'Hai già premiato oggi: potrai farlo di nuovo domani.', '42501':'Non puoi dare una coppa qui.'});
   const listVenues = text => run(client.rpc('list_venues', {p_text:text}), 'Impossibile caricare i campi.');
@@ -644,7 +663,8 @@ globalThis.createStadiumApi = function(client){
   const siteStats = () => run(client.rpc('site_stats'), 'Impossibile caricare i numeri del sito.');
 
   return {
-    listTournaments, getTournament, saveTournament, deleteTournament, addTeams, deleteTeam, joinTeam, removePlayer, addMatches, updateMatch, deleteMatch, voteMvp,
+    listTournaments, getTournament, saveTournament, deleteTournament, addTeams, deleteTeam, joinTeam, withdrawRequest, answerRequest, addTournamentAdmin, removeTournamentAdmin,
+    createPlayoffs, deletePlayoffs, finishTournament, renewTournament, removePlayer, addMatches, updateMatch, deleteMatch, voteMvp,
     setTimeZone, cupsLeft, cupTotals, giveCup, listVenues, addVenue, deleteVenue,
     forYou, markSeen, suggestPeople,
     countryRules, reportContent, listReports, resolveReport, listSuspended, liftSuspension, mySuspension,

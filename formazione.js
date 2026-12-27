@@ -48,14 +48,30 @@
       user_id:`demo-${t}-${i}`, team_id:team.id, number:i + 1, person:{first_name:SURNAMES[(t * 7 + i) % SURNAMES.length], last_name:''}})));
     const matches = roundRobin(teams.map(team => team.id), false).map((match, i) => {
       const date = new Date();
-      date.setDate(date.getDate() + (match.round - 4) * 7 + 3);
+      date.setDate(date.getDate() + (match.round - 7) * 7 + 3);
       date.setHours(20, 0, 0, 0);
-      const [home, away] = SCORES[sport][i] || [null, null];
+      const [home, away] = SCORES[sport][i % 9];
       const best = players.find(player => player.team_id === (home >= away ? match.home : match.away));
-      return {id:'demo-m' + i, round:match.round, home_team:match.home, away_team:match.away, played_at:date.toISOString(), venue:'Campo di esempio',
-        home_score:home, away_score:away, votes:home === null ? [] : [{player_id:best.user_id, votes:4 + i % 3}]};
+      return {id:'demo-m' + i, stage:'league', round:match.round, home_team:match.home, away_team:match.away, played_at:date.toISOString(), venue:'Campo di esempio',
+        home_score:home, away_score:away, votes:[{player_id:best.user_id, votes:4 + i % 3}]};
     });
-    return {id:'demo-' + sport, demo:true, sport, name:'Coppa di esempio', city:'', country:'', starts_on:null, prize:'Trofeo di esempio', sponsor:'', join_open:false,
+    // Semifinali già giocate tra le prime quattro, finale in programma.
+    const best = tournamentStandings(teams, matches, win, draw).slice(0, 4).map(row => row.id);
+    const results = SCORES[sport].filter(([home, away]) => home !== away);
+    const semi = [[best[0], best[3]], [best[1], best[2]]].map(([home, away], i) => {
+      const date = new Date();
+      date.setDate(date.getDate() - 3 + i);
+      date.setHours(20, 0, 0, 0);
+      return {id:'demo-p' + i, stage:'playoff', round:1, slot:i + 1, home_team:home, away_team:away, played_at:date.toISOString(), venue:'Campo di esempio',
+        home_score:results[i][0], away_score:results[i][1], home_extra:null, away_extra:null, votes:[]};
+    });
+    const winner = match => match.home_score > match.away_score ? match.home_team : match.away_team;
+    const final = new Date();
+    final.setDate(final.getDate() + 7);
+    final.setHours(20, 0, 0, 0);
+    matches.push(...semi, {id:'demo-p2', stage:'playoff', round:2, slot:1, home_team:winner(semi[0]), away_team:winner(semi[1]), played_at:final.toISOString(),
+      venue:'Campo di esempio', home_score:null, away_score:null, home_extra:null, away_extra:null, votes:[]});
+    return {id:'demo-' + sport, demo:true, season:1, finished_at:null, champion:null, admins:[], requests:[], seasons:[], sport, name:'Coppa di esempio', city:'', country:'', starts_on:null, prize:'Trofeo di esempio', sponsor:'', join_open:false,
       points_win:win, points_draw:draw, owner_id:null, owner:null, teams, players, matches,
       description:'Questo è un esempio: squadre, giocatori e risultati sono inventati. Serve a far vedere come apparirà un torneo vero.'};
   };

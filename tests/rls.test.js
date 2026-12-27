@@ -97,6 +97,7 @@ test('anon non legge né scrive alcuna tabella', async () => {
 
 test('le funzioni interne non sono richiamabili dal client', async () => {
   await denied(as(ANNA, "select create_profile_for_user($1, '{}')", [ANNA]));
+  await denied(as(ANNA, "select notify_tournament($1, 'admin_added', $1)", [ANNA]));
 });
 
 test('profili: pubblici visibili, privati e dati personali no', async () => {
@@ -351,11 +352,26 @@ test('tornei: gestione solo all’organizzatore maggiorenne, iscrizione e voto p
   assert.equal((await as(CARLA, 'delete from tournaments')).affectedRows, 0);
   await denied(as(null, 'select 1 from tournaments'));
 
-  const join = (user, team) => as(user, 'insert into tournament_players (tournament_id, team_id) values ($1, $2)', [cup, team]);
-  await denied(as(ANNA, 'insert into tournament_players (tournament_id, team_id, user_id) values ($1, $2, $3)', [cup, lions, CARLA]));
-  await join(CARLA, lions);
-  await denied(join(CARLA, hawks), '23505');
+  const join = (user, team) => as(user, 'select request_join($1, $2) as done', [cup, team]);
+  const answer = (user, person, accept) => as(user, 'select answer_request($1, $2, $3)', [cup, person, accept]);
+  await denied(as(CARLA, 'insert into tournament_players (tournament_id, team_id) values ($1, $2)', [cup, lions]));
+  assert.equal((await join(CARLA, hawks)).rows[0].done, false);
+  await join(CARLA, lions); // cambia squadra: resta una sola richiesta
   await join(minor, hawks);
+  await join(BRUNO, hawks);
+  assert.equal((await as(CARLA, 'select 1 from tournament_players')).rows.length, 0, 'senza risposta non è iscritta');
+  assert.equal((await as(CARLA, 'select 1 from tournament_requests')).rows.length, 1);
+  assert.equal((await as(CARLA, 'select 1 from join_requests($1)', [cup])).rows.length, 0);
+  assert.deepEqual((await as(ANNA, 'select username from join_requests($1) order by 1', [cup])).rows.map(r => r.username).includes('bruno'), true);
+  assert.equal((await as(ANNA, "select 1 from notifications where kind = 'join_request'")).rows.length, 3);
+  await denied(answer(CARLA, CARLA, true));
+  await answer(ANNA, CARLA, true);
+  await answer(ANNA, minor, true);
+  await answer(ANNA, BRUNO, false);
+  await denied(answer(ANNA, BRUNO, true), '22023');
+  assert.equal((await as(CARLA, "select 1 from notifications where kind = 'join_accepted' and tournament_id = $1", [cup])).rows.length, 1);
+  assert.equal((await as(BRUNO, "select 1 from notifications where kind = 'join_rejected'")).rows.length, 1);
+  await denied(join(CARLA, hawks), '23505');
   await as(ANNA, 'update tournaments set join_open = false');
   await denied(join(BRUNO, hawks));
 
@@ -390,6 +406,116 @@ test('tornei: al massimo 32 squadre', async () => {
   await denied(add(33), '23514');
   await add(32);
   await as(ANNA, 'delete from tournaments');
+});
+
+test('tornei: 3 amministratori, playoff, coppe, rinnovo', async () => {
+  const minor = '00000000-0000-4000-8000-0000000000e3';
+  const [DINO, EVA] = ['00000000-0000-4000-8000-0000000000a1', '00000000-0000-4000-8000-0000000000a2'];
+  await signUp(DINO, 'dino_t', true);
+  await signUp(EVA, 'eva_t', true);
+  const cup = (await as(ANNA, "insert into tournaments (name, sport) values ('Playoff', 'calcio') returning id")).rows[0].id;
+  const admin = (user, name) => as(user, 'select add_tournament_admin($1, $2)', [cup, name]);
+  await denied(admin(CARLA, 'carla'));
+  await denied(admin(ANNA, 'bruno'), '22023'); // profilo privato
+  const minorName = (await db.query('select username from profiles where id = $1', [minor])).rows[0].username;
+  await denied(admin(ANNA, minorName), '22023');
+  await admin(ANNA, '@Carla');
+  await denied(admin(CARLA, 'dino_t'));
+  await admin(ANNA, 'dino_t');
+  await denied(admin(ANNA, 'eva_t'), '23514');
+  await denied(as(EVA, 'insert into tournament_admins values ($1, $2)', [cup, EVA]));
+  assert.equal((await as(EVA, 'delete from tournament_admins')).affectedRows, 0);
+
+  // Un amministratore gestisce tutto, ma non elimina il torneo.
+  const teams = (await as(CARLA, `insert into tournament_teams (tournament_id, name)
+    select $1, 'S' || g from generate_series(1, 9) g returning id`, [cup])).rows.map(r => r.id);
+  assert.equal((await as(CARLA, 'delete from tournaments where id = $1', [cup])).affectedRows, 0);
+  assert.equal((await as(CARLA, "update tournaments set prize = 'Trofeo' where id = $1", [cup])).affectedRows, 1);
+  await denied(as(EVA, "insert into tournament_teams (tournament_id, name) values ($1, 'Intrusi')", [cup]));
+  assert.equal((await as(DINO, 'select request_join($1, $2) as done', [cup, teams[0]])).rows[0].done, true);
+
+  const playoffs = (user, list) => as(user, 'select create_playoffs($1, $2::uuid[])', [cup, `{${list}}`]);
+  await denied(playoffs(EVA, teams.slice(0, 4)));
+  await denied(playoffs(CARLA, teams.slice(0, 3)), '22023');
+  await denied(playoffs(CARLA, [teams[0], teams[0]]), '22023');
+  await playoffs(CARLA, teams.slice(0, 8));
+  await denied(playoffs(CARLA, teams.slice(0, 2)), '23505');
+  const bracket = async () => (await as(EVA, `select id, round, slot, home_team, away_team from tournament_matches
+    where tournament_id = $1 and stage = 'playoff' order by round, slot`, [cup])).rows;
+  let games = await bracket();
+  assert.equal(games.length, 7);
+  const seed = id => teams.indexOf(id) + 1;
+  assert.deepEqual(games.slice(0, 4).map(g => [seed(g.home_team), seed(g.away_team)]), [[1, 8], [4, 5], [2, 7], [3, 6]]);
+  assert.equal(games[6].home_team, null);
+
+  const score = (user, i, values) => as(user, `update tournament_matches set home_score = $2, away_score = $3, home_extra = $4, away_extra = $5 where id = $1`,
+    [games[i].id, ...values]);
+  assert.equal((await score(EVA, 0, [1, 0, null, null])).affectedRows, 0);
+  await denied(score(CARLA, 6, [1, 0, null, null]), '23514'); // finaliste non ancora note
+  await denied(score(CARLA, 0, [1, 1, null, null]), '23514'); // parità senza spareggio
+  await denied(score(CARLA, 0, [1, 1, 3, 3]), '23514');
+  await denied(score(CARLA, 0, [2, 1, 3, 2]), '23514');
+  await denied(as(CARLA, 'update tournament_matches set home_team = $2 where id = $1', [games[6].id, teams[8]]));
+  await score(CARLA, 0, [1, 1, 3, 4]); // passa la 8
+  await score(DINO, 1, [2, 0, null, null]); // passa la 4
+  await score(ANNA, 2, [0, 1, null, null]); // passa la 7
+  await score(ANNA, 3, [1, 0, null, null]); // passa la 3
+  games = await bracket();
+  assert.deepEqual(games.slice(4, 6).map(g => [seed(g.home_team), seed(g.away_team)]), [[8, 4], [7, 3]]);
+  await score(ANNA, 0, [2, 1, null, null]); // risultato corretto: ora passa la 1
+  assert.equal(seed((await bracket())[4].home_team), 1);
+  await score(ANNA, 4, [1, 0, null, null]);
+  await denied(score(ANNA, 0, [0, 1, null, null]), 'P0001'); // la semifinale è già giocata
+  await score(ANNA, 0, [3, 1, null, null]); // stesso vincitore: si può
+  await score(ANNA, 5, [1, 0, null, null]);
+  const finish = (user, team) => as(user, 'select finish_tournament($1, $2)', [cup, team]);
+  await denied(finish(ANNA, teams[0]), '22023'); // finale da giocare
+  await score(ANNA, 6, [0, 2, null, null]);
+  await denied(finish(EVA, teams[6]));
+  await denied(finish(CARLA, teams[0]), '22023'); // ha perso la finale
+
+  // Coppe: agli amministratori no, agli altri sì; restano dopo il rinnovo.
+  const give = user => as(user, "select give_cup('tournament', $1)", [cup]);
+  const total = async user => (await as(user, "select total::int, given from cup_totals('{}', '{}', $1::uuid[])", [`{${cup}}`])).rows[0];
+  await denied(give(ANNA));
+  await denied(give(CARLA));
+  await give(EVA);
+  await denied(give(EVA), '23505');
+  assert.deepEqual(await total(EVA), { total: 1, given: true });
+  assert.equal((await as(ANNA, "select 1 from notifications where kind = 'cup' and tournament_id = $1", [cup])).rows.length, 1);
+
+  const renew = user => as(user, "select renew_tournament($1, '2027-09-01')", [cup]);
+  await denied(renew(ANNA), '22023');
+  await finish(CARLA, teams[6]);
+  assert.equal((await score(ANNA, 6, [5, 0, null, null])).affectedRows, 0, 'torneo concluso: risultati bloccati');
+  await denied(as(EVA, 'select request_join($1, $2)', [cup, teams[0]]));
+  await finish(CARLA, null); // riaperto
+  assert.equal((await score(ANNA, 6, [0, 3, null, null])).affectedRows, 1);
+  await finish(CARLA, teams[6]);
+  await denied(renew(EVA));
+  await renew(CARLA);
+  const now = (await as(EVA, 'select season, finished_at, champion from tournaments where id = $1', [cup])).rows[0];
+  assert.deepEqual(now, { season: 2, finished_at: null, champion: null });
+  const past = (await as(EVA, `select season, champion, jsonb_array_length(data -> 'matches')::int as games from tournament_seasons where tournament_id = $1`, [cup])).rows;
+  assert.equal(past[0].champion, 'S7');
+  assert.equal(past[0].games, 7);
+  await denied(as(ANNA, 'delete from tournament_seasons'));
+  assert.equal((await bracket()).length, 0);
+  assert.equal((await as(EVA, 'select 1 from tournament_teams where tournament_id = $1', [cup])).rows.length, 9);
+  assert.equal((await total(ANNA)).total, 1);
+
+  // Un amministratore può rinunciare; chi elimina l'account lascia il torneo all'altro.
+  await as(CARLA, 'delete from tournament_admins where tournament_id = $1 and user_id = $2', [cup, CARLA]);
+  await db.query("update tournaments set owner_id = $2 where id = $1", [cup, EVA]);
+  await db.transaction(async tx => {
+    await tx.query("select set_config('request.jwt.claim.sub', $1, true), set_config('request.jwt.claims', $2, true)",
+      [EVA, JSON.stringify({ sub: EVA, amr: [{ method: 'password', timestamp: Math.floor(Date.now() / 1000) }] })]);
+    await tx.exec('set local role authenticated');
+    await tx.query('select delete_account()');
+  });
+  assert.equal((await db.query('select owner_id from tournaments where id = $1', [cup])).rows[0].owner_id, DINO);
+  assert.equal((await as(DINO, 'delete from tournaments where id = $1', [cup])).affectedRows, 1);
+  await db.query('delete from auth.users where id = any($1::uuid[])', [`{${DINO},${EVA}}`]);
 });
 
 test('notifiche: create dal database, private, senza doppioni e senza bloccati', async () => {

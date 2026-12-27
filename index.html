@@ -1461,6 +1461,14 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
 .pitch-spot i{display:grid;place-items:center;width:30px;height:30px;margin:0 auto;border-radius:50%;background:#f0d99a;color:#17140f;font-size:11.5px;font-style:normal;font-weight:900;box-shadow:0 2px 6px rgba(0,0,0,.4)}
 .pitch-spot span{display:block;margin-top:2px;font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 3px #000,0 0 2px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pitch-spot.free i{background:rgba(0,0,0,.35);color:#fff;border:1.5px dashed #fff;box-shadow:none;font-size:9.5px}
+.bracket{display:flex;gap:18px;overflow-x:auto;padding:4px 2px 12px}.bracket-round{display:flex;flex-direction:column;justify-content:space-around;gap:12px;min-width:150px;flex:1 0 150px}
+.bracket-round>b{font-size:12px;color:var(--gold-deep);text-align:center}.bracket-games{display:flex;flex-direction:column;justify-content:space-around;gap:12px;flex:1}
+.bracket-game{border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--surface-2);font-size:12.5px}
+.bracket-game div{display:flex;justify-content:space-between;gap:8px;padding:8px 10px;color:var(--muted)}.bracket-game div+div{border-top:1px solid var(--border)}
+.bracket-game span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bracket-game .win{color:var(--text);font-weight:900;background:var(--gold-soft)}
+.cup-champion{text-align:center;padding:16px;margin-top:12px}.cup-champion b{display:block;font-size:20px;margin-top:4px;overflow-wrap:anywhere}
+.cup-main .cup-count,.cup-main .cup-count span{display:inline}.cup-main .cup-role .demo-tag{display:inline-block;margin:0;color:var(--gold-deep)}.cup-badge{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;margin-left:5px;border-radius:9px;background:var(--live);color:#fff;font-size:11px}
+.cup-section>b,.cup-section>summary{display:block;font-size:14px}.cup-section .cup-player .cup-actions{margin:0;flex-wrap:nowrap}
 .demo-tag{display:inline-block;padding:3px 8px;border-radius:6px;background:var(--gold-soft);color:var(--gold-deep);font-size:11px;font-weight:900}
 .demo-sports{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.demo-sports button{width:40px;height:40px;border:1px solid var(--border);border-radius:11px;background:var(--surface-2);font-size:19px;cursor:pointer}.demo-sports button.on{border-color:var(--gold);background:var(--gold-soft)}
 .create{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:59;display:flex;flex-direction:column;align-items:flex-end;gap:10px;pointer-events:none}
@@ -1829,7 +1837,7 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
       </div>
       <div class="card set-card"><div class="rail-title">I miei dati</div>
         <button class="set-link" id="setDownload" onclick="downloadMyData()"><span>Scarica una copia dei miei dati</span><span>›</span></button>
-        <details><summary>Elimina account</summary><form data-form="remove" novalidate><p class="set-note">Vengono eliminati per sempre profilo, post, storie, messaggi, coppe e i tornei che hai creato, anche per chi vi partecipa.</p><label class="signup-field">Password attuale<input name="password" type="password" autocomplete="current-password"></label><div class="set-error" role="status"></div><button type="submit" class="btn-soft set-danger">Elimina per sempre</button></form></details>
+        <details><summary>Elimina account</summary><form data-form="remove" novalidate><p class="set-note">Vengono eliminati per sempre profilo, post, storie, messaggi, coppe e i tornei che hai creato, anche per chi vi partecipa. I tornei con un altro amministratore passano a lui.</p><label class="signup-field">Password attuale<input name="password" type="password" autocomplete="current-password"></label><div class="set-error" role="status"></div><button type="submit" class="btn-soft set-danger">Elimina per sempre</button></form></details>
       </div>
       <div class="card set-card"><div class="rail-title">Aiuto e informazioni</div>
         <a class="set-link" href="mailto:info@thestadium.live"><span>Contattaci o segnala un problema</span><span>›</span></a>
@@ -3332,13 +3340,15 @@ function closeNotifications(){
 }
 
 function renderNotifications(){
-  const texts = {follow:'ha iniziato a seguirti', like:'ha messo Mi piace al tuo post', comment:'ha commentato il tuo post', result:'ha pubblicato il risultato della tua partita'};
+  const texts = {follow:'ha iniziato a seguirti', like:'ha messo Mi piace al tuo post', comment:'ha commentato il tuo post', result:'ha pubblicato il risultato della tua partita',
+    join_request:'ha chiesto di giocare nel tuo torneo', join_accepted:'ha accettato la tua iscrizione al torneo',
+    join_rejected:'non ha accettato la tua iscrizione al torneo', admin_added:'ti ha scelto come amministratore del suo torneo'};
   const site = {
     removed:item => `<b>The Stadium</b> <span>Un tuo contenuto è stato rimosso perché viola le regole.</span> <span data-raw>${escapePostHtml(item.detail)}</span>`,
     suspended:item => `<b>The Stadium</b> <span>Il tuo account è stato sospeso.</span> <span data-raw>${escapePostHtml(item.detail)}</span>`,
     report_closed:item => `<b>The Stadium</b> <span>${item.detail === 'reject' ? 'Abbiamo controllato la tua segnalazione: il contenuto non viola le regole.' : 'Abbiamo controllato la tua segnalazione e preso provvedimenti. Grazie.'}</span>`
   };
-  const describe = item => item.kind === 'cup' ? `ha dato una coppa 🏆 ${item.postId ? 'a un tuo post' : 'a te'}` : texts[item.kind];
+  const describe = item => item.kind === 'cup' ? `ha dato una coppa 🏆 ${item.postId ? 'a un tuo post' : item.tournamentId ? 'al tuo torneo' : 'a te'}` : texts[item.kind];
   $('.notif-dot').hidden = !notifications.some(item => item.unread);
   $('#notificationsList').innerHTML = notifications.map(item => {
     const name = site[item.kind] ? 'The Stadium' : item.actor ? personName(item.actor) : 'Un utente';
@@ -3356,7 +3366,7 @@ function openNotification(id){
   if(!item) return;
   if(item.tournamentId){
     goTab('my-tournaments');
-    openTournaments(item.tournamentId);
+    openTournaments(item.tournamentId, item.kind === 'join_request' ? 'manage' : item.kind === 'join_accepted' ? 'teams' : null);
   } else if(item.kind === 'comment') openComments(item.postId);
   else if(item.actor) openPerson(item.actor.id);
 }

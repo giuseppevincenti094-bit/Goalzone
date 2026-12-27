@@ -2,6 +2,108 @@
 // Le frasi mancanti restano in italiano. Il pannello degli amministratori è solo in italiano.
 (() => {
   const texts = `
+⚙️ Gestione|⚙️ Manage|⚙️ Gestión|⚙️ Gestão
+Playoff|Playoffs|Playoffs|Playoffs
+Albo d’oro|Hall of fame|Palmarés|Galeria de campeões
+Sei amministratore|You are an admin|Eres administrador|Você é administrador
+Vincitore|Winner|Ganador|Vencedor
+Da definire|To be decided|Por definir|A definir
+Finale|Final|Final|Final
+Semifinali|Semi-finals|Semifinales|Semifinais
+Quarti di finale|Quarter-finals|Cuartos de final|Quartas de final
+Ottavi di finale|Round of 16|Octavos de final|Oitavas de final
+Sedicesimi di finale|Round of 32|Dieciseisavos de final|Fase de 32
+Playoff di esempio|Example playoffs|Playoffs de ejemplo|Playoffs de exemplo
+Scontri diretti: chi vince passa il turno, chi perde è eliminato.|Knockout: the winner goes through, the loser is out.|Eliminación directa: quien gana pasa, quien pierde queda eliminado.|Mata-mata: quem vence avança, quem perde está eliminado.
+I playoff non sono ancora iniziati.|The playoffs have not started yet.|Los playoffs aún no han empezado.|Os playoffs ainda não começaram.
+I playoff non sono ancora iniziati. Creali dalla scheda «Gestione».|The playoffs have not started yet. Create them from the “Manage” tab.|Los playoffs aún no han empezado. Créalos desde la pestaña «Gestión».|Os playoffs ainda não começaram. Crie-os na aba “Gestão”.
+Il calendario non è ancora pronto. Crealo dalla scheda «Gestione».|The schedule is not ready yet. Create it from the “Manage” tab.|El calendario aún no está listo. Créalo desde la pestaña «Gestión».|O calendário ainda não está pronto. Crie-o na aba “Gestão”.
+Ancora nessuna squadra. Aggiungile dalla scheda «Gestione».|No teams yet. Add them from the “Manage” tab.|Aún no hay equipos. Añádelos desde la pestaña «Gestión».|Ainda não há times. Adicione-os na aba “Gestão”.
+Spareggio (se è parità)|Tie-break (if level)|Desempate (si hay empate)|Desempate (se empatar)
+Il risultato si potrà inserire quando si conoscono le due squadre.|You can enter the result once both teams are known.|Podrás poner el resultado cuando se conozcan los dos equipos.|O resultado poderá ser inserido quando os dois times forem conhecidos.
+In parità qualcuno deve passare: scrivi il risultato dello spareggio (rigori o supplementari).|Someone must go through: enter the tie-break score (penalties or extra time).|Alguien debe pasar: escribe el resultado del desempate (penaltis o prórroga).|Alguém precisa avançar: escreva o resultado do desempate (pênaltis ou prorrogação).
+Il turno successivo è già stato giocato: togli prima quel risultato.|The next round has already been played: remove that result first.|La siguiente ronda ya se jugó: quita antes ese resultado.|A próxima fase já foi jogada: remova antes esse resultado.
+Accetta richieste di iscrizione|Accept join requests|Aceptar solicitudes de inscripción|Aceitar pedidos de inscrição
+Classifica e risultati sono visibili a tutti gli iscritti al sito; li modificano solo gli amministratori. Premi e quote li gestisci tu, fuori da The Stadium, rispettando le regole del tuo Paese.|Standings and results are visible to all site members; only admins can change them. You handle prizes and fees yourself, outside The Stadium, following your country’s rules.|La clasificación y los resultados los ven todos los miembros del sitio; solo los administradores los modifican. Los premios y cuotas los gestionas tú, fuera de The Stadium, respetando las normas de tu país.|A classificação e os resultados são visíveis a todos os membros do site; só os administradores os alteram. Prêmios e taxas são geridos por você, fora do The Stadium, respeitando as regras do seu país.
+Per giocare scegli una squadra e invia la richiesta: un amministratore deve accettarla. Gli amministratori vedranno il tuo username.|To play, choose a team and send a request: an admin must accept it. The admins will see your username.|Para jugar, elige un equipo y envía la solicitud: un administrador debe aceptarla. Los administradores verán tu nombre de usuario.|Para jogar, escolha um time e envie o pedido: um administrador precisa aceitá-lo. Os administradores verão seu nome de usuário.
+Chiedi di giocare qui|Ask to play here|Pide jugar aquí|Peça para jogar aqui
+Richiesta inviata: aspetta la risposta degli amministratori.|Request sent: wait for the admins’ reply.|Solicitud enviada: espera la respuesta de los administradores.|Pedido enviado: aguarde a resposta dos administradores.
+Richiesta inviata agli amministratori|Request sent to the admins|Solicitud enviada a los administradores|Pedido enviado aos administradores
+Ritira richiesta|Withdraw request|Retirar solicitud|Retirar pedido
+Richiesta ritirata|Request withdrawn|Solicitud retirada|Pedido retirado
+Richiesta non inviata.|Request not sent.|Solicitud no enviada.|Pedido não enviado.
+Richiesta non ritirata.|Request not withdrawn.|Solicitud no retirada.|Pedido não retirado.
+Hai troppe richieste in attesa in altri tornei.|You have too many pending requests in other tournaments.|Tienes demasiadas solicitudes pendientes en otros torneos.|Você tem pedidos demais pendentes em outros torneios.
+Richieste di iscrizione|Join requests|Solicitudes de inscripción|Pedidos de inscrição
+Nessuna richiesta in attesa.|No pending requests.|No hay solicitudes pendientes.|Nenhum pedido pendente.
+Le iscrizioni sono chiuse: riaprile da «Dati del torneo».|Sign-ups are closed: reopen them from “Tournament details”.|Las inscripciones están cerradas: ábrelas desde «Datos del torneo».|As inscrições estão encerradas: reabra-as em “Dados do torneio”.
+Accetta|Accept|Aceptar|Aceitar
+Rifiuta|Decline|Rechazar|Recusar
+Giocatore accettato|Player accepted|Jugador aceptado|Jogador aceito
+Richiesta rifiutata|Request declined|Solicitud rechazada|Pedido recusado
+Risposta non registrata.|Reply not saved.|Respuesta no guardada.|Resposta não registrada.
+La richiesta non c’è più.|The request is no longer there.|La solicitud ya no existe.|O pedido não existe mais.
+1. Squadre e giocatori|1. Teams and players|1. Equipos y jugadores|1. Times e jogadores
+2. Campionato|2. League|2. Liga|2. Campeonato
+3. Playoff a scontri diretti|3. Knockout playoffs|3. Playoffs de eliminación directa|3. Playoffs mata-mata
+4. Concludi il torneo|4. End the tournament|4. Terminar el torneo|4. Encerrar o torneio
+Aggiungi almeno 2 squadre.|Add at least 2 teams.|Añade al menos 2 equipos.|Adicione pelo menos 2 times.
+Aggiungi una singola partita|Add a single match|Añade un solo partido|Adicione uma única partida
+I risultati si inseriscono dalla scheda «Calendario».|Results are entered from the “Schedule” tab.|Los resultados se ponen desde la pestaña «Calendario».|Os resultados são inseridos na aba “Calendário”.
+I risultati si inseriscono dalla scheda «Playoff»: chi vince passa da solo al turno successivo.|Results are entered from the “Playoffs” tab: winners move to the next round automatically.|Los resultados se ponen desde la pestaña «Playoffs»: quien gana pasa solo a la siguiente ronda.|Os resultados são inseridos na aba “Playoffs”: quem vence avança automaticamente.
+Squadre che si qualificano|Teams that qualify|Equipos que se clasifican|Times que se classificam
+Si parte dalla classifica: la prima incontra l’ultima qualificata, la seconda la penultima e così via.|Based on the standings: first plays the last qualified team, second plays the second-last, and so on.|Según la clasificación: el primero juega contra el último clasificado, el segundo contra el penúltimo, etc.|Com base na classificação: o primeiro enfrenta o último classificado, o segundo o penúltimo, e assim por diante.
+Crea i playoff|Create the playoffs|Crear los playoffs|Criar os playoffs
+Playoff creati|Playoffs created|Playoffs creados|Playoffs criados
+Playoff non creati.|Playoffs not created.|Playoffs no creados.|Playoffs não criados.
+I playoff ci sono già.|The playoffs already exist.|Los playoffs ya existen.|Os playoffs já existem.
+Elimina i playoff|Delete the playoffs|Eliminar los playoffs|Excluir os playoffs
+Eliminare i playoff e tutti i loro risultati?|Delete the playoffs and all their results?|¿Eliminar los playoffs y todos sus resultados?|Excluir os playoffs e todos os resultados?
+Playoff eliminati|Playoffs deleted|Playoffs eliminados|Playoffs excluídos
+Playoff non eliminati.|Playoffs not deleted.|Playoffs no eliminados.|Playoffs não excluídos.
+Amministratori|Admins|Administradores|Administradores
+Altri amministratori:|Other admins:|Otros administradores:|Outros administradores:
+Al massimo 3, compreso l’organizzatore. Possono accettare i giocatori e modificare squadre, partite e risultati. Solo l’organizzatore sceglie gli altri amministratori ed elimina il torneo.|Up to 3, including the organiser. They can accept players and edit teams, matches and results. Only the organiser chooses the other admins and deletes the tournament.|Máximo 3, incluido el organizador. Pueden aceptar jugadores y modificar equipos, partidos y resultados. Solo el organizador elige a los demás administradores y elimina el torneo.|No máximo 3, incluindo o organizador. Podem aceitar jogadores e alterar times, partidas e resultados. Só o organizador escolhe os outros administradores e exclui o torneio.
+Username da aggiungere|Username to add|Nombre de usuario que añadir|Nome de usuário a adicionar
+Scrivi lo username.|Enter the username.|Escribe el nombre de usuario.|Escreva o nome de usuário.
+Aggiungi amministratore|Add admin|Añadir administrador|Adicionar administrador
+Amministratore aggiunto|Admin added|Administrador añadido|Administrador adicionado
+Amministratore non aggiunto.|Admin not added.|Administrador no añadido.|Administrador não adicionado.
+Amministratore rimosso|Admin removed|Administrador eliminado|Administrador removido
+Amministratore non rimosso.|Admin not removed.|Administrador no eliminado.|Administrador não removido.
+Non puoi aggiungere questa persona: deve essere maggiorenne e avere il profilo pubblico, oppure giocare già nel torneo.|You can’t add this person: they must be an adult with a public profile, or already play in the tournament.|No puedes añadir a esta persona: debe ser mayor de edad y tener el perfil público, o jugar ya en el torneo.|Você não pode adicionar esta pessoa: ela deve ser maior de idade e ter perfil público, ou já jogar no torneio.
+È già amministratore.|Already an admin.|Ya es administrador.|Já é administrador.
+Il torneo ha già 3 amministratori.|The tournament already has 3 admins.|El torneo ya tiene 3 administradores.|O torneio já tem 3 administradores.
+Rinuncia|Step down|Renunciar|Renunciar
+Togliere questo amministratore?|Remove this admin?|¿Quitar este administrador?|Remover este administrador?
+Rinunciare a gestire questo torneo?|Stop managing this tournament?|¿Dejar de gestionar este torneo?|Deixar de gerir este torneio?
+Non sei più amministratore|You are no longer an admin|Ya no eres administrador|Você não é mais administrador
+Potrai concluderlo dopo aver inserito almeno un risultato.|You can end it after entering at least one result.|Podrás terminarlo tras poner al menos un resultado.|Você poderá encerrá-lo após inserir pelo menos um resultado.
+Prima inserisci il risultato della finale.|Enter the result of the final first.|Pon antes el resultado de la final.|Insira antes o resultado da final.
+Dopo potrai rinnovarlo per una nuova edizione senza perdere le coppe.|Afterwards you can renew it for a new edition without losing its cups.|Después podrás renovarlo para una nueva edición sin perder las copas.|Depois você poderá renová-lo para uma nova edição sem perder as taças.
+Concludi il torneo|End the tournament|Terminar el torneo|Encerrar o torneio
+Concludere il torneo? I risultati non si potranno più cambiare, a meno di riaprirlo.|End the tournament? Results can no longer be changed unless you reopen it.|¿Terminar el torneo? Los resultados ya no se podrán cambiar, salvo que lo reabras.|Encerrar o torneio? Os resultados não poderão mais ser alterados, a menos que você o reabra.
+Torneo concluso|Tournament ended|Torneo terminado|Torneio encerrado
+Torneo riaperto|Tournament reopened|Torneo reabierto|Torneio reaberto
+Torneo non aggiornato.|Tournament not updated.|Torneo no actualizado.|Torneio não atualizado.
+Per concludere serve almeno un risultato e, con i playoff, la finale giocata.|To end it you need at least one result and, with playoffs, the final played.|Para terminar hace falta al menos un resultado y, con playoffs, la final jugada.|Para encerrar é preciso pelo menos um resultado e, com playoffs, a final jogada.
+Data di inizio (facoltativa)|Start date (optional)|Fecha de inicio (opcional)|Data de início (opcional)
+Rinnova il torneo|Renew the tournament|Renovar el torneo|Renovar o torneio
+Riapri per correggere|Reopen to correct|Reabrir para corregir|Reabrir para corrigir
+Iniziare una nuova edizione? La classifica riparte da zero e quella attuale va nell’albo d’oro.|Start a new edition? Standings restart from zero and the current ones go to the hall of fame.|¿Empezar una nueva edición? La clasificación vuelve a cero y la actual va al palmarés.|Começar uma nova edição? A classificação volta a zero e a atual vai para a galeria de campeões.
+Nuova edizione iniziata|New edition started|Nueva edición iniciada|Nova edição iniciada
+Torneo non rinnovato.|Tournament not renewed.|Torneo no renovado.|Torneio não renovado.
+Classifica e risultati|Standings and results|Clasificación y resultados|Classificação e resultados
+Dati del torneo|Tournament details|Datos del torneo|Dados do torneio
+Modifica nome, premio e regolamento|Edit name, prize and rules|Editar nombre, premio y reglamento|Editar nome, prêmio e regulamento
+Elimina torneo|Delete tournament|Eliminar torneo|Excluir torneio
+Profilo privato|Private profile|Perfil privado|Perfil privado
+ha chiesto di giocare nel tuo torneo|asked to play in your tournament|ha pedido jugar en tu torneo|pediu para jogar no seu torneio
+ha accettato la tua iscrizione al torneo|accepted you into the tournament|ha aceptado tu inscripción en el torneo|aceitou sua inscrição no torneio
+non ha accettato la tua iscrizione al torneo|declined your tournament request|no ha aceptado tu inscripción en el torneo|não aceitou sua inscrição no torneio
+ti ha scelto come amministratore del suo torneo|made you an admin of their tournament|te ha elegido administrador de su torneo|escolheu você como administrador do torneio
+ha dato una coppa 🏆 al tuo torneo|gave your tournament a cup 🏆|ha dado una copa 🏆 a tu torneo|deu uma taça 🏆 ao seu torneio
+Vengono eliminati per sempre profilo, post, storie, messaggi, coppe e i tornei che hai creato, anche per chi vi partecipa. I tornei con un altro amministratore passano a lui.|Your profile, posts, stories, messages, cups and the tournaments you created are deleted forever, also for their players. Tournaments with another admin are handed over to them.|Se eliminan para siempre tu perfil, publicaciones, historias, mensajes, copas y los torneos que creaste, también para quienes participan. Los torneos con otro administrador pasan a él.|Seu perfil, posts, stories, mensagens, taças e os torneios que você criou são excluídos para sempre, também para quem participa. Os torneios com outro administrador passam para ele.
 Accedi|Sign in|Iniciar sesión|Entrar
 Accedi a STADIUM|Sign in to STADIUM|Inicia sesión en STADIUM|Entrar no STADIUM
 Accesso completato|Signed in|Sesión iniciada|Login concluído
@@ -204,7 +306,6 @@ Home|Home|Inicio|Início
 I miei dati|My data|Mis datos|Meus dados
 I miei post|My posts|Mis publicaciones|Meus posts
 I miei tornei|My tournaments|Mis torneos|Meus torneios
-I giocatori possono iscriversi da soli|Players can sign up by themselves|Los jugadores pueden inscribirse solos|Os jogadores podem se inscrever sozinhos
 I punti per la vittoria devono essere almeno quanto quelli per il pareggio.|Points for a win must be at least as many as for a draw.|Los puntos por victoria no pueden ser menos que los del empate.|Os pontos por vitória não podem ser menos que os do empate.
 I tornei possono essere creati solo da maggiorenni.|Only adults can create tournaments.|Solo los mayores de edad pueden crear torneos.|Só maiores de idade podem criar torneios.
 Le dirette sono riservate ai maggiorenni.|Live streams are for adults only.|Los directos son solo para mayores de edad.|As transmissões são só para maiores de idade.
@@ -221,7 +322,6 @@ Il link è scaduto o già usato. Prova ad accedere: se serve potrai richiederne 
 Il mio profilo|My profile|Mi perfil|Meu perfil
 Il post non è più disponibile.|This post is no longer available.|La publicación ya no está disponible.|O post não está mais disponível.
 Il calendario non è ancora pronto.|The schedule is not ready yet.|El calendario aún no está listo.|O calendário ainda não está pronto.
-Il torneo è visibile a tutti gli iscritti. Premi e quote li gestisci tu, fuori da The Stadium, rispettando le regole del tuo Paese.|All members can see the tournament. You handle prizes and fees yourself, outside The Stadium, following your country’s rules.|Todos los usuarios ven el torneo. Los premios y cuotas los gestionas tú, fuera de The Stadium, según las normas de tu país.|Todos os usuários veem o torneio. Prêmios e taxas são por sua conta, fora do The Stadium, conforme as regras do seu país.
 Il tuo account è sospeso|Your account is suspended|Tu cuenta está suspendida|Sua conta está suspensa
 Il tuo account è sospeso: non puoi pubblicare.|Your account is suspended: you cannot post.|Tu cuenta está suspendida: no puedes publicar.|Sua conta está suspensa: você não pode publicar.
 Il tuo account è stato sospeso.|Your account has been suspended.|Tu cuenta ha sido suspendida.|Sua conta foi suspensa.
@@ -521,7 +621,6 @@ Utenti bloccati|Blocked users|Usuarios bloqueados|Usuários bloqueados
 Vai in diretta|Go live|Emitir en directo|Entrar ao vivo
 Valori non accettati. Controlla i dati (massimo 32 squadre).|Values not accepted. Check the details (up to 32 teams).|Valores no aceptados. Revisa los datos (máximo 32 equipos).|Valores não aceitos. Verifique os dados (máximo 32 times).
 Vedi profilo|View profile|Ver perfil|Ver perfil
-Vengono eliminati per sempre profilo, post, storie, messaggi, coppe e i tornei che hai creato, anche per chi vi partecipa.|Your profile, posts, stories, messages, cups and the tournaments you created are deleted forever, also for their participants.|Se eliminan para siempre perfil, publicaciones, historias, mensajes, copas y los torneos que creaste, también para quienes participan.|São excluídos para sempre perfil, posts, stories, mensagens, taças e os torneios que você criou, também para quem participa.
 Violazione di diritti d’autore|Copyright infringement|Infracción de derechos de autor|Violação de direitos autorais
 Violenza o minacce|Violence or threats|Violencia o amenazas|Violência ou ameaças
 Voto registrato|Vote saved|Voto guardado|Voto registrado
@@ -565,6 +664,17 @@ Coppe ricevute: {0}|Cups received: {0}|Copas recibidas: {0}|Taças recebidas: {0
 Commenta ({0})|Comment ({0})|Comentar ({0})|Comentar ({0})
 Post ({0})|Posts ({0})|Publicaciones ({0})|Posts ({0})
 Fino al {0}|Until {0}|Hasta el {0}|Até {0}
+• Edizione {0} • Concluso: ha vinto {1}|• Edition {0} • Ended: won by {1}|• Edición {0} • Terminado: ganó {1}|• Edição {0} • Encerrado: venceu {1}
+• Concluso: ha vinto {0}|• Ended: won by {0}|• Terminado: ganó {0}|• Encerrado: venceu {0}
+• Edizione {0}|• Edition {0}|• Edición {0}|• Edição {0}
+Edizione {0}|Edition {0}|Edición {0}|Edição {0}
+Spareggio: {0}|Tie-break: {0}|Desempate: {0}|Desempate: {0}
+Le prime {0}|Top {0}|Los {0} primeros|Os {0} primeiros
+Partite di campionato ancora da giocare: {0}|League matches still to be played: {0}|Partidos de liga por jugar: {0}|Partidas do campeonato por jogar: {0}
+Rinnovandolo inizia l’edizione {0}: restano squadre, giocatori, amministratori e coppe ricevute. Classifica e risultati di oggi vanno nell’albo d’oro.|Renewing starts edition {0}: teams, players, admins and cups received stay. Today’s standings and results go to the hall of fame.|Al renovarlo empieza la edición {0}: se mantienen equipos, jugadores, administradores y copas recibidas. La clasificación y los resultados actuales van al palmarés.|Ao renovar começa a edição {0}: times, jogadores, administradores e taças recebidas permanecem. A classificação e os resultados atuais vão para a galeria de campeões.
+Eliminare «{0}» con squadre, risultati, albo d’oro e coppe ricevute? Non si può annullare.|Delete “{0}” with its teams, results, hall of fame and cups received? This can’t be undone.|¿Eliminar «{0}» con equipos, resultados, palmarés y copas recibidas? No se puede deshacer.|Excluir “{0}” com times, resultados, galeria de campeões e taças recebidas? Não é possível desfazer.
+{0} squadre • {1} giocatori • 🎁 {2}|{0} teams • {1} players • 🎁 {2}|{0} equipos • {1} jugadores • 🎁 {2}|{0} times • {1} jogadores • 🎁 {2}
+{0} giocatore|{0} player|{0} jugador|{0} jogador
 Giornata {0}|Round {0}|Jornada {0}|Rodada {0}
 {0} squadre • {1} giocatori|{0} teams • {1} players|{0} equipos • {1} jugadores|{0} times • {1} jogadores
 {0} squadre • {1} giocatori • 🏆 {2}|{0} teams • {1} players • 🏆 {2}|{0} equipos • {1} jugadores • 🏆 {2}|{0} times • {1} jogadores • 🏆 {2}

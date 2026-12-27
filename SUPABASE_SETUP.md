@@ -37,12 +37,15 @@ La migrazione crea:
 | `messages` | mittente e destinatario | verso chi accetta messaggi, mai tra maggiorenni e minorenni, massimo 20 al minuto |
 | `follows` | le proprie relazioni (degli altri solo i numeri) | verso profili pubblici |
 | `live_streams` | autore; utenti registrati se attiva e di un profilo pubblico | autore maggiorenne |
-| `tournaments`, `tournament_teams`, `tournament_matches` | utenti registrati | organizzatore maggiorenne |
-| `tournament_players` | utenti registrati | iscrizione propria; rimozione anche dall'organizzatore |
+| `tournaments`, `tournament_teams`, `tournament_matches` | utenti registrati | organizzatore maggiorenne e amministratori; torneo concluso bloccato finché non si riapre o rinnova |
+| `tournament_admins` | utenti registrati | l'organizzatore con `add_tournament_admin()`, al massimo 2 oltre a lui |
+| `tournament_requests` | la propria; gli amministratori con `join_requests()` | `request_join()`; risposta con `answer_request()` |
+| `tournament_players` | utenti registrati | solo dopo l'accettazione; uscita propria o rimozione degli amministratori |
+| `tournament_seasons` | utenti registrati | `renew_tournament()`: edizioni concluse, senza dati personali |
 | `match_votes` | solo il proprio voto; totali da `mvp_votes()` | solo tramite `vote_mvp()` |
 | `notifications` | destinatario | create dal database; il destinatario le segna lette o le elimina |
 | `venues` | utenti registrati, solo tramite `list_venues()` | proposta di un utente (5 al giorno); eliminazione degli amministratori |
-| `cups` | nessuno; totali da `cup_totals()` e `list_venues()` | solo tramite `give_cup()`: 3 al giorno, a mezzanotte nel fuso dell'utente, non cumulabili |
+| `cups` | nessuno; totali da `cup_totals()` e `list_venues()` | solo tramite `give_cup()`: 3 al giorno (post, utenti, campi, tornei), a mezzanotte nel fuso dell'utente, non cumulabili |
 | `cup_zones` | nessuno | solo tramite `set_time_zone()`, un cambio ogni 24 ore |
 | `country_rules` | tutti | dashboard: età minima diversa da 16 e chiusura delle iscrizioni (`is_open = false`) per Paese |
 | `post_views` | solo l'utente a cui si riferisce | `mark_seen()`; chi si oppone alla personalizzazione: `profile_private.personal_feed = false` dalla dashboard |
