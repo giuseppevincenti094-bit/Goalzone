@@ -45,3 +45,9 @@ test('tornei: calendario completo e classifica corretta', async () => {
     [match(1, 2, 2, 0), match(2, 3, 1, 1), match(1, 3, null, null)], 3, 1);
   assert.deepEqual(table.map(row => [row.name, row.points, row.played]), [['A', 3, 1], ['C', 1, 1], ['B', 1, 2]]);
 });
+
+test('l’anteprima dei link usa un’immagine esistente', () => {
+  const page = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const image = page.match(/og:image" content="https:\/\/thestadium\.live\/([^"]+)"/)[1];
+  assert.ok(readFileSync(new URL(`../${image}`, import.meta.url)).length > 1000);
+});
