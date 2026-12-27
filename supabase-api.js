@@ -442,7 +442,86 @@ globalThis.createStadiumApi = function(client){
   const addComment = (postId, text) =>
     run(client.from('post_comments').insert({post_id:postId, text}), 'Impossibile pubblicare il commento.');
 
+  // ---- Tornei ----
+
+  const cupErrors = {'23505':'Esiste già: usa un nome o una giornata diversa.', '23514':'Valori non accettati. Controlla i dati (massimo 32 squadre).',
+    '23503':'La squadra ha partite in calendario: elimina prima quelle.'};
+  async function runCup(request, fallback, messages = {}){
+    const {data, error} = await request;
+    const message = {...cupErrors, ...messages}[error?.code];
+    if(message) throw Object.assign(new Error(message, {cause:error}), {code:error.code});
+    if(error) fail(error, fallback);
+    return data;
+  }
+
+  async function listTournaments(text){
+    const id = await currentUserId();
+    let query = client.from('tournaments').select('id,name,sport,city,country,prize,owner_id,teams:tournament_teams(count),players:tournament_players(count)');
+    for(const word of text.replace(/[^\p{L}\p{N}\p{M}\s-]/gu, ' ').split(/\s+/).filter(Boolean).slice(0, 5)) query = query.ilike('name', `%${word}%`);
+    const [rows, joined] = await Promise.all([
+      runCup(query.order('created_at', {ascending:false}).limit(100), 'Impossibile caricare i tornei.'),
+      runCup(client.from('tournament_players').select('tournament_id').eq('user_id', id), 'Impossibile caricare i tornei.')
+    ]);
+    const playing = new Set(joined.map(row => row.tournament_id));
+    return rows.map(row => ({...row, teams:row.teams[0].count, players:row.players[0].count, mine:row.owner_id === id || playing.has(row.id)}));
+  }
+
+  async function getTournament(id){
+    const message = 'Impossibile caricare il torneo.';
+    const of = (table, columns) => client.from(table).select(columns).eq('tournament_id', id);
+    const [cup, teams, players, matches, votes, own] = await Promise.all([
+      runCup(client.from('tournaments').select(`*,owner:profiles!tournaments_owner_id_fkey${AUTHOR}`).eq('id', id).maybeSingle(), message),
+      runCup(of('tournament_teams', 'id,name').order('name'), message),
+      runCup(of('tournament_players', `user_id,team_id,person:profiles!tournament_players_user_id_fkey${AUTHOR}`).order('created_at'), message),
+      runCup(of('tournament_matches', 'id,round,home_team,away_team,played_at,venue,home_score,away_score').order('round').order('played_at').order('id'), message),
+      runCup(client.rpc('mvp_votes', {p_tournament:id}), message),
+      runCup(of('match_votes', 'match_id,player_id'), message)
+    ]);
+    return cup && {...cup, teams, players, matches:matches.map(match => ({...match,
+      votes:votes.filter(vote => vote.match_id === match.id), myVote:own.find(vote => vote.match_id === match.id)?.player_id}))};
+  }
+
+  async function saveTournament(id, values){
+    const table = client.from('tournaments');
+    const row = await runCup((id ? table.update(values).eq('id', id) : table.insert(values)).select('id').single(),
+      'Torneo non salvato. Riprova.', {'42501':'I tornei possono essere creati solo da maggiorenni.'});
+    return row.id;
+  }
+  const deleteTournament = id => runCup(client.from('tournaments').delete().eq('id', id), 'Torneo non eliminato.');
+  const addTeams = (id, names) => runCup(client.from('tournament_teams').insert(names.map(name => ({tournament_id:id, name}))),
+    'Squadre non aggiunte.', {'23505':'C’è già una squadra con questo nome.', '23514':'Puoi avere al massimo 32 squadre.'});
+  const deleteTeam = id => runCup(client.from('tournament_teams').delete().eq('id', id), 'Squadra non eliminata.');
+  const joinTeam = (id, team) => runCup(client.from('tournament_players').insert({tournament_id:id, team_id:team}),
+    'Iscrizione non riuscita.', {'23505':'Sei già in una squadra di questo torneo.', '42501':'Le iscrizioni a questo torneo sono chiuse.'});
+  const removePlayer = (id, user) => runCup(client.from('tournament_players').delete().eq('tournament_id', id).eq('user_id', user), 'Giocatore non rimosso.');
+  const addMatches = (id, matches) => runCup(client.from('tournament_matches').insert(matches.map(match => ({
+    tournament_id:id, round:match.round, home_team:match.home, away_team:match.away, played_at:match.playedAt}))), 'Partite non aggiunte.');
+  const updateMatch = (id, values) => runCup(client.from('tournament_matches').update(values).eq('id', id), 'Partita non aggiornata.');
+  const deleteMatch = id => runCup(client.from('tournament_matches').delete().eq('id', id), 'Partita non eliminata.');
+  const voteMvp = (match, player) => runCup(client.rpc('vote_mvp', {p_match:match, p_player:player}), 'Voto non registrato.');
+
+  // ---- Notifiche ----
+
+  async function listNotifications(){
+    const rows = await run(client.from('notifications')
+      .select(`id,kind,post_id,actor_id,created_at,read_at,actor:profiles!notifications_actor_id_fkey${AUTHOR},match:tournament_matches(tournament_id)`)
+      .order('created_at', {ascending:false}).limit(50), 'Impossibile caricare le notifiche.');
+    const urls = await signPaths(rows.map(row => row.actor?.avatar_path));
+    return rows.map(row => ({id:row.id, kind:row.kind, postId:row.post_id, tournamentId:row.match?.tournament_id, createdAt:row.created_at,
+      unread:!row.read_at, actor:withAvatar(row.actor, urls)}));
+  }
+  const readNotifications = () => run(client.from('notifications').update({read_at:new Date().toISOString()}).is('read_at', null),
+    'Impossibile segnare le notifiche come lette.');
+
+  // ---- Numeri del sito ----
+
+  const recordVisit = () => run(client.rpc('record_visit'), 'Visita non registrata.');
+  const isAdmin = () => run(client.rpc('is_admin'), 'Impossibile controllare i permessi.');
+  const siteStats = () => run(client.rpc('site_stats'), 'Impossibile caricare i numeri del sito.');
+
   return {
+    listTournaments, getTournament, saveTournament, deleteTournament, addTeams, deleteTeam, joinTeam, removePlayer, addMatches, updateMatch, deleteMatch, voteMvp,
+    listNotifications, readNotifications, recordVisit, isAdmin, siteStats,
     client, signUp, signIn, signOut, resendConfirmation, requestPasswordReset, setPassword, loadAccount, updateAccount,
     listPosts, listPostsBy, searchProfiles, checkFile, savePost, deletePost, setLike, addComment,
     parseLiveLink, listLives, startLive, endLives, getProfile, followInfo, setFollowing, listFollows, listConversations, listMessages, sendMessage, canMessage, isBlocked, setBlocked,

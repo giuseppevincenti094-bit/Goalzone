@@ -329,3 +329,103 @@ test('dirette: solo maggiorenni, solo YouTube o Twitch, una alla volta', async (
   await as(ANNA, 'update live_streams set ended_at = now()');
   assert.equal(await count(CARLA), 0);
 });
+
+test('tornei: gestione solo all’organizzatore maggiorenne, iscrizione e voto personali', async () => {
+  const minor = '00000000-0000-4000-8000-0000000000e3';
+  const create = user => as(user, "insert into tournaments (name, sport) values ('Coppa Prova', 'calcio') returning id");
+  await denied(create(minor));
+  await denied(create(null));
+  await denied(as(CARLA, "insert into tournaments (owner_id, name, sport) values ($1, 'Falso', 'calcio')", [ANNA]));
+  const cup = (await create(ANNA)).rows[0].id;
+  const addTeam = async (user, name) =>
+    (await as(user, 'insert into tournament_teams (tournament_id, name) values ($1, $2) returning id', [cup, name])).rows[0].id;
+  const lions = await addTeam(ANNA, 'Leoni');
+  const hawks = await addTeam(ANNA, 'Falchi');
+  await denied(addTeam(CARLA, 'Intrusi'));
+  await denied(addTeam(ANNA, ' leoni '), '23505');
+  const match = (await as(ANNA, `insert into tournament_matches (tournament_id, round, home_team, away_team)
+    values ($1, 1, $2, $3) returning id`, [cup, lions, hawks])).rows[0].id;
+  assert.equal((await as(CARLA, 'select 1 from tournament_matches')).rows.length, 1);
+  assert.equal((await as(CARLA, 'update tournament_matches set home_score = 9, away_score = 0')).affectedRows, 0);
+  assert.equal((await as(CARLA, 'update tournaments set name = $1', ['Rubato'])).affectedRows, 0);
+  assert.equal((await as(CARLA, 'delete from tournaments')).affectedRows, 0);
+  await denied(as(null, 'select 1 from tournaments'));
+
+  const join = (user, team) => as(user, 'insert into tournament_players (tournament_id, team_id) values ($1, $2)', [cup, team]);
+  await denied(as(ANNA, 'insert into tournament_players (tournament_id, team_id, user_id) values ($1, $2, $3)', [cup, lions, CARLA]));
+  await join(CARLA, lions);
+  await denied(join(CARLA, hawks), '23505');
+  await join(minor, hawks);
+  await as(ANNA, 'update tournaments set join_open = false');
+  await denied(join(BRUNO, hawks));
+
+  const vote = (user, player) => as(user, 'select vote_mvp($1, $2)', [match, player]);
+  await denied(vote(CARLA, minor), '42501'); // partita non ancora giocata
+  await denied(as(ANNA, 'update tournament_matches set home_score = 1'), '23514');
+  await as(ANNA, 'update tournament_matches set home_score = 2, away_score = 1');
+  await vote(CARLA, minor);
+  await vote(CARLA, minor); // cambiare o ripetere il voto non lo raddoppia
+  await denied(vote(CARLA, CARLA));
+  await denied(vote(BRUNO, CARLA));
+  await denied(as(CARLA, `insert into match_votes values ($1, $2, $3, $4)`, [cup, match, CARLA, minor]));
+  assert.deepEqual((await as(BRUNO, 'select votes from mvp_votes($1)', [cup])).rows, [{ votes: 1 }]);
+  assert.equal((await as(ANNA, 'select 1 from match_votes')).rows.length, 0);
+
+  // Il risultato avvisa i giocatori delle due squadre, una volta sola.
+  await as(ANNA, 'update tournament_matches set home_score = 3, away_score = 1');
+  assert.equal((await as(CARLA, "select 1 from notifications where kind = 'result'")).rows.length, 1);
+  assert.equal((await as(minor, "select 1 from notifications where kind = 'result'")).rows.length, 1);
+
+  await denied(as(ANNA, 'delete from tournament_teams where id = $1', [lions]), '23503');
+  await as(CARLA, 'delete from tournament_players where user_id = $1', [CARLA]);
+  assert.equal((await as(BRUNO, 'select 1 from mvp_votes($1)', [cup])).rows.length, 0);
+  await as(ANNA, 'delete from tournaments where id = $1', [cup]);
+  assert.equal((await db.query('select 1 from tournament_teams')).rows.length, 0);
+});
+
+test('tornei: al massimo 32 squadre', async () => {
+  const cup = (await as(ANNA, "insert into tournaments (name, sport) values ('Grande', 'basket') returning id")).rows[0].id;
+  const add = n => as(ANNA, `insert into tournament_teams (tournament_id, name)
+    select $1, 'Squadra ' || g from generate_series(1, ${n}) g`, [cup]);
+  await denied(add(33), '23514');
+  await add(32);
+  await as(ANNA, 'delete from tournaments');
+});
+
+test('notifiche: create dal database, private, senza doppioni e senza bloccati', async () => {
+  await db.query('delete from notifications');
+  const mine = async user => (await as(user, 'select kind from notifications order by kind')).rows.map(row => row.kind);
+  const like = user => as(user, 'insert into post_likes (post_id) values ($1)', [post(1)]);
+  const unlike = user => as(user, 'delete from post_likes where post_id = $1 and user_id = $2', [post(1), user]);
+  await unlike(CARLA); await unlike(ANNA);
+  await like(CARLA); await unlike(CARLA); await like(CARLA);
+  await like(ANNA);
+  await as(CARLA, "insert into post_comments (post_id, text) values ($1, 'Bravo')", [post(1)]);
+  await as(CARLA, 'insert into follows (followed_id) values ($1)', [ANNA]);
+  assert.deepEqual(await mine(ANNA), ['comment', 'follow', 'like']);
+  assert.deepEqual(await mine(CARLA), []);
+  await denied(as(CARLA, "insert into notifications (user_id, kind) values ($1, 'like')", [ANNA]));
+  await denied(as(CARLA, "select notify_user($1, 'like', null, null)", [ANNA]));
+  await denied(as(ANNA, "update notifications set kind = 'like'"));
+  assert.equal((await as(CARLA, 'update notifications set read_at = now()')).affectedRows, 0);
+  assert.equal((await as(ANNA, 'update notifications set read_at = now()')).affectedRows, 3);
+  await as(ANNA, 'insert into user_blocks (blocked_id) values ($1)', [CARLA]);
+  await db.query('delete from notifications');
+  await unlike(CARLA); await like(CARLA).catch(() => {});
+  assert.deepEqual(await mine(ANNA), []);
+  await as(ANNA, 'delete from user_blocks');
+});
+
+test('numeri del sito: solo amministratori, solo totali', async () => {
+  await as(ANNA, 'select record_visit()');
+  await as(ANNA, 'select record_visit()');
+  await denied(as(null, 'select record_visit()'));
+  await denied(as(ANNA, 'select site_stats()'));
+  await denied(as(ANNA, 'select 1 from activity_days'));
+  await denied(as(ANNA, 'insert into app_admins values ($1)', [ANNA]));
+  await db.query('insert into app_admins values ($1)', [ANNA]);
+  const { rows: [stats] } = await as(ANNA, `select (s->>'active1')::int as active, (s->>'returnBase')::int as base,
+    jsonb_array_length(s->'days') as days from (select site_stats() as s) x`);
+  assert.deepEqual(stats, { active: 1, base: 0, days: 14 });
+  assert.equal((await as(CARLA, 'select is_admin() as a')).rows[0].a, false);
+});

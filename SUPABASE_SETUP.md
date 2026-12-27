@@ -37,6 +37,11 @@ La migrazione crea:
 | `messages` | mittente e destinatario | verso chi accetta messaggi, mai tra maggiorenni e minorenni, massimo 20 al minuto |
 | `follows` | le proprie relazioni (degli altri solo i numeri) | verso profili pubblici |
 | `live_streams` | autore; utenti registrati se attiva e di un profilo pubblico | autore maggiorenne |
+| `tournaments`, `tournament_teams`, `tournament_matches` | utenti registrati | organizzatore maggiorenne |
+| `tournament_players` | utenti registrati | iscrizione propria; rimozione anche dall'organizzatore |
+| `match_votes` | solo il proprio voto; totali da `mvp_votes()` | solo tramite `vote_mvp()` |
+| `notifications` | destinatario | create dal database; il destinatario le segna lette o le elimina |
+| `activity_days`, `app_admins` | nessuno; totali da `site_stats()` solo per gli amministratori | `record_visit()`; amministratori solo dalla dashboard |
 | `user_blocks` | chi ha bloccato | chi blocca |
 | bucket privato `post-media` (50 MB per file) | proprietario del file e chi può vedere il post, la storia o la foto profilo | nella propria cartella |
 

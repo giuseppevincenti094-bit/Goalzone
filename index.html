@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>STADIUM — Global Multi-Sport Tournament OS</title>
+<title>The Stadium — La community dello sport</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=Cinzel:wght@600;700;800;900&family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
@@ -423,7 +423,23 @@ button{cursor:pointer}
 /* Google vieta gli annunci nelle schermate di messaggi privati. */
 .in-messages .google-ad{display:none!important}
 /* Sezioni con dati dimostrativi, nascoste finché non esiste la funzione reale. */
-[data-demo]{display:none!important}
+[data-demo],[hidden]{display:none!important}
+.cup-title{font-size:13px;margin:16px 0 8px}
+.cup-card{display:flex;align-items:center;gap:12px;width:100%;padding:12px;margin-bottom:10px;text-align:left;color:var(--text);cursor:pointer;font:inherit}
+.cup-icon{width:46px;height:46px;flex-shrink:0;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,#f9e29d,var(--gold));font-size:23px}
+.cup-main{flex:1;min-width:0;overflow-wrap:anywhere}.cup-main b{display:block;font-size:15px}.cup-main span{display:block;font-size:12px;color:var(--muted);margin-top:3px}
+.cup-banner{display:flex;align-items:center;gap:12px;margin-top:12px}.cup-main .cup-sponsor{color:var(--gold-deep);font-weight:800}
+.cup-form{display:grid;gap:12px}.cup-form .signup-field,.cup-match .signup-field{font-size:11px;text-transform:none}
+.cup-form input:not([type=checkbox]),.cup-form select,.cup-form textarea,.cup-match select{width:100%;min-width:0;font:inherit;font-size:16px;padding:10px;border:1px solid var(--border);border-radius:11px;background:var(--surface-2);color:var(--text)}
+.cup-two{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end}.cup-two>*{min-width:0}
+.cup-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.cup-actions:empty{display:none}.cup-check{font-size:13px}.cup-error{color:var(--live);font-size:12px}.cup-error:empty{display:none}
+.cup-note{font-size:12px;line-height:1.5;color:var(--muted);margin:4px 0}.cup-text{font-size:14px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;margin-bottom:10px}
+.cup-scroll{overflow-x:auto}.cup-table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}.cup-table th,.cup-table td{padding:9px 5px;text-align:center;border-bottom:1px solid var(--border)}.cup-table th{color:var(--muted);font-size:11px;white-space:nowrap}.cup-table th:nth-child(2),.cup-table td:nth-child(2){text-align:left;width:99%;overflow-wrap:anywhere}.cup-table .mine{background:var(--gold-soft)}
+.cup-match{padding:12px 0;border-top:1px solid var(--border);margin-top:10px}.cup-line{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;font-size:14px;overflow-wrap:anywhere}.cup-line>:last-child{text-align:right}.cup-line>b:nth-child(2){font-size:17px;white-space:nowrap}
+.cup-match details,.cup-form{margin-top:6px}.tournaments-section summary{cursor:pointer;font-size:13px;padding:8px 0;color:var(--gold-deep);font-weight:800}
+.cup-player{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:40px;font-size:13px}.cup-link{border:none;background:none;color:var(--text);font:inherit;text-decoration:underline;cursor:pointer;padding:6px 0;text-align:left}
+.tournaments-section .sec-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.stats-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.stats-days{display:grid;gap:5px;font-size:12px}.stats-days div{display:grid;grid-template-columns:44px 1fr 28px 78px;gap:8px;align-items:center}.stats-days i{height:10px;border-radius:0 4px 4px 0;background:var(--gold);min-width:1px}.stats-days small{color:var(--muted)}
 .quick-actions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 12px}
 .story-name{display:block;font-size:12px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .story-meta{display:block;font-size:10px;font-weight:600;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
@@ -1538,11 +1554,11 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
         <strong id="pointsAvailableHeader">3/3</strong>
         <span>POINTS</span>
       </button>
-      <button class="icon-btn" onclick="openTournamentDirectory()" title="Elenco Tornei">
+      <button class="icon-btn" onclick="goTab('my-tournaments')" title="Tornei" aria-label="Tornei">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="6" height="5" rx="1"/><rect x="15" y="4" width="6" height="5" rx="1"/><rect x="9" y="15" width="6" height="5" rx="1"/><path d="M6 9v3h12V9M12 12v3"/></svg>
       </button>
       <button class="icon-btn" onclick="openNotifications()" title="Notifiche">
-        <span class="notif-dot"></span>
+        <span class="notif-dot" hidden></span>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg>
       </button>
       <button class="icon-btn" onclick="openStoriesDrawer()" title="Storie Live">
@@ -1575,7 +1591,7 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
       <div id="storiesLeft" class="stories-vertical"></div>
     </div>
 
-    <div class="card mini-card stadium-card stadium-card--featured">
+    <div data-demo class="card mini-card stadium-card stadium-card--featured">
       <div class="rail-head" style="margin-bottom:8px">
         <div class="rail-title">Active Circuit</div>
         <span id="sideSportIco" style="font-size:18px">🏀</span>
@@ -1714,105 +1730,13 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
             </button>
           </div>
         </div>
-        <button onclick="toast('Impostazioni account')"><span>⚙️ Impostazioni account</span><span>›</span></button>
+        <button id="statsButton" onclick="openStats()" hidden><span>📊 Numeri del sito</span><span>›</span></button>
         <button onclick="logoutAccount()"><span>🚪 Esci</span><span>›</span></button>
       </div>
     </section>
 
     <section id="tournamentsSection" class="tournaments-section">
-      <div class="tournament-toolbar">
-        <div>
-          <div class="sec-title">I tuoi tornei</div>
-          <div class="sec-sub" style="margin-top:5px">GESTIONE COMPLETA</div>
-        </div>
-        <select id="managementSport" onchange="renderMyTournaments(this.value);applySport(this.value)" aria-label="Sport preferito">
-          <option value="basket">Basket</option>
-          <option value="calcio">Calcio</option>
-          <option value="rugby">Rugby</option>
-          <option value="baseball">Baseball</option>
-          <option value="cricket">Cricket</option>
-          <option value="hockey">Hockey</option>
-          <option value="tennis">Tennis</option>
-        </select>
-        <select id="footballFormatControl" onchange="setFootballFormat(this.value)" aria-label="Formato torneo calcio" style="display:none">
-          <option value="5">Calcio a 5</option>
-          <option value="7">Calcio a 7</option>
-          <option value="11" selected>Calcio a 11</option>
-        </select>
-      </div>
-
-      <div class="tournament-banner">
-        <div class="tournament-identity">
-          <div class="tournament-logo" id="tournamentLogo">🏀</div>
-          <div>
-            <div class="tournament-name" id="tournamentName">Stadium Serie A Basket</div>
-            <div class="tournament-status">
-              <span class="status-chip live">LIVE</span>
-              <span class="status-chip" id="tournamentSeason">Stagione 2026/27</span>
-              <span class="status-chip">Categoria Open</span>
-              <span id="tournamentFootballFormat" class="football-format-badge" style="display:none"></span>
-            </div>
-            <div class="tournament-inline-metrics">
-              <span class="tournament-metric points">🏆 <strong id="tournamentNamePoints">0</strong> punti</span>
-              <span class="tournament-metric">👥 <strong id="tournamentNameSupporters">0</strong> sostenitori</span>
-            </div>
-          </div>
-        </div>
-        <button class="btn-gold" onclick="openTournamentAdmin()">Gestisci</button>
-      </div>
-
-      <div class="tournament-tabs">
-        <button class="tournament-tab on" onclick="selectTournamentTab(this,'overview')">Panoramica</button>
-        <button class="tournament-tab" onclick="selectTournamentTab(this,'standings')">Classifica</button>
-        <button class="tournament-tab" onclick="selectTournamentTab(this,'calendar')">Calendario</button>
-        <button class="tournament-tab" onclick="selectTournamentTab(this,'teams')">Squadre</button>
-        <button class="tournament-tab" onclick="selectTournamentTab(this,'stats')">Statistiche</button>
-        <button class="tournament-tab" onclick="selectTournamentTab(this,'rules')">Regolamento</button>
-      </div>
-
-      <div id="tournamentContent">
-        <div class="overview-cards">
-          <div class="overview-card"><b id="overviewTeams">12</b><span>Squadre</span></div>
-          <div class="overview-card"><b id="overviewMatches">132</b><span>Partite</span></div>
-          <div class="overview-card"><b id="overviewPlayed">18</b><span>Giocate</span></div>
-          <div class="overview-card"><b id="overviewRemaining">114</b><span>Da giocare</span></div>
-        </div>
-
-        <div class="card next-match" style="margin-top:12px">
-          <div class="match-teams">
-            <div class="team-crest" id="nextTeamIcon">🏀</div>
-            <div><b style="font-size:12px">Stadium Lions</b><span style="display:block;font-size:9px;color:var(--muted)">La tua squadra</span></div>
-          </div>
-          <div class="match-info">
-            <span>PROSSIMA PARTITA</span>
-            <b id="nextMatchScore">VS Falcons</b>
-            <span id="nextMatchDate">Sab 22 • 18:30 • Arena Centrale</span>
-          </div>
-          <div class="team-crest" id="opponentIcon">🦅</div>
-        </div>
-
-        <div class="management-grid">
-          <div class="card" style="padding:14px">
-            <div class="rail-head" style="margin-bottom:6px"><div class="rail-title">Classifica</div><span class="rail-tag">LIVE</span></div>
-            <div id="managementStandings"></div>
-          </div>
-          <div class="card" style="padding:14px">
-            <div class="rail-head" style="margin-bottom:6px"><div class="rail-title">La tua squadra</div><span class="rail-tag" id="teamSizeTag">12 ATLETI</span></div>
-            <div id="managementPlayers"></div>
-          </div>
-        </div>
-
-        <div class="card" style="padding:14px;margin-top:12px">
-          <div class="rail-head" style="margin-bottom:6px"><div class="rail-title">Calendario prossime giornate</div><span class="rail-tag" id="calendarSportTag">BASKET</span></div>
-          <div id="managementCalendar"></div>
-        </div>
-
-        <div class="rank-actions">
-          <button class="btn-gold" onclick="toast('Invito squadra inviato')">Invita squadra</button>
-          <button class="btn-soft" onclick="openMatchLive()">Gestisci partita</button>
-          <button class="btn-soft" onclick="openTournamentShare()">Condividi torneo</button>
-        </div>
-      </div>
+      <div id="tournamentsRoot"></div>
     </section>
 
     <section id="messagesSection" class="messages-section" style="display:none">
@@ -1840,8 +1764,7 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
     <!-- FEED & VIDEO (APERTURA DAL PALLINO FLOT TANTE) -->
     <section id="homeFeedSection" style="display:none">
       <div class="sec-head">
-        <div class="sec-title">Champion Feed & Video Clip</div>
-        <div class="sec-sub" id="feedSportTag">BASKETBALL</div>
+        <div class="sec-title">La community</div>
       </div>
       <div class="quick-actions">
         <button class="btn-soft" onclick="chooseStory()">➕ Aggiungi storia</button>
@@ -1878,43 +1801,6 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
         <button class="search-tab" id="feedFollowedTab" onclick="setFeedFilter('followed')">Seguiti</button>
       </div>
       <div id="publishedPosts"></div>
-      <div class="card feed-card stadium-card">
-        <div class="feed-head">
-          <div class="feed-title">
-            <span>🎵</span>
-            <span id="clipTitle">HIGHLIGHT REEL • FINAL PLAY</span>
-          </div>
-          <div class="feed-views">⚡ <span id="clipViews">142K</span> VIEWS</div>
-        </div>
-
-        <div class="video-stage">
-          <div class="arena-lights"></div>
-          <div class="court-svg" id="clipSportField"></div>
-
-          <button class="play-btn" id="playBtn" onclick="togglePlay()" aria-label="Riproduci clip">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><polygon points="7,4 20,12 7,20"/></svg>
-          </button>
-
-          <div class="video-timeline">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"/></svg>
-            <div class="wave-bars" id="waveBars" aria-hidden="true"></div>
-            <div class="tl-bar"><div class="tl-fill" id="tlFill"></div></div>
-            <span class="tl-time" id="tlTime">0:38</span>
-          </div>
-        </div>
-
-        <div class="feed-actions">
-          <button class="f-act on" id="applaudBtn" onclick="applaudClip()">🤝 <span>APPLAUD (<span id="applaudCount">12.4K</span>)</span></button>
-          <button class="f-act" onclick="openComments()">💬 DISCUSS (382)</button>
-          <button class="f-act" onclick="toast('Bracket ripostato! 🔁')">🔁 REPOST BRACKET</button>
-          <button class="f-act" onclick="shareClip()">↗ SHARE</button>
-        </div>
-
-        <div class="feed-caption" id="clipCaption">
-          Last-second buzzer beater to secure #1 in the regional tournament! 🏆
-          <span class="feed-tags">#STADIUM #BASKETBALL #FINALS</span>
-        </div>
-      </div>
     </section>
 
   </main>
@@ -1959,7 +1845,7 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
       <input id="adSlotTwoImage" type="file" accept="image/*" hidden onchange="handleAdImage(event,2)">
     </div>
 
-    <div class="card mini-card">
+    <div data-demo class="card mini-card">
       <div class="rail-head" style="margin-bottom:10px">
         <div class="rail-title">Top Scorers / Leaders</div>
         <span class="rail-tag">LIVE</span>
@@ -1967,7 +1853,7 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
       <div id="rightLeadersBox" style="display:flex;flex-direction:column;gap:8px"></div>
     </div>
 
-    <div class="card mini-card">
+    <div data-demo class="card mini-card">
       <div class="rail-head" style="margin-bottom:8px">
         <div class="rail-title">Top Tornei Community</div>
         <span class="rail-tag">STADIUM</span>
@@ -1975,7 +1861,7 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
       <div id="tournamentCommunityRanking" style="display:flex;flex-direction:column"></div>
     </div>
 
-    <div class="card mini-card">
+    <div data-demo class="card mini-card">
       <div class="rail-head" style="margin-bottom:8px">
         <div class="rail-title">🔥 Community Tags</div>
       </div>
@@ -1989,7 +1875,7 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
   </aside>
 </div>
 
-<button class="feed-fab" onclick="openChampionFeed()" title="Champion Feed & Video Clip" aria-label="Apri feed e video">
+<button data-demo class="feed-fab" onclick="openChampionFeed()" title="Champion Feed & Video Clip" aria-label="Apri feed e video">
   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
     <rect x="3" y="5" width="18" height="14" rx="3"/>
     <polygon points="10,9 16,12 10,15" fill="currentColor" stroke="none"/>
@@ -2091,103 +1977,6 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
   </div>
 </div>
 
-<!-- TOURNAMENT ADMIN MODAL -->
-<div id="tournamentAdminModal" class="modal">
-  <div class="card" style="width:100%;max-width:560px;max-height:82vh;overflow:auto;padding:16px">
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
-      <div><div style="font-size:14px;font-weight:900">Gestisci torneo</div><div style="font-size:9px;color:var(--muted);font-weight:800;margin-top:3px">Pannello organizzatore</div></div>
-      <button class="btn-soft" style="padding:5px 10px" onclick="closeTournamentAdmin()">✕</button>
-    </div>
-    <div class="admin-tabs">
-      <button class="admin-tab on" onclick="renderAdminPanel('info')">Informazioni</button>
-      <button class="admin-tab" onclick="renderAdminPanel('teams')">Squadre</button>
-      <button class="admin-tab" onclick="renderAdminPanel('matches')">Partite</button>
-      <button class="admin-tab" onclick="renderAdminPanel('admins')">Amministratori</button>
-      <button class="admin-tab" onclick="renderAdminPanel('payments')">Pagamenti</button>
-    </div>
-    <div id="adminPanel"></div>
-  </div>
-</div>
-
-<!-- MATCH LIVE CONTROL MODAL -->
-<div id="matchLiveModal" class="modal">
-  <div class="card" style="width:100%;max-width:620px;max-height:88vh;overflow:auto;padding:16px">
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
-      <div><div style="font-size:14px;font-weight:900">Gestione partita live</div><div id="matchLiveTitle" style="font-size:9px;color:var(--muted);font-weight:800;margin-top:3px">Stadium Lions vs Falcons</div></div>
-      <button class="btn-soft" style="padding:5px 10px" onclick="closeMatchLive()">✕</button>
-    </div>
-
-    <div class="match-live-grid" style="margin-top:12px">
-      <div class="live-scoreboard">
-        <div class="live-score-head">
-          <span id="matchLiveState" class="live-state off"><span class="dot"></span>LIVE OFF</span>
-          <span id="matchLiveClock" class="live-clock">00:00</span>
-        </div>
-        <div class="live-team-score">
-          <div class="live-team-name"><span id="matchHomeIcon">🦁</span><span id="matchHomeName">Stadium Lions</span></div>
-          <div class="score-control"><button onclick="changeMatchScore('home',-1)">−</button><span id="matchHomeScore" class="live-score">0</span><button onclick="changeMatchScore('home',1)">+</button></div>
-        </div>
-        <div class="live-team-score">
-          <div class="live-team-name"><span id="matchAwayIcon">🦅</span><span id="matchAwayName">Falcons</span></div>
-          <div class="score-control"><button onclick="changeMatchScore('away',-1)">−</button><span id="matchAwayScore" class="live-score">0</span><button onclick="changeMatchScore('away',1)">+</button></div>
-        </div>
-        <div class="match-period">
-          <select id="matchPeriod" onchange="recordMatchEvent('Cambio fase',this.value)">
-            <option>1° tempo</option><option>2° tempo</option><option>Supplementari</option><option>Rigori</option>
-          </select>
-          <input id="matchVenue" value="Arena Centrale" aria-label="Campo partita">
-        </div>
-        <div class="event-grid">
-          <button onclick="recordMatchEvent('Gol / punto','Stadium Lions')">⚽/🏀 Punto Lions</button>
-          <button onclick="recordMatchEvent('Gol / punto','Falcons')">⚽/🏀 Punto Falcons</button>
-          <button onclick="recordMatchEvent('Cartellino','Giallo')">🟨 Cartellino</button>
-          <button onclick="recordMatchEvent('Sostituzione','Giocatore')">🔄 Sostituzione</button>
-        </div>
-      </div>
-
-      <div>
-        <div class="rail-head" style="margin-bottom:7px"><div class="rail-title">Live feed</div><span class="rail-tag" id="liveViewerCount">128 spettatori</span></div>
-        <div id="matchLiveFeed" class="live-feed">
-          <div class="live-feed-item"><span class="live-feed-time">00:00</span><span>Partita pronta. Il punteggio verrà pubblicato in tempo reale.</span></div>
-        </div>
-        <div class="live-options">
-          <button id="startMatchLiveBtn" class="btn-gold" onclick="toggleMatchLive()">Avvia live</button>
-          <button class="btn-soft" onclick="recordMatchEvent('Aggiornamento','Commento organizzatore')">Pubblica update</button>
-        </div>
-        <button class="btn-soft" style="width:100%;margin-top:8px" onclick="finishMatch()">Termina partita e conferma risultato</button>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- TOURNAMENT SHARE MODAL -->
-<div id="tournamentShareModal" class="modal">
-  <div class="card" style="width:100%;max-width:520px;max-height:82vh;overflow:auto;padding:16px">
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
-      <div><div style="font-size:14px;font-weight:900">Condividi torneo</div><div style="font-size:9px;color:var(--muted);font-weight:800;margin-top:3px">Pubblica su social e comunità</div></div>
-      <button class="btn-soft" style="padding:5px 10px" onclick="closeTournamentShare()">✕</button>
-    </div>
-    <div class="share-preview" style="margin:12px 0">
-      <h3 id="shareTournamentName">Stadium Serie A Basket</h3>
-      <p id="shareTournamentText">Iscrizioni aperte! Classifica, calendario e prossima partita su STADIUM.</p>
-    </div>
-    <label style="display:block;font-size:9px;color:var(--muted);font-weight:900;text-transform:uppercase;margin-bottom:5px">Messaggio</label>
-    <textarea id="shareTournamentMessage" style="width:100%;min-height:72px;resize:vertical;border:1px solid var(--border);border-radius:12px;padding:10px;background:var(--surface-2);color:var(--text);font-size:11px">Entra nel nostro torneo, controlla la classifica e segui ogni partita su STADIUM!</textarea>
-    <div class="social-grid" style="margin-top:12px">
-      <button class="social-option" onclick="publishTournament('Instagram')"><b>📸</b>Instagram</button>
-      <button class="social-option" onclick="publishTournament('Facebook')"><b>ⓕ</b>Facebook</button>
-      <button class="social-option" onclick="publishTournament('X')"><b>𝕏</b>X / Twitter</button>
-      <button class="social-option" onclick="publishTournament('WhatsApp')"><b>◉</b>WhatsApp</button>
-      <button class="social-option" onclick="publishTournament('Telegram')"><b>➤</b>Telegram</button>
-      <button class="social-option" onclick="publishTournament('TikTok')"><b>♪</b>TikTok</button>
-    </div>
-    <div class="rank-actions">
-      <button class="btn-soft" onclick="copyTournamentLink()">Copia link</button>
-      <button class="btn-gold" onclick="publishTournament('Tutti i social')">Pubblica ovunque</button>
-    </div>
-  </div>
-</div>
-
 <!-- STADIUM POINTS MODAL -->
 <div id="stadiumPointsModal" class="modal">
   <div class="card" style="width:100%;max-width:560px;max-height:82vh;overflow:auto;padding:16px">
@@ -2281,14 +2070,12 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
   </div>
 </div>
 
-<!-- TOURNAMENT DIRECTORY MODAL -->
-<div id="tournamentDirectoryModal" class="modal">
-  <div class="card header-dropdown-panel">
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px">
-      <div><div style="font-size:14px;font-weight:900">Tornei su STADIUM</div><div style="font-size:8.5px;color:var(--muted);margin-top:3px">Tutti i tornei per paese e sport</div></div>
-      <button class="btn-soft" style="padding:5px 10px" onclick="closeTournamentDirectory()">✕</button>
-    </div>
-    <div id="tournamentDirectoryList"></div>
+<!-- NUMERI DEL SITO (solo amministratori) -->
+<div id="statsModal" class="modal">
+  <div class="card" style="width:100%;max-width:520px;max-height:86vh;overflow:auto;padding:16px">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px"><b style="font-size:15px">📊 Numeri del sito</b>
+      <button class="btn-soft" style="padding:5px 10px" onclick="$('#statsModal').classList.remove('open')" aria-label="Chiudi">✕</button></div>
+    <div id="statsContent"></div>
   </div>
 </div>
 
@@ -2726,6 +2513,13 @@ function enterAccount(){
       $('#loginPassword').value = '';
       $('#signupScreen').classList.add('hidden');
       applyRegisteredProfile(account);
+      refreshNotifications();
+      recordVisit();
+      stadiumApi.isAdmin().then(admin => $('#statsButton').hidden = !admin)
+        .catch(error => console.error('Permessi non controllati:', error.cause || error));
+      const cup = new URLSearchParams(location.search).get('torneo');
+      goTab(cup ? 'my-tournaments' : 'home');
+      if(/^[0-9a-f-]{36}$/i.test(cup || '')) openTournaments(cup);
     } finally {
       enteringAccount = null;
     }
@@ -2744,6 +2538,14 @@ function leaveAccount(){
   adsAccountId = null;
   hideGoogleAds();
   closeSponsorBreak();
+  closeNotifications();
+  notifications = [];
+  notificationsRequest++;
+  renderNotifications();
+  clearTournaments();
+  lastVisitDay = '';
+  $('#statsButton').hidden = true;
+  $('#statsModal').classList.remove('open');
   closeGoLive();
   lives = [];
   renderLives();
@@ -3035,107 +2837,6 @@ function scrollTopPage(){ window.scrollTo({top:0,behavior:'smooth'}); }
 /* =========================================================
    RENDER SPORTS + LIVE TOURNAMENTS + LADDER
    ========================================================= */
-function renderSportStrip(){
-  $('#sportStrip').innerHTML = Object.values(SPORTS).map(s => `
-    <button class="sport-btn ${state.sport === s.key ? 'on' : ''}" onclick="applySport('${s.key}')">
-      <span>${s.icon}</span><span>${s.short}</span>
-    </button>
-  `).join('');
-}
-
-function renderLiveTournaments(){
-  $('#liveTournamentsRow').innerHTML = TOURNAMENT_CARDS.map(c => {
-    const sp = SPORTS[c.sport];
-    const active = state.sport === c.sport;
-    return `
-      <button class="live-card ${active ? 'featured' : ''}" onclick="applySport('${c.sport}')">
-        <div class="live-top">
-          <span class="live-sport-ico">${sp.icon}</span>
-          <span class="live-bracket-ico">🏆</span>
-        </div>
-        <div>
-          <div class="live-name">${c.name}</div>
-          <div class="live-event">${c.event}</div>
-          <div class="live-meta">
-            ${c.live ? `<span class="badge-live"><span class="dot"></span>LIVE</span>` : ''}
-            <span class="live-stage">${c.stage}</span>
-          </div>
-        </div>
-      </button>
-    `;
-  }).join('');
-}
-
-function renderLadder(){
-  const sp = SPORTS[state.sport];
-  $('#ladderSportTitle').textContent = sp.name.toUpperCase();
-  $('#ladderPtsHeader').textContent = sp.ptsHeader;
-  $('#ladderGlobalInfo').textContent = sp.globalInfo;
-  $('#activeSportLabel').textContent = sp.name.toUpperCase() + ' CIRCUIT';
-  $('#feedSportTag').textContent = sp.name.toUpperCase();
-
-  $('#ladderList').innerHTML = sp.ladder.map(row => `
-    <div class="ladder-row ${row.top ? 'top1' : ''}">
-      <div class="l-left">
-        <div class="l-medal ${row.medal}">
-          ${row.medal === 'gold' ? '🏆' : row.medal === 'silver' ? '🥈' : row.medal === 'bronze' ? '🥉' : '#' + row.rank}
-        </div>
-        <div class="l-av">${row.init}</div>
-        <div class="l-info">
-          <div class="l-handle">${row.handle}</div>
-          <div class="l-sub">${row.sub}</div>
-        </div>
-      </div>
-      <div class="l-right">
-        <div class="l-pts">${row.pts}<span>PTS</span></div>
-        <div class="l-sport">${row.icon}</div>
-      </div>
-    </div>
-  `).join('');
-}
-
-function renderChampionAndClip(){
-  const sp = SPORTS[state.sport];
-  if($('#champSub')) $('#champSub').textContent = sp.champSub;
-  if($('#champPts')) $('#champPts').textContent = sp.champPts;
-  if($('#champTours')) $('#champTours').textContent = sp.champTours;
-  $('#clipTitle').textContent = sp.clipTitle;
-  $('#clipViews').textContent = sp.clipViews;
-  $('#clipCaption').innerHTML = `${sp.caption} <span class="feed-tags">${sp.tags}</span>`;
-  $('#clipSportField').innerHTML = buildSportField(state.sport,'clip');
-}
-
-function renderSideWidgets(){
-  const sp = SPORTS[state.sport];
-  $('#sideSportIco').textContent = sp.icon;
-  $('#sideCircuitName').textContent = sp.circuit;
-  $('#sideCircuitFormat').textContent = `${sp.event} • ${sp.stage}`;
-  $('#sideCircuitFee').textContent = `Quota €${sp.fee}`;
-  if($('#rightSportTag')) $('#rightSportTag').textContent = sp.short.toUpperCase();
-
-  if($('#rightFormatBox')) $('#rightFormatBox').innerHTML = `
-    <div style="display:flex;justify-content:space-between"><span style="color:var(--muted)">Formato</span><b>${sp.format}</b></div>
-    <div style="display:flex;justify-content:space-between"><span style="color:var(--muted)">Stato</span><span class="badge-live"><span class="dot"></span>LIVE</span></div>
-    <div style="display:flex;justify-content:space-between"><span style="color:var(--muted)">Premio #1</span><b style="color:var(--gold-deep)">3,450 PTS</b></div>
-  `;
-
-  $('#rightLeadersBox').innerHTML = sp.leaders.map((l, i) => `
-    <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border-radius:12px;background:var(--surface-2)">
-      <div style="display:flex;align-items:center;gap:8px;min-width:0">
-        <span style="width:22px;height:22px;border-radius:99px;background:${i===0?'var(--gold)':'var(--surface)'};color:${i===0?'#fff':'var(--muted)'};display:grid;place-items:center;font-size:10px;font-weight:900">${i+1}</span>
-        <div style="min-width:0">
-          <div style="font-size:12px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${l.name}</div>
-          <div style="font-size:10px;color:var(--muted)">${l.team}</div>
-        </div>
-      </div>
-      <div style="text-align:right">
-        <div style="font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:17px;color:var(--gold-deep)">${l.val}</div>
-        <div style="font-size:9px;color:var(--muted);font-weight:800">${l.extra}</div>
-      </div>
-    </div>
-  `).join('');
-}
-
 function setSportAmbient(key){
   if(typeof key === 'string' && Object.prototype.hasOwnProperty.call(SPORTS, key)){
     document.body.dataset.sport = key;
@@ -3143,18 +2844,6 @@ function setSportAmbient(key){
     document.body.removeAttribute('data-sport');
     if(key) console.warn('Sport non riconosciuto per lo sfondo:', key);
   }
-}
-
-function applySport(key){
-  state.sport = key;
-  setSportAmbient(key);
-  if($('#sportStrip')) renderSportStrip();
-  if($('#liveTournamentsRow')) renderLiveTournaments();
-  if($('#ladderList')) renderLadder();
-  else $('#feedSportTag').textContent = SPORTS[key].name.toUpperCase();
-  renderChampionAndClip();
-  renderSideWidgets();
-  toast('Modulo torneo: ' + SPORTS[key].name + ' ' + SPORTS[key].icon);
 }
 
 /* =========================================================
@@ -3257,46 +2946,32 @@ function setSearchFilter(filter){
 
 function renderGlobalSearch(){
   const query = ($('#globalSearchInput')?.value || '').trim().toLowerCase();
-  const tournaments = [
-    {name:'Stadium Serie A Basket',sport:'Basket • 12 squadre',initials:'🏀'},
-    {name:'Stadium Serie A Calcio',sport:'Calcio a 11 • 20 squadre',initials:'⚽'},
-    {name:'Stadium Seven Cup',sport:'Calcio a 7 • 16 squadre',initials:'⚽'},
-    {name:'Stadium Rugby Championship',sport:'Rugby • 10 squadre',initials:'🏉'},
-    {name:'Stadium Premier Slam',sport:'Cricket / Baseball • 8 squadre',initials:'🏏'},
-    {name:'Stadium Ice Cup',sport:'Hockey • 14 squadre',initials:'🏒'},
-    {name:'Stadium Grand Open',sport:'Tennis • 32 iscritti',initials:'🎾'}
-  ];
-
-  const tournamentResults = (globalSearchFilter === 'all' || globalSearchFilter === 'tournaments')
-    ? tournaments.filter(tournament => `${tournament.name} ${tournament.sport}`.toLowerCase().includes(query)).map(tournament => `
-      <button class="search-result" onclick="openSearchedTournament('${tournament.name}')">
-        <span class="search-result-person"><span class="search-result-avatar">${tournament.initials}</span><span><span class="search-result-name">${tournament.name}</span><span class="search-result-meta" style="display:block">${tournament.sport}</span></span></span>
-        <span style="color:var(--gold-deep)">›</span>
-      </button>`).join('')
-    : '';
   const note = text => `<div style="padding:18px;text-align:center;color:var(--muted);font-size:11px">${escapePostHtml(text)}</div>`;
-  const show = users => $('#globalSearchResults').innerHTML = users + tournamentResults || note('Nessun risultato trovato');
   // Le risposte arrivate dopo una ricerca più recente vengono ignorate.
   const request = ++globalSearchRequest;
   clearTimeout(globalSearchTimer);
-  if(globalSearchFilter === 'tournaments' || !currentAccount){
-    show('');
-    return;
-  }
-  $('#globalSearchResults').innerHTML = note('Ricerca utenti…') + tournamentResults;
+  if(!currentAccount) return;
+  $('#globalSearchResults').innerHTML = note('Ricerca…');
   globalSearchTimer = setTimeout(async () => {
     try {
-      const people = await stadiumApi.searchProfiles(query);
+      const [people, tournaments] = await Promise.all([
+        globalSearchFilter === 'tournaments' ? [] : stadiumApi.searchProfiles(query),
+        globalSearchFilter === 'users' ? [] : stadiumApi.listTournaments(query)
+      ]);
       if(request !== globalSearchRequest) return;
-      show(people.map(person => `
+      $('#globalSearchResults').innerHTML = people.map(person => `
       <button class="search-result" onclick="openPerson('${person.id}')">
         ${personRow(person)}
         <span style="color:var(--gold-deep)">›</span>
-      </button>`).join(''));
+      </button>`).join('') + tournaments.slice(0, 20).map(tournament => `
+      <button class="search-result" onclick="openSearchedTournament('${tournament.id}')">
+        <span class="search-result-person"><span class="search-result-avatar">${sportIcon(tournament.sport)}</span><span><span class="search-result-name">${escapePostHtml(tournament.name)}</span><span class="search-result-meta" style="display:block">${escapePostHtml([tournament.city, tournament.teams + ' squadre'].filter(Boolean).join(' • '))}</span></span></span>
+        <span style="color:var(--gold-deep)">›</span>
+      </button>`).join('') || note('Nessun risultato trovato');
     } catch(error) {
       if(request !== globalSearchRequest) return;
-      console.error('Ricerca utenti non riuscita:', error.cause || error);
-      show(note(error.message));
+      console.error('Ricerca non riuscita:', error.cause || error);
+      $('#globalSearchResults').innerHTML = note(error.message);
     }
   }, 250);
 }
@@ -3310,10 +2985,10 @@ function personRow(person){
   return `<span class="search-result-person"><span class="search-result-avatar${person.avatarUrl ? ' has-photo' : ''}">${avatarContent(name, person.avatarUrl)}</span><span><span class="search-result-name">${escapePostHtml(name)}</span><span class="search-result-meta" style="display:block">${escapePostHtml(['@' + person.username, sport, person.role, person.location].filter(Boolean).join(' • '))}</span></span></span>`;
 }
 
-function openSearchedTournament(name){
+function openSearchedTournament(id){
   closeGlobalSearch();
   goTab('my-tournaments');
-  toast(`Torneo aperto: ${name}`);
+  openTournaments(id);
 }
 
 let stadiumAdSlots = JSON.parse(localStorage.getItem('stadium_ad_slots_2') || 'null') || {
@@ -3477,74 +3152,30 @@ function handleAdImage(event,slot){
 }
 
 function openChampionFeed(){
-  document.body.classList.remove('in-messages');
-  const profile = document.getElementById('profileSection');
-  const tournaments = document.getElementById('tournamentsSection');
-  const messages = document.getElementById('messagesSection');
-  const homeFeed = document.getElementById('homeFeedSection');
-  const feed = document.getElementById('homeFeedSection');
-  document.querySelectorAll('.main-col > section').forEach(section => {
-    if(section !== feed) section.style.display = 'none';
-  });
-  if(profile) profile.style.display = 'none';
-  if(tournaments) tournaments.style.display = 'none';
-  if(homeFeed) homeFeed.style.display = 'none';
-  if(messages) messages.style.display = 'none';
-  if(homeFeed) homeFeed.style.display = 'none';
-  if(feed){
-    feed.style.display = 'block';
-    feed.scrollIntoView({behavior:'smooth', block:'start'});
+  goTab('home');
+}
+
+// ---- Notifiche ----
+
+let notifications = [];
+let notificationsRequest = 0;
+
+async function refreshNotifications(){
+  const request = ++notificationsRequest;
+  try {
+    const items = await stadiumApi.listNotifications();
+    if(request !== notificationsRequest || !currentAccount) return;
+    notifications = items;
+    renderNotifications();
+  } catch(error) {
+    console.error('Impossibile caricare le notifiche:', error.cause || error);
   }
-  refreshUserPosts();
-  refreshLives();
-  toast('Champion Feed & Video Clip');
-}
-
-const tournamentDirectory = [
-  {name:'Stadium Serie A Basket',sport:'Basket',city:'Milano',country:'Italia',flag:'🇮🇹',icon:'🏀'},
-  {name:'Stadium Serie A Calcio',sport:'Calcio a 11',city:'Roma',country:'Italia',flag:'🇮🇹',icon:'⚽'},
-  {name:'Stadium Seven Cup',sport:'Calcio a 7',city:'Madrid',country:'Spagna',flag:'🇪🇸',icon:'⚽'},
-  {name:'Stadium Rugby Championship',sport:'Rugby',city:'Londra',country:'Inghilterra',flag:'🏴',icon:'🏉'},
-  {name:'Stadium Premier Slam',sport:'Cricket / Baseball',city:'Dubai',country:'Emirati Arabi',flag:'🇦🇪',icon:'🏏'},
-  {name:'Stadium Ice Cup',sport:'Hockey',city:'Toronto',country:'Canada',flag:'🇨🇦',icon:'🏒'},
-  {name:'Stadium Grand Open',sport:'Tennis',city:'Parigi',country:'Francia',flag:'🇫🇷',icon:'🎾'},
-  {name:'Stadium Global Cup',sport:'Multi-sport',city:'New York',country:'Stati Uniti',flag:'🇺🇸',icon:'🏆'}
-];
-
-const userNotifications = [
-  {initials:'ER',name:'Elena Ross',text:'ti ha inviato un messaggio',time:'2 minuti fa',type:'message',unread:true},
-  {initials:'CW',name:'Chen Wei',text:'ha commentato il tuo post',time:'12 minuti fa',type:'comment',unread:true},
-  {initials:'SF',name:'Sam Foster',text:'ha iniziato a seguirti',time:'35 minuti fa',type:'follow',unread:true},
-  {initials:'MV',name:'Marcus Vance',text:'ha ricevuto 1 STADIUM Point da te',time:'1 ora fa',type:'points',unread:false},
-  {initials:'SL',name:'Stadium Lions',text:'ha pubblicato una nuova partita',time:'2 ore fa',type:'match',unread:false},
-  {initials:'LK',name:'Luca Kim',text:'ha menzionato la tua squadra',time:'Ieri',type:'mention',unread:false}
-];
-
-function openTournamentDirectory(){
-  $('#tournamentDirectoryList').innerHTML = tournamentDirectory.map(tournament => `
-    <button class="dropdown-row" onclick="openDirectoryTournament('${tournament.name}')">
-      <span class="dropdown-row-main">
-        <span class="dropdown-row-icon">${tournament.icon}</span>
-        <span style="min-width:0"><span class="dropdown-row-name">${tournament.name}</span><span class="dropdown-row-meta" style="display:block">${tournament.flag} ${tournament.city}, ${tournament.country} • ${tournament.sport}</span></span>
-      </span>
-      <span style="color:var(--gold-deep)">›</span>
-    </button>`).join('');
-  $('#tournamentDirectoryModal').classList.add('open');
-}
-
-function closeTournamentDirectory(){
-  $('#tournamentDirectoryModal').classList.remove('open');
-}
-
-function openDirectoryTournament(name){
-  closeTournamentDirectory();
-  goTab('my-tournaments');
-  toast(`Torneo selezionato: ${name}`);
 }
 
 function openNotifications(){
   renderNotifications();
   $('#notificationsModal').classList.add('open');
+  if(currentAccount) refreshNotifications();
 }
 
 function closeNotifications(){
@@ -3552,28 +3183,76 @@ function closeNotifications(){
 }
 
 function renderNotifications(){
-  $('#notificationsList').innerHTML = userNotifications.map(notification => `
-    <button class="notification-row" style="width:100%;border-left:none;border-right:none;border-top:none;border-bottom:1px solid var(--border);background:transparent;color:var(--text);text-align:left" onclick="openNotification('${notification.type}')">
-      <span class="notification-avatar">${notification.initials}</span>
-      <span class="notification-copy"><b>${notification.name}</b> ${notification.text}<span class="notification-time" style="display:block">${notification.time}</span></span>
-      ${notification.unread?'<span class="notification-unread"></span>':''}
-    </button>`).join('');
+  const texts = {follow:'ha iniziato a seguirti', like:'ha messo Mi piace al tuo post', comment:'ha commentato il tuo post', result:'ha pubblicato il risultato della tua partita'};
+  $('.notif-dot').hidden = !notifications.some(item => item.unread);
+  $('#notificationsList').innerHTML = notifications.map(item => {
+    const name = item.actor ? personName(item.actor) : 'Un utente';
+    return `<button class="notification-row" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent;color:var(--text);text-align:left" onclick="openNotification('${item.id}')">
+      <span class="notification-avatar${item.actor?.avatarUrl ? ' has-photo' : ''}">${avatarContent(name, item.actor?.avatarUrl)}</span>
+      <span class="notification-copy" style="font-size:12px"><b>${escapePostHtml(name)}</b> ${texts[item.kind]}<span class="notification-time" style="display:block;font-size:10px">${escapePostHtml(formatPostTime(item.createdAt))}</span></span>
+      ${item.unread ? '<span class="notification-unread"></span>' : ''}</button>`;
+  }).join('') || '<div style="padding:18px;text-align:center;color:var(--muted);font-size:12px">Nessuna notifica.</div>';
 }
 
-function openNotification(type){
-  if(type === 'message') goTab('messages');
-  else if(type === 'follow' || type === 'points') goTab('profile');
-  else goTab('home');
+function openNotification(id){
+  const item = notifications.find(entry => entry.id === id);
   closeNotifications();
-  document.querySelector('.notif-dot')?.remove();
+  markNotificationsRead();
+  if(!item) return;
+  if(item.tournamentId){
+    goTab('my-tournaments');
+    openTournaments(item.tournamentId);
+  } else if(item.kind === 'comment') openComments(item.postId);
+  else if(item.actor) openPerson(item.actor.id);
 }
 
-function markNotificationsRead(){
-  userNotifications.forEach(notification => notification.unread=false);
-  renderNotifications();
-  document.querySelector('.notif-dot')?.remove();
-  toast('Notifiche segnate come lette');
+async function markNotificationsRead(){
+  if(!notifications.some(item => item.unread)) return;
+  try {
+    await stadiumApi.readNotifications();
+    notifications.forEach(item => item.unread = false);
+    renderNotifications();
+  } catch(error) {
+    console.error('Notifiche non aggiornate:', error.cause || error);
+    toast(error.message);
+  }
 }
+
+// ---- Visite e numeri del sito ----
+
+let lastVisitDay = '';
+
+function recordVisit(){
+  const today = new Date().toDateString();
+  if(!currentAccount || lastVisitDay === today) return;
+  lastVisitDay = today;
+  stadiumApi.recordVisit().catch(error => {
+    lastVisitDay = '';
+    console.error('Visita non registrata:', error.cause || error);
+  });
+}
+
+async function openStats(){
+  $('#statsModal').classList.add('open');
+  $('#statsContent').textContent = 'Caricamento…';
+  try {
+    const stats = await stadiumApi.siteStats();
+    const share = stats.returnBase ? Math.round(stats.returned / stats.returnBase * 100) + '%' : '—';
+    const cards = [[stats.users, 'Iscritti'], [stats.new7, 'Nuovi in 7 giorni'], [stats.active1, 'Attivi oggi'], [stats.active7, 'Attivi in 7 giorni'],
+      [stats.active30, 'Attivi in 30 giorni'], [share, 'Tornano dopo una settimana'], [stats.tournaments, 'Tornei'], [stats.players, 'Giocatori nei tornei'], [stats.posts7, 'Post in 7 giorni']];
+    const top = Math.max(1, ...stats.days.map(day => day.active));
+    $('#statsContent').innerHTML = `<div class="stats-grid">${cards.map(([value, label]) => `<div class="overview-card"><b>${value}</b><span>${label}</span></div>`).join('')}</div>
+      <h3 class="cup-title">Persone attive, ultimi 14 giorni</h3>
+      <div class="stats-days">${stats.days.map(day => `<div><span>${day.day.slice(8)}/${day.day.slice(5, 7)}</span><i style="width:${day.active / top * 100}%"></i><b>${day.active}</b><small>${day.signups ? `+${day.signups} iscritti` : ''}</small></div>`).join('')}</div>
+      <p class="cup-note">«Attivi» conta le persone, non le visite. «Tornano» considera chi si è iscritto da almeno 7 giorni ed è rientrato dopo una settimana. Il conteggio delle visite parte dal 27 dicembre 2026.</p>`;
+  } catch(error) {
+    console.error('Numeri non caricati:', error.cause || error);
+    $('#statsContent').textContent = error.message;
+  }
+}
+
+document.addEventListener('visibilitychange', () => { if(!document.hidden) recordVisit(); });
+setInterval(() => { if(!document.hidden && currentAccount) refreshNotifications(); }, 60000);
 
 let conversations = [];
 let activeChat = null; // {userId, person, allowed, blocked}
@@ -4054,81 +3733,6 @@ async function removeStory(){
     toast(error.message);
   }
   await refreshStories();
-}
-
-/* =========================================================
-   VIDEO PLAYER + WAVEFORM + ACTIONS
-   ========================================================= */
-function buildWaveform(){
-  const bars = [];
-  const heights = [6,14,10,18,8,16,12,20,9,15,11,19,7,13,17,10,8,16,12,18,9,14,11,15,8];
-  heights.forEach((h, idx) => {
-    bars.push(`<span style="height:${h}px;opacity:${idx < 9 ? 1 : 0.45}"></span>`);
-  });
-  $('#waveBars').innerHTML = bars.join('');
-}
-
-function togglePlay(){
-  state.playing = !state.playing;
-  const btn = $('#playBtn');
-  $('#waveBars').classList.toggle('is-playing',state.playing);
-  if(state.playing){
-    btn.innerHTML = `<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>`;
-    toast('▶ Riproduzione clip HUD avviata');
-    clearInterval(state.playTimer);
-    state.playTimer = setInterval(() => {
-      const fill = $('#tlFill');
-      let w = parseFloat(fill.style.width || '36');
-      w = w >= 100 ? 0 : w + 2;
-      fill.style.width = w + '%';
-    }, 180);
-  } else {
-    btn.innerHTML = `<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><polygon points="7,4 20,12 7,20"/></svg>`;
-    clearInterval(state.playTimer);
-  }
-}
-
-function applaudClip(){
-  const btn = $('#applaudBtn');
-  const span = $('#applaudCount');
-  if(state.applauded){
-    state.applauded = false;
-    state.applaud -= 1;
-    btn.classList.remove('on');
-  } else {
-    state.applauded = true;
-    state.applaud += 1;
-    btn.classList.add('on');
-    toast('🤝 Applauso inviato al campione!');
-  }
-  span.textContent = state.applaud >= 1000 ? (state.applaud / 1000).toFixed(1).replace('.', ',') + 'K' : state.applaud;
-}
-
-async function shareClip(){
-  const sp = SPORTS[state.sport];
-  const text = `${sp.circuit} — ${sp.caption} ${sp.tags}`;
-  if(navigator.share){
-    try {
-      await navigator.share({text});
-    } catch(error) {
-      if(error.name !== 'AbortError'){
-        console.error('Condivisione non riuscita:', error);
-        toast('Impossibile condividere il testo della clip.');
-      }
-    }
-    return;
-  }
-  if(navigator.clipboard?.writeText){
-    try {
-      await navigator.clipboard.writeText(text);
-      toast('Testo della clip copiato. La clip dimostrativa non ha un link pubblico.');
-    } catch(error) {
-      console.error('Impossibile copiare il testo:', error);
-      toast('Impossibile copiare il testo della clip.');
-    }
-    return;
-  }
-  toast('La condivisione non è supportata da questo browser.');
 }
 
 let userPostAttachments = [];
@@ -4641,44 +4245,6 @@ function topUpWallet(){
   toast('Ricarica di €25,00 completata 👑');
 }
 
-const MY_TOURNAMENTS = {
-  basket:{icon:'🏀',sport:'BASKET',name:'Stadium Serie A Basket',opponent:'🦅',next:'VS Falcons',date:'Sab 22 • 18:30 • Arena Centrale',team:['Marcus Vance','Elena Ross','Chen Wei','Sam Foster','Leo Hart','Aiko Tan'],players:'12 ATLETI',teams:12,matches:132,played:18},
-  calcio:{icon:'⚽',sport:'CALCIO',name:'Stadium Serie A Calcio',opponent:'🐺',next:'VS Lupi FC',date:'Dom 23 • 16:00 • Campo Comunale',team:['Marco Bianchi','Elena Ross','Luis Garcia','Noah Smith','Mateo Silva','Andrea Conti'],players:'18 ATLETI',teams:20,matches:380,played:26},
-  rugby:{icon:'🏉',sport:'RUGBY',name:'Stadium Rugby Championship',opponent:'🐂',next:'VS Bulls Club',date:'Sab 22 • 20:15 • Rugby Park',team:['Marcus Vance','Theo Martin','Ana Silva','Jack Wilson','Tom Novak','Leo Hart'],players:'23 ATLETI',teams:10,matches:90,played:14},
-  baseball:{icon:'⚾',sport:'BASEBALL',name:'Stadium Baseball Series',opponent:'🦈',next:'VS Sharks',date:'Dom 23 • 14:30 • Diamond Field',team:['Chen Wei','Sam Foster','Ryan Cole','Aiko Tan','Emma Clark','Noah Smith'],players:'9 ATLETI',teams:8,matches:56,played:12},
-  cricket:{icon:'🏏',sport:'CRICKET',name:'Stadium Premier Slam',opponent:'🦈',next:'VS Sharks',date:'Dom 23 • 14:30 • Cricket Ground',team:['Chen Wei','Sam Foster','Ryan Cole','Aiko Tan','Emma Clark','Noah Smith'],players:'11 ATLETI',teams:8,matches:56,played:12},
-  hockey:{icon:'🏒',sport:'HOCKEY',name:'Stadium Ice Cup',opponent:'🐻',next:'VS Ice Bears',date:'Sab 22 • 21:00 • Ice Arena',team:['Marcus Vance','Leo Hart','Emma Clark','Ilya Kozlov','Ana Silva','Jack Wilson'],players:'20 ATLETI',teams:14,matches:182,played:20},
-  tennis:{icon:'🎾',sport:'TENNIS',name:'Stadium Grand Open',opponent:'🏆',next:'VS Grand Club',date:'Dom 23 • 10:30 • Center Court',team:['Elena Ross','Marcus Vance','Mina Kim','Tom Novak','Luis Garcia','Aiko Tan'],players:'8 ATLETI',teams:32,matches:62,played:31}
-};
-
-let activeTournamentTab = 'overview';
-
-function selectTournamentTab(button, tab){
-  document.querySelectorAll('.tournament-tab').forEach(tab => tab.classList.remove('on'));
-  button.classList.add('on');
-  activeTournamentTab = tab;
-  renderTournamentTab(tab);
-}
-
-function renderMyTournaments(key){
-  const data = MY_TOURNAMENTS[key] || MY_TOURNAMENTS.basket;
-  loadStadiumPoints();
-  updateTournamentFootballFormat();
-  $('#tournamentLogo').textContent = data.icon;
-  $('#tournamentName').textContent = data.name;
-  renderTournamentTab(activeTournamentTab);
-}
-
-function openTournamentAdmin(){
-  $('#tournamentAdminModal').classList.add('open');
-  renderAdminPanel('info');
-}
-
-function closeTournamentAdmin(){
-  $('#tournamentAdminModal').classList.remove('open');
-}
-
-let matchLiveState = {seconds:0,home:0,away:0,interval:null,live:false};
 let stadiumPointsStatus = null;
 
 function idempotencyKey(){
@@ -4811,804 +4377,6 @@ function closeStadiumPoints(){
   $('#stadiumPointsModal').classList.remove('open');
 }
 
-function openMatchLive(homeName='Stadium Lions',awayName='Falcons'){
-  const key = document.getElementById('managementSport')?.value || 'basket';
-  const data = MY_TOURNAMENTS[key] || MY_TOURNAMENTS.basket;
-  $('#matchLiveTitle').textContent = `${homeName} vs ${awayName}`;
-  $('#matchHomeName').textContent = homeName;
-  $('#matchAwayName').textContent = awayName;
-  $('#matchHomeIcon').textContent = data.icon;
-  $('#matchAwayIcon').textContent = data.opponent;
-  $('#matchLiveModal').classList.add('open');
-}
-
-function closeMatchLive(){
-  $('#matchLiveModal').classList.remove('open');
-}
-
-function changeMatchScore(team,amount){
-  if(amount < 0 && matchLiveState[team] === 0) return;
-  matchLiveState[team] += amount;
-  $(`#match${team === 'home' ? 'Home' : 'Away'}Score`).textContent = matchLiveState[team];
-  recordMatchEvent('Punteggio aggiornato',`${matchLiveState.home} — ${matchLiveState.away}`,false);
-}
-
-function toggleMatchLive(){
-  matchLiveState.live = !matchLiveState.live;
-  const state = $('#matchLiveState');
-  const button = $('#startMatchLiveBtn');
-  if(matchLiveState.live){
-    state.classList.remove('off');
-    state.innerHTML = '<span class="dot"></span>LIVE';
-    button.textContent = 'Metti in pausa';
-    matchLiveState.interval = setInterval(() => {
-      matchLiveState.seconds++;
-      const minutes = String(Math.floor(matchLiveState.seconds / 60)).padStart(2,'0');
-      const seconds = String(matchLiveState.seconds % 60).padStart(2,'0');
-      $('#matchLiveClock').textContent = `${minutes}:${seconds}`;
-    },1000);
-    recordMatchEvent('Diretta iniziata','La partita è ora visibile in live');
-  } else {
-    clearInterval(matchLiveState.interval);
-    state.classList.add('off');
-    state.innerHTML = '<span class="dot"></span>LIVE IN PAUSA';
-    button.textContent = 'Riprendi live';
-    recordMatchEvent('Diretta in pausa','Gli aggiornamenti sono sospesi');
-  }
-}
-
-function getMatchTime(){
-  const minutes = String(Math.floor(matchLiveState.seconds / 60)).padStart(2,'0');
-  const seconds = String(matchLiveState.seconds % 60).padStart(2,'0');
-  return `${minutes}:${seconds}`;
-}
-
-function recordMatchEvent(type,detail,publish=true){
-  if(publish) toast(`${type}: ${detail}`);
-  const item = document.createElement('div');
-  item.className = 'live-feed-item';
-  item.innerHTML = `<span class="live-feed-time">${getMatchTime()}</span><span><b>${type}</b><br>${detail}</span>`;
-  $('#matchLiveFeed').prepend(item);
-  if(publish && matchLiveState.live){
-    $('#liveViewerCount').textContent = `${128 + matchLiveState.seconds % 47} spettatori`;
-  }
-}
-
-function finishMatch(){
-  clearInterval(matchLiveState.interval);
-  matchLiveState.live = false;
-  $('#matchLiveState').classList.add('off');
-  $('#matchLiveState').innerHTML = '<span class="dot"></span>RISULTATO FINALE';
-  $('#startMatchLiveBtn').textContent = 'Live terminata';
-  recordMatchEvent('Partita terminata',`${matchLiveState.home} — ${matchLiveState.away}`);
-  toast(`Risultato confermato: ${matchLiveState.home} — ${matchLiveState.away}`);
-}
-
-function openTournamentShare(){
-  const key = document.getElementById('managementSport')?.value || 'basket';
-  const data = MY_TOURNAMENTS[key] || MY_TOURNAMENTS.basket;
-  $('#shareTournamentName').textContent = data.name;
-  $('#shareTournamentText').textContent = `${data.teams} squadre • ${data.sport} • ${data.next} • Iscrizioni e calendario su STADIUM`;
-  $('#tournamentShareModal').classList.add('open');
-}
-
-function closeTournamentShare(){
-  $('#tournamentShareModal').classList.remove('open');
-}
-
-let tournamentAdmins = [
-  {name:'Marcus Vance', initials:'MV', role:'Owner'},
-  {name:'Elena Ross', initials:'ER', role:'Co-organizzatrice'}
-];
-
-function removeTournamentAdmin(index){
-  if(index === 0) return;
-  tournamentAdmins.splice(index, 1);
-  renderAdminPanel('admins');
-  toast('Amministratore rimosso');
-}
-
-function addTournamentAdmin(){
-  if(tournamentAdmins.length >= 3){
-    toast('Limite massimo: 3 amministratori');
-    return;
-  }
-  tournamentAdmins.push({name:'Luis Garcia', initials:'LG', role:'Co-organizzatore'});
-  renderAdminPanel('admins');
-  toast('Amministratore aggiunto');
-}
-
-function renderAdminPanel(panel){
-  document.querySelectorAll('.admin-tab').forEach(tab => tab.classList.remove('on'));
-  [...document.querySelectorAll('.admin-tab')].find(tab => {
-    const expected = {info:'Informazioni',teams:'Squadre',matches:'Partite',admins:'Amministratori',payments:'Pagamenti'};
-    return tab.textContent === expected[panel];
-  })?.classList.add('on');
-
-  const panelEl = $('#adminPanel');
-  if(panel === 'info'){
-    panelEl.innerHTML = `
-      <div class="profile-grid">
-        <label style="font-size:10px;font-weight:800">Nome torneo<input value="${$('#tournamentName').textContent}" style="width:100%;margin-top:5px;border:1px solid var(--border);border-radius:10px;padding:9px;background:var(--surface);color:var(--text)"></label>
-        <label style="font-size:10px;font-weight:800">Stagione<input value="2026/27" style="width:100%;margin-top:5px;border:1px solid var(--border);border-radius:10px;padding:9px;background:var(--surface);color:var(--text)"></label>
-        <label style="font-size:10px;font-weight:800">Luogo<input value="Arena Centrale" style="width:100%;margin-top:5px;border:1px solid var(--border);border-radius:10px;padding:9px;background:var(--surface);color:var(--text)"></label>
-        <label style="font-size:10px;font-weight:800">Quota iscrizione<input value="€ 240" style="width:100%;margin-top:5px;border:1px solid var(--border);border-radius:10px;padding:9px;background:var(--surface);color:var(--text)"></label>
-      </div>
-      <div class="rank-actions"><button class="btn-gold" onclick="toast('Informazioni torneo salvate')">Salva modifiche</button></div>`;
-  } else if(panel === 'teams'){
-    panelEl.innerHTML = `
-      <div class="admin-row"><div class="admin-person"><div class="admin-avatar">SL</div>Stadium Lions</div><button class="btn-soft" style="padding:5px 8px;font-size:9px" onclick="toast('Gestione rosa aperta')">Gestisci</button></div>
-      <div class="admin-row"><div class="admin-person"><div class="admin-avatar">FA</div>Falcons</div><button class="btn-soft" style="padding:5px 8px;font-size:9px" onclick="toast('Squadra approvata')">Approva</button></div>
-      <div class="admin-row"><div class="admin-person"><div class="admin-avatar">UC</div>United Club</div><button class="btn-soft" style="padding:5px 8px;font-size:9px" onclick="toast('Squadra approvata')">Approva</button></div>
-      <div class="rank-actions"><button class="btn-gold" onclick="toast('Invito squadra inviato')">Invita squadra</button><button class="btn-soft" onclick="toast('Lista d’attesa aperta')">Lista d’attesa</button></div>`;
-  } else if(panel === 'matches'){
-    panelEl.innerHTML = `
-      <div class="admin-row"><div><b style="font-size:11px">Stadium Lions vs Falcons</b><div class="admin-role">22 Sab • 18:30 • Arena Centrale</div></div><button class="btn-soft" style="padding:5px 8px;font-size:9px" onclick="openMatchLive()">Gestisci live</button></div>
-      <div class="admin-row"><div><b style="font-size:11px">United Club vs North Stars</b><div class="admin-role">29 Sab • 20:00 • Campo 2</div></div><button class="btn-soft" style="padding:5px 8px;font-size:9px" onclick="toast('Partita riprogrammata')">Riprogramma</button></div>
-      <div class="rank-actions"><button class="btn-gold" onclick="toast('Calendario generato')">Genera calendario</button><button class="btn-soft" onclick="toast('Assegnazione arbitri aperta')">Arbitri e campi</button></div>`;
-  } else if(panel === 'admins'){
-    panelEl.innerHTML = `
-      <div style="padding:8px 10px;border:1px solid var(--border-gold);border-radius:12px;margin-bottom:8px;font-size:10px;font-weight:800">Amministratori attivi: ${tournamentAdmins.length} / 3</div>
-      ${tournamentAdmins.map((admin, index) => `
-        <div class="admin-row">
-          <div class="admin-person"><div class="admin-avatar">${admin.initials}</div><div>${admin.name}<span class="admin-role" style="display:block">${admin.role}</span></div></div>
-          ${index === 0 ? '<button class="btn-soft" style="padding:5px 8px;font-size:9px" disabled>Owner</button>' : `<button class="btn-soft" style="padding:5px 8px;font-size:9px" onclick="removeTournamentAdmin(${index})">Rimuovi</button>`}
-        </div>`).join('')}
-      <div class="rank-actions"><button class="btn-gold" onclick="addTournamentAdmin()" ${tournamentAdmins.length >= 3 ? 'disabled' : ''}>${tournamentAdmins.length >= 3 ? 'Limite raggiunto' : 'Aggiungi amministratore'}</button></div>
-      <p style="margin:8px 0 0;font-size:9px;color:var(--muted)">Ogni torneo può avere massimo 3 amministratori: l’owner e fino a 2 co-organizzatori.</p>`;
-  } else if(panel === 'payments'){
-    panelEl.innerHTML = `
-      <div class="overview-cards">
-        <div class="overview-card"><b>€ 480</b><span>Incassato</span></div>
-        <div class="overview-card"><b>€ 240</b><span>Da incassare</span></div>
-        <div class="overview-card"><b>8</b><span>Pagate</span></div>
-        <div class="overview-card"><b>4</b><span>In attesa</span></div>
-      </div>
-      <div class="rank-actions"><button class="btn-gold" onclick="toast('Richieste pagamento inviate')">Invia solleciti</button><button class="btn-soft" onclick="toast('Report esportato')">Esporta report</button></div>`;
-  }
-}
-
-function copyTournamentLink(){
-  const link = `${location.origin}${location.pathname}?torneo=${encodeURIComponent(document.getElementById('tournamentName').textContent)}`;
-  if(navigator.clipboard?.writeText){
-    navigator.clipboard.writeText(link).then(() => toast('Link torneo copiato'));
-  } else {
-    toast('Link torneo pronto da condividere');
-  }
-}
-
-function publishTournament(network){
-  toast(`Pubblicazione su ${network} avviata`);
-  closeTournamentShare();
-}
-
-window.footballFormat = window.footballFormat || '11';
-window.tennisFormat = window.tennisFormat || 'doppio';
-window.tennisFormat = window.tennisFormat || 'doppio';
-window.formationEditing = false;
-window.formationRosterOpen = false;
-window.lineupEditorOpen = false;
-window.sportLineupEditorOpen = false;
-window.customSportLineups = window.customSportLineups || {};
-window.customFootballFormations = window.customFootballFormations || {};
-let draggedFormationIndex = null;
-
-function updateTournamentFootballFormat(){
-  const key = $('#managementSport')?.value || 'basket';
-  const badge = $('#tournamentFootballFormat');
-  const control = $('#footballFormatControl');
-  if(key !== 'calcio'){
-    if(badge) badge.style.display = 'none';
-    if(control) control.style.display = 'none';
-    return;
-  }
-  if(control){
-    control.style.display = '';
-    control.value = window.footballFormat;
-  }
-  if(badge){
-    badge.style.display = '';
-    badge.innerHTML = `Formato <strong>CALCIO A ${window.footballFormat}</strong>`;
-  }
-}
-
-function setFootballFormat(format){
-  window.footballFormat = format;
-  const control = $('#footballFormatControl');
-  if(control) control.value = format;
-  updateTournamentFootballFormat();
-  renderTournamentTab(activeTournamentTab);
-  toast(`Formazione calcio a ${format} attiva`);
-}
-
-function setTennisFormat(format){
-  window.tennisFormat = format;
-  delete window.customSportLineups.tennis;
-  renderTournamentTab(activeTournamentTab);
-  toast(`Tennis: modalità ${format} attiva`);
-}
-
-function toggleFormationEdit(){
-  window.formationEditing = !window.formationEditing;
-  renderTournamentTab(activeTournamentTab);
-  toast(window.formationEditing ? 'Modalità allenatore attiva' : 'Formazione salvata');
-}
-
-function toggleFormationRoster(){
-  window.formationRosterOpen = !window.formationRosterOpen;
-  renderTournamentTab(activeTournamentTab);
-}
-
-function toggleLineupEditor(){
-  window.lineupEditorOpen = !window.lineupEditorOpen;
-  renderTournamentTab(activeTournamentTab);
-  toast(window.lineupEditorOpen ? 'Editor titolari aperto' : 'Modifiche titolari salvate');
-}
-
-function changeLineupPlayer(index,name){
-  const positions = getCurrentFootballFormation();
-  positions[index][0] = name;
-  window.customFootballFormations[window.footballFormat] = positions;
-  renderTournamentTab(activeTournamentTab);
-}
-
-function changeLineupRole(index,role){
-  const positions = getCurrentFootballFormation();
-  positions[index][3] = role;
-  window.customFootballFormations[window.footballFormat] = positions;
-}
-
-function changeLineupNumber(index,number){
-  const positions = getCurrentFootballFormation();
-  positions[index][4] = number;
-  window.customFootballFormations[window.footballFormat] = positions;
-  renderTournamentTab(activeTournamentTab);
-}
-
-function removeLineupPlayer(index){
-  const positions = getCurrentFootballFormation();
-  if(positions.length <= 1){
-    toast('La formazione deve contenere almeno un titolare');
-    return;
-  }
-  positions.splice(index,1);
-  window.customFootballFormations[window.footballFormat] = positions;
-  renderTournamentTab(activeTournamentTab);
-  toast('Giocatore rimosso dai titolari');
-}
-
-function addLineupPlayer(){
-  const positions = getCurrentFootballFormation();
-  const max = Number(window.footballFormat);
-  if(positions.length >= max){
-    toast(`La formazione calcio a ${max} è completa`);
-    return;
-  }
-  const roster = getFootballRoster();
-  const used = new Set(positions.map(position => position[0]));
-  const name = roster.find(player => !used.has(player)) || 'Nuovo giocatore';
-  const columns = positions.length % 3;
-  positions.push([name,25 + columns * 25,25,'Titolare','']);
-  window.customFootballFormations[window.footballFormat] = positions;
-  renderTournamentTab(activeTournamentTab);
-  toast('Nuovo titolare aggiunto');
-}
-
-function getFootballRoster(){
-  return ['Marco Bianchi','Elena Ross','Luis Garcia','Mateo Silva','Andrea Conti','Noah Smith','Ryan Cole','Aiko Tan','Emma Clark','Jack Wilson','Theo Martin','Sam Foster','Leo Hart','Mina Kim','Andrea Neri','Luca Romano'];
-}
-
-function replaceFormationPlayer(index,name){
-  const positions = getCurrentFootballFormation();
-  positions[index][0] = name;
-  window.customFootballFormations[window.footballFormat] = positions;
-  renderTournamentTab(activeTournamentTab);
-  toast(`${name} inserito nella formazione titolare`);
-}
-
-function dragFormationPlayer(event,index){
-  if(!window.formationEditing) return;
-  draggedFormationIndex = index;
-  event.dataTransfer.effectAllowed = 'move';
-}
-
-function dropFormationPlayer(event,key){
-  if(!window.formationEditing || draggedFormationIndex === null) return;
-  event.preventDefault();
-  const layout = event.currentTarget.querySelector('.formation-plane');
-  if(!layout) return;
-  const rect = layout.getBoundingClientRect();
-  const x = Math.max(4,Math.min(96,((event.clientX - rect.left) / rect.width) * 100));
-  const y = Math.max(6,Math.min(94,((event.clientY - rect.top) / rect.height) * 100));
-  window.customFootballFormations[window.footballFormat] = getCurrentFootballFormation();
-  window.customFootballFormations[window.footballFormat][draggedFormationIndex][1] = Math.round(x);
-  window.customFootballFormations[window.footballFormat][draggedFormationIndex][2] = Math.round(y);
-  draggedFormationIndex = null;
-  renderTournamentTab(activeTournamentTab);
-  toast('Posizione giocatore aggiornata');
-}
-
-function toggleSportLineupEditor(){
-  window.sportLineupEditorOpen = !window.sportLineupEditorOpen;
-  renderTournamentTab(activeTournamentTab);
-  toast(window.sportLineupEditorOpen ? 'Editor titolari aperto' : 'Modifiche titolari salvate');
-}
-
-function getSportLineup(key,positions,sportName){
-  if(window.customSportLineups[key]) return window.customSportLineups[key].map(position => [...position]);
-  const sportPresets = {
-    basket:[
-      ['Marcus Vance',50,84,'Playmaker','1'],['Elena Ross',22,62,'Guardia','3'],
-      ['Chen Wei',78,62,'Guardia','7'],['Sam Foster',28,38,'Ala','11'],['Leo Hart',72,38,'Centro','15']
-    ],
-    rugby:[
-      ['Marcus Vance',50,88,'Pilone','1'],['Theo Martin',35,88,'Tallonatore','2'],['Ana Silva',65,88,'Pilone','3'],
-      ['Jack Wilson',28,70,'Seconda linea','4'],['Tom Novak',72,70,'Seconda linea','5'],
-      ['Leo Hart',16,54,'Flanker','6'],['Elena Ross',84,54,'Flanker','7'],['Chen Wei',50,54,'Numero 8','8'],
-      ['Sam Foster',34,38,'Mediano di mischia','9'],['Ryan Cole',66,38,'Mediano d’apertura','10'],
-      ['Aiko Tan',18,20,'Tre quarti ala','11'],['Emma Clark',38,20,'Tre quarti centro','12'],
-      ['Luis Garcia',62,20,'Tre quarti centro','13'],['Mina Kim',82,20,'Tre quarti ala','14'],['Noah Smith',50,8,'Estremo','15']
-    ],
-    baseball:[
-      ['Chen Wei',50,86,'Lanciatore','1'],['Sam Foster',50,68,'Ricevitore','2'],['Ryan Cole',24,60,'Prima base','3'],
-      ['Aiko Tan',76,60,'Seconda base','4'],['Emma Clark',18,42,'Terza base','5'],['Noah Smith',82,42,'Interbase','6'],
-      ['Leo Hart',18,18,'Esterno sinistro','7'],['Marcus Vance',50,18,'Esterno centro','8'],['Elena Ross',82,18,'Esterno destro','9']
-    ],
-    cricket:[
-      ['Chen Wei',50,86,'Battitore','1'],['Sam Foster',38,86,'Battitore','2'],['Ryan Cole',62,86,'Battitore','3'],
-      ['Aiko Tan',50,68,'Battitore','4'],['Emma Clark',24,68,'Battitore','5'],['Noah Smith',76,68,'Battitore','6'],
-      ['Leo Hart',50,50,'Battitore','7'],['Marcus Vance',28,32,'Lanciatore','8'],['Elena Ross',72,32,'Lanciatore','9'],
-      ['Luis Garcia',20,18,'Ricevitore','10'],['Aiko Tan',80,18,'All-rounder','11']
-    ],
-    hockey:[
-      ['Marcus Vance',50,88,'Portiere','30'],['Leo Hart',20,64,'Difensore','4'],['Emma Clark',80,64,'Difensore','5'],
-      ['Ilya Kozlov',50,46,'Centro','19'],['Ana Silva',25,28,'Ala sinistra','12'],['Jack Wilson',75,28,'Ala destra','27']
-    ],
-    tennis: window.tennisFormat === 'doppio'
-      ? [['Elena Ross',18,78,'Doppio','1'],['Marcus Vance',82,78,'Doppio','2'],['Luis Garcia',18,22,'Doppio','3'],['Mina Kim',82,22,'Doppio','4']]
-      : [['Elena Ross',50,82,'Singolo','1'],['Marcus Vance',50,18,'Singolo','2']]
-  };
-  const presetKey = key === 'baseball' && /CRICKET/.test(sportName || '') ? 'cricket' : key;
-  window.customSportLineups[key] = (sportPresets[presetKey] || positions).map((position,index) => [
-    position[0],position[1],position[2],position[3] || 'Titolare',position[4] || String(index + 1)
-  ]);
-  return window.customSportLineups[key].map(position => [...position]);
-}
-
-function changeSportLineupPlayer(key,index,name){
-  const sportKey = $('#managementSport')?.value || key;
-  const current = window.customSportLineups[sportKey];
-  if(current) current[index][0] = name;
-  renderTournamentTab(activeTournamentTab);
-}
-
-function changeSportLineupRole(key,index,role){
-  const sportKey = $('#managementSport')?.value || key;
-  const current = window.customSportLineups[sportKey];
-  if(current) current[index][3] = role;
-}
-
-function changeSportLineupNumber(key,index,number){
-  const sportKey = $('#managementSport')?.value || key;
-  const current = window.customSportLineups[sportKey];
-  if(current) current[index][4] = number;
-  renderTournamentTab(activeTournamentTab);
-}
-
-function removeSportLineupPlayer(key,index){
-  const sportKey = $('#managementSport')?.value || key;
-  const positions = window.customSportLineups[sportKey];
-  if(!positions || positions.length <= 1) return;
-  positions.splice(index,1);
-  renderTournamentTab(activeTournamentTab);
-  toast('Giocatore rimosso dai titolari');
-}
-
-function addSportLineupPlayer(key){
-  const sportKey = $('#managementSport')?.value || key;
-  const positions = window.customSportLineups[sportKey] || [];
-  const name = `Nuovo ${sportKey === 'basket' ? 'giocatore' : 'atleta'} ${positions.length + 1}`;
-  const y = 25 + (positions.length % 3) * 25;
-  positions.push([name,25 + (positions.length % 3) * 25,y,'Titolare',String(positions.length + 1)]);
-  window.customSportLineups[sportKey] = positions;
-  renderTournamentTab(activeTournamentTab);
-  toast('Nuovo titolare aggiunto');
-}
-
-function getCurrentFootballFormation(){
-  const saved = window.customFootballFormations[window.footballFormat];
-  if(saved) return saved.map((position,index) => [
-    position[0],
-    position[1],
-    position[2],
-    position[3] || 'Titolare',
-    position[4] || String(index + 1)
-  ]);
-  const format = window.footballFormat;
-  const formations = {
-    '5':[['Marco Bianchi',50,86],['Elena Ross',22,58],['Luis Garcia',78,58],['Mateo Silva',35,32],['Andrea Conti',65,32]],
-    '7':[['Marco Bianchi',50,86],['Elena Ross',18,62],['Luis Garcia',82,62],['Mateo Silva',28,38],['Andrea Conti',72,38],['Noah Smith',50,54],['Ryan Cole',50,18]],
-    '11':[['Marco Bianchi',50,88],['Elena Ross',18,68],['Luis Garcia',38,68],['Mateo Silva',62,68],['Andrea Conti',82,68],['Noah Smith',18,46],['Ryan Cole',38,46],['Aiko Tan',62,46],['Emma Clark',82,46],['Jack Wilson',38,24],['Theo Martin',62,24]]
-  };
-  return formations[format].map(position => [...position]);
-}
-
-function buildSportField(key, prefix){
-  const grass = `<rect width="600" height="400" fill="#225c3c"/><rect width="600" height="400" fill="url(#${prefix}-grass)"/>`;
-  const scenes = {
-    calcio:{
-      name:'Campo da calcio',
-      art:`${grass}<g fill="none" stroke="#f8f6e8" stroke-opacity=".85" stroke-width="2">
-        <rect x="28" y="18" width="544" height="364"/><path d="M28 200H572"/>
-        <circle cx="300" cy="200" r="44"/><path d="M190 18v52h220V18 M190 382v-52h220v52 M245 18v20h110V18 M245 382v-20h110v20"/>
-        <path d="M265 70a40 40 0 0 0 70 0 M265 330a40 40 0 0 1 70 0"/>
-        <path d="M275 18V10h50v8 M275 382v8h50v-8"/></g>
-        <g fill="#f8f6e8"><circle cx="300" cy="200" r="3"/><circle cx="300" cy="55" r="3"/><circle cx="300" cy="345" r="3"/></g>`
-    },
-    rugby:{
-      name:'Campo da rugby',
-      art:`${grass}<g fill="none" stroke="#fffbea" stroke-opacity=".8" stroke-width="2">
-        <rect x="28" y="18" width="544" height="364"/><path d="M28 48H572 M28 352H572 M28 200H572 M28 107H572 M28 293H572"/>
-        <path d="M28 151H572 M28 249H572 M110 48v304 M490 48v304" stroke-dasharray="12 10" opacity=".7"/>
-        <path d="M275 48V25 M325 48V25 M275 35H325 M275 352v23 M325 352v23 M275 365H325" stroke="#ffe59a" stroke-width="4"/></g>`
-    },
-    basket:{
-      name:'Campo da basket',
-      art:`<rect width="600" height="400" fill="#9b663d"/><rect width="600" height="400" fill="url(#${prefix}-wood)"/>
-        <rect x="28" y="18" width="544" height="364" fill="none" stroke="#f7edda" stroke-width="3"/>
-        <g fill="none" stroke="#fff7e8" stroke-width="3"><path d="M28 200H572"/><circle cx="300" cy="200" r="42"/>
-        <path d="M225 18v83h150V18 M225 382v-83h150v83"/><path d="M225 101a75 42 0 0 0 150 0 M225 299a75 42 0 0 1 150 0"/>
-        <path d="M103 18v28a197 118 0 0 0 394 0V18 M103 382v-28a197 118 0 0 1 394 0v28"/>
-        <path d="M270 34h60 M270 366h60"/></g><g fill="none" stroke="#f17843" stroke-width="4"><circle cx="300" cy="46" r="10"/><circle cx="300" cy="354" r="10"/></g>`
-    },
-    hockey:{
-      name:'Pista da hockey',
-      art:`<rect width="600" height="400" fill="#15334a"/>
-        <rect x="22" y="12" width="556" height="376" rx="76" fill="#e0f0f3" stroke="#fff" stroke-width="6"/>
-        <g fill="none" stroke-width="4"><path d="M22 200H578" stroke="#d44d55"/><path d="M22 130H578 M22 270H578" stroke="#3b81ae"/>
-        <circle cx="300" cy="200" r="38" stroke="#3b81ae"/><circle cx="150" cy="75" r="35" stroke="#cf515a"/><circle cx="450" cy="75" r="35" stroke="#cf515a"/>
-        <circle cx="150" cy="325" r="35" stroke="#cf515a"/><circle cx="450" cy="325" r="35" stroke="#cf515a"/>
-        <path d="M260 34h80 M260 366h80" stroke="#d44d55"/></g>
-        <g fill="#d44d55"><circle cx="300" cy="200" r="4"/><circle cx="150" cy="75" r="4"/><circle cx="450" cy="75" r="4"/><circle cx="150" cy="325" r="4"/><circle cx="450" cy="325" r="4"/></g>`
-    },
-    tennis:{
-      name:'Campo da tennis',
-      art:`<rect width="600" height="400" fill="#23536a"/><rect x="55" y="16" width="490" height="368" fill="#397f9f"/>
-        <g fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="3"><rect x="85" y="22" width="430" height="356"/>
-        <path d="M128 22V378 M472 22V378 M128 111H472 M128 289H472 M300 111V289 M300 22v10 M300 368v10"/>
-        <path d="M62 200H538" stroke="#202832" stroke-width="8"/><path d="M62 197H538" stroke="#fff" stroke-width="3"/></g>`
-    },
-    baseball:{
-      name:'Campo da baseball',
-      art:`${grass}<path d="M300 371L72 112Q300 -48 528 112Z" fill="#2c7948" stroke="#eee9d4" stroke-width="2"/>
-        <path d="M300 371L170 235L300 118L430 235Z" fill="#b78558" opacity=".9"/>
-        <path d="M300 345L197 235L300 145L403 235Z" fill="#3c864e" stroke="#f8f6e8" stroke-width="2"/>
-        <path d="M300 371L72 112 M300 371L528 112" fill="none" stroke="#f8f6e8" stroke-width="2"/>
-        <circle cx="300" cy="231" r="18" fill="#bb8a5e"/><rect x="292" y="228" width="16" height="4" fill="#fff"/>
-        <g fill="#fff"><rect x="294" y="341" width="12" height="12" transform="rotate(45 300 347)"/><rect x="191" y="229" width="12" height="12" transform="rotate(45 197 235)"/><rect x="294" y="139" width="12" height="12" transform="rotate(45 300 145)"/><rect x="397" y="229" width="12" height="12" transform="rotate(45 403 235)"/></g>`
-    },
-    cricket:{
-      name:'Campo da cricket',
-      art:`${grass}<ellipse cx="300" cy="200" rx="265" ry="176" fill="none" stroke="#f7f4df" stroke-opacity=".85" stroke-width="3"/>
-        <rect x="272" y="119" width="56" height="162" fill="#c6ad79" stroke="#e5d4aa" stroke-width="2"/>
-        <g fill="none" stroke="#fff9df" stroke-width="3"><path d="M259 135h82 M259 265h82 M272 144h56 M272 256h56"/></g>
-        <g stroke="#fff" stroke-width="2"><path d="M291 127v10 M300 127v10 M309 127v10 M291 263v10 M300 263v10 M309 263v10"/></g>`
-    }
-  };
-  const scene = scenes[key];
-  if(!scene) throw new Error('Campo non disponibile per lo sport: ' + key);
-  return `<svg class="sport-field-art" viewBox="0 0 600 400" preserveAspectRatio="none" role="img" aria-label="${scene.name}">
-    <defs>
-      <pattern id="${prefix}-grass" width="600" height="80" patternUnits="userSpaceOnUse"><rect width="600" height="40" fill="#fff" opacity=".06"/><rect y="40" width="600" height="40" fill="#000" opacity=".06"/></pattern>
-      <pattern id="${prefix}-wood" width="24" height="400" patternUnits="userSpaceOnUse"><rect width="24" height="400" fill="#ca965e"/><path d="M0 0v400 M12 0v400" stroke="#714b30" stroke-opacity=".28"/><path d="M0 100h12 M12 240h12" stroke="#714b30" stroke-opacity=".2"/></pattern>
-      <radialGradient id="${prefix}-light"><stop stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></radialGradient>
-    </defs>${scene.art}<rect width="600" height="400" fill="url(#${prefix}-light)"/>
-  </svg>`;
-}
-
-function buildFormationPlayer(key, position, index, draggable = false){
-  const number = escapePostHtml(position[4] || String(index + 1).padStart(2,'0'));
-  const name = escapePostHtml(position[0]);
-  const kits = {
-    calcio:['#ffda67','#a26a12','#fff5d5','#192d43'],
-    basket:['#ff9b43','#a6461b','#fff1d2','#29344c'],
-    rugby:['#3654a8','#16245f','#f4f0e2','#f1eee4'],
-    baseball:['#f4f5ef','#9faebd','#dd534d','#e9edea'],
-    cricket:['#fcf9e9','#b3b4a1','#429674','#f4f2e7'],
-    hockey:['#3b9dd3','#164d7b','#f2f7f5','#172f53'],
-    tennis:['#f4faf4','#a3b8bd','#4cc1af','#233b62']
-  };
-  const kit = kits[key];
-  if(!kit) throw new Error('Divisa non disponibile per lo sport: ' + key);
-  const skin = [
-    ['#f5c69c','#b97855'],['#d59b71','#865338'],
-    ['#a96d4d','#663d2e'],['#ecc3a1','#aa7658']
-  ][index % 4];
-  const uid = `athlete-${key}-${index}`;
-  const longTrousers = key === 'baseball' || key === 'cricket';
-  const helmet = key === 'hockey' || key === 'cricket';
-  const cap = key === 'baseball';
-  const hair = ['#30241e','#382a23','#201b1a','#483128'][index % 4];
-  const equipment = {
-    calcio:'<circle cx="62" cy="98" r="7" fill="#f7faf8" stroke="#314052" stroke-width="1"/><path d="M59 96h5l2 4-4 3-4-3z" fill="#26394a"/>',
-    basket:'<circle cx="62" cy="65" r="8" fill="#f59135" stroke="#673b22" stroke-width="1.5"/><path d="M54 65h16 M62 57v16 M56 60q11 6 12 11" fill="none" stroke="#673b22" stroke-width="1"/>',
-    rugby:'<ellipse cx="62" cy="65" rx="8" ry="5" fill="#a96c3c" stroke="#fff1d2" stroke-width="1.3" transform="rotate(-24 62 65)"/><path d="M59 64l5 2" stroke="#fff1d2" stroke-width="1.2"/>',
-    baseball:'<path d="M58 25L50 78" stroke="#815334" stroke-width="6" stroke-linecap="round"/><path d="M58 25L53 50" stroke="#e0b679" stroke-width="5" stroke-linecap="round"/>',
-    cricket:'<path d="M59 35L51 84" stroke="#d6b780" stroke-width="8" stroke-linecap="round"/><path d="M59 35l3-12" stroke="#43534e" stroke-width="3"/>',
-    hockey:'<path d="M58 36L50 97l-13 5" fill="none" stroke="#d7e5eb" stroke-width="3.5" stroke-linecap="round"/><path d="M49 98l-12 4" stroke="#213848" stroke-width="5"/>',
-    tennis:'<path d="M57 49l7-21" stroke="#d5e5e9" stroke-width="3"/><ellipse cx="65" cy="20" rx="7" ry="11" fill="none" stroke="#e6f4f0" stroke-width="2.5"/><path d="M60 16h10 M59 20h12 M60 24h10 M63 11v18 M67 11v18" stroke="#c0d8d5" stroke-width=".8"/>'
-  };
-  const showEquipment = index === 0 || key === 'hockey' || key === 'tennis';
-  const drag = draggable ? `draggable="true" ondragstart="dragFormationPlayer(event,${index})"` : '';
-  return `<div class="formation-player" ${drag} style="left:${position[1]}%;top:${position[2]}%;z-index:${Math.round(position[2])}" role="img" aria-label="${name}, numero ${number}" title="${name} • ${number}">
-    <div class="athlete ${key}" aria-hidden="true">
-      <svg class="athlete-figure" viewBox="0 0 72 112">
-        <defs>
-          <linearGradient id="${uid}-kit"><stop stop-color="${kit[1]}"/><stop offset=".32" stop-color="${kit[0]}"/><stop offset=".7" stop-color="${kit[0]}"/><stop offset="1" stop-color="${kit[1]}"/></linearGradient>
-          <linearGradient id="${uid}-skin"><stop stop-color="${skin[1]}"/><stop offset=".4" stop-color="${skin[0]}"/><stop offset="1" stop-color="${skin[1]}"/></linearGradient>
-          <linearGradient id="${uid}-shorts"><stop stop-color="#142134"/><stop offset=".45" stop-color="${kit[3]}"/><stop offset="1" stop-color="#172638"/></linearGradient>
-          <clipPath id="${uid}-shirt"><path d="M25 29L19 31 13 43 20 47 23 40 23 65Q36 69 49 65V40l3 7 7-4-6-12-6-2-5-3q-6 4-12 0z"/></clipPath>
-        </defs>
-        <ellipse cx="36" cy="106" rx="23" ry="4" fill="#071624" opacity=".48"/>
-        <g fill="none" stroke="url(#${uid}-skin)" stroke-width="8" stroke-linecap="round">
-          <path d="M22 39L15 58"/><path d="M50 39l7 19"/>
-          <path d="M30 69l-4 19-2 12"/><path d="M42 69l4 19 2 12"/>
-        </g>
-        ${longTrousers ? `<path d="M23 63h26l2 36h-9l-6-24-6 24h-9z" fill="${kit[3]}" stroke="${kit[1]}" stroke-width="1"/>` :
-          `<g fill="none" stroke="${kit[2]}" stroke-width="8" stroke-linecap="round"><path d="M26 88l-2 12"/><path d="M46 88l2 12"/></g>`}
-        <path d="M20 98h9l-1 6-10 1q-3-2 2-7 M44 98h9q5 5 2 7l-10-1z" fill="#162435" stroke="#c0d2d3" stroke-width=".8"/>
-        ${!longTrousers ? `<path d="M23 61h26l1 13-12 1-2-7-2 7-12-1z" fill="url(#${uid}-shorts)" stroke="${kit[2]}" stroke-width=".6"/>` : ''}
-        <path d="M25 29L19 31 13 43 20 47 23 40 23 65Q36 69 49 65V40l3 7 7-4-6-12-6-2-5-3q-6 4-12 0z" fill="url(#${uid}-kit)" stroke="${kit[1]}" stroke-width="1"/>
-        ${key === 'rugby' ? `<g clip-path="url(#${uid}-shirt)" fill="${kit[2]}" opacity=".85"><path d="M12 38h48v5H12z M12 52h48v5H12z"/></g>` : ''}
-        ${key === 'basket' ? `<path d="M23 31l4 3 M49 31l-4 3" stroke="${kit[2]}" stroke-width="3"/>` : ''}
-        ${key === 'hockey' ? `<path d="M22 57h28 M14 41l7 2 M51 43l7-2" stroke="${kit[2]}" stroke-width="3"/>` : ''}
-        <path d="M25 31l5-3q6 5 12 0l5 3 M24 62q12 4 24 0" fill="none" stroke="${kit[2]}" stroke-opacity=".8" stroke-width="1.5"/>
-        <path d="M27 33v23 M45 33v23" stroke="#fff" stroke-opacity=".14" stroke-width="1"/>
-        <circle cx="29" cy="36" r="2" fill="${kit[2]}"/>
-        <text x="36" y="52" text-anchor="middle" fill="${longTrousers || key === 'tennis' ? '#22374b' : '#fffaf0'}" stroke="${longTrousers || key === 'tennis' ? '#e5eee7' : kit[1]}" stroke-width=".6" paint-order="stroke" font-family="system-ui,sans-serif" font-size="12" font-weight="900">${number}</text>
-        <path d="M31 25v4q5 4 10 0v-4" fill="url(#${uid}-skin)"/>
-        <ellipse cx="36" cy="16" rx="9" ry="11" fill="url(#${uid}-skin)" stroke="${skin[1]}" stroke-width=".7"/>
-        <path d="M27 14q0-12 9-12t9 12l-3-4q-5 2-11-1z" fill="${hair}"/>
-        <path d="M32 17h1 M39 17h1" stroke="#382a26" stroke-width="1.3" stroke-linecap="round"/>
-        <path d="M34 22q2 1 4 0" fill="none" stroke="${skin[1]}" stroke-width=".8"/>
-        ${cap ? `<path d="M26 11q1-10 10-10t10 10z" fill="${kit[1]}"/><path d="M33 11h16" stroke="${kit[2]}" stroke-width="2.5" stroke-linecap="round"/>` : ''}
-        ${helmet ? `<path d="M26 14q0-13 10-13t10 13l-2 4-2-7H30l-2 7z" fill="${kit[1]}" stroke="${kit[2]}" stroke-width="1"/><path d="M29 17h14 M31 14v8 M41 14v8" stroke="${kit[2]}" stroke-width="1" opacity=".9"/>` : ''}
-        <g class="athlete-equipment">${showEquipment ? equipment[key] : ''}</g>
-      </svg>
-    </div><span class="player-name">${name}</span>
-  </div>`;
-}
-
-function buildFormation(key,data){
-  const formations = {
-    calcio:{
-      '5':[
-        ['Marco Bianchi',50,86],['Elena Ross',22,58],['Luis Garcia',78,58],
-        ['Mateo Silva',35,32],['Andrea Conti',65,32]
-      ],
-      '7':[
-        ['Marco Bianchi',50,86],['Elena Ross',18,62],['Luis Garcia',82,62],
-        ['Mateo Silva',28,38],['Andrea Conti',72,38],['Noah Smith',50,54],['Ryan Cole',50,18]
-      ],
-      '11':[
-        ['Marco Bianchi',50,88],['Elena Ross',18,68],['Luis Garcia',38,68],['Mateo Silva',62,68],['Andrea Conti',82,68],
-        ['Noah Smith',18,46],['Ryan Cole',38,46],['Aiko Tan',62,46],['Emma Clark',82,46],
-        ['Jack Wilson',38,24],['Theo Martin',62,24]
-      ]
-    },
-    rugby:[
-      ['Marcus V.',12,72],['Theo M.',30,72],['Ana S.',50,72],['Jack W.',70,72],['Tom N.',88,72],
-      ['Marcus V.',22,48],['Theo M.',42,48],['Ana S.',62,48],['Jack W.',82,48],
-      ['Leo H.',50,20]
-    ],
-    basket:[
-      ['Marcus V.',50,82],['Elena R.',25,64],['Chen W.',75,64],['Sam F.',35,38],['Leo H.',65,38],['Aiko T.',50,18]
-    ],
-    baseball:[
-      ['Chen W.',50,88],['Sam F.',50,68],['Ryan C.',25,58],['Aiko T.',75,58],['Emma C.',18,30],['Noah S.',82,30],['Leo H.',42,18],['Marcus V.',58,18]
-    ],
-    hockey:[
-      ['Marcus V.',50,84],['Leo H.',20,62],['Emma C.',80,62],['Ilya K.',35,40],['Ana S.',65,40],['Jack W.',50,18]
-    ],
-    tennis:[
-      ['Elena R.',50,82],['Marcus V.',50,18]
-    ]
-  };
-  if(key === 'calcio'){
-    const format = window.footballFormat || '11';
-    const positions = getCurrentFootballFormation();
-    return `
-      <div class="card formation-card">
-        <div class="formation-head">
-          <div><div class="rail-title">Titolari in campo</div><div class="sec-sub" style="margin-top:4px">CALCIO • FORMAZIONE ${format}v${format}</div></div>
-          <div class="football-format">
-            <select id="footballFormatSelect" onchange="setFootballFormat(this.value)" aria-label="Formato calcio">
-              <option value="5" ${format==='5'?'selected':''}>Calcio a 5</option>
-              <option value="7" ${format==='7'?'selected':''}>Calcio a 7</option>
-              <option value="11" ${format==='11'?'selected':''}>Calcio a 11</option>
-            </select>
-            <button id="formationEditBtn" class="btn-soft formation-edit ${window.formationEditing?'active':''}" onclick="toggleFormationEdit()">${window.formationEditing?'Fine modifica':'Modifica squadra'}</button>
-            <button class="btn-soft formation-edit ${window.lineupEditorOpen?'active':''}" onclick="toggleLineupEditor()">${window.lineupEditorOpen?'Fine editor':'Modifica titolari'}</button>
-          </div>
-        </div>
-        <div id="formationRosterPanel" class="formation-editor" style="${window.lineupEditorOpen?'display:flex':'display:none'}">
-          ${positions.map((position,index) => `
-            <div class="formation-editor-row">
-              <select onchange="changeLineupPlayer(${index},this.value)" aria-label="Giocatore titolare ${index+1}">
-                ${getFootballRoster().map(name => `<option ${name===position[0]?'selected':''}>${name}</option>`).join('')}
-              </select>
-              <select onchange="changeLineupRole(${index},this.value)" aria-label="Ruolo giocatore">
-                ${['Portiere','Difensore','Centrocampista','Attaccante','Titolare'].map(role => `<option ${role===position[3]?'selected':''}>${role}</option>`).join('')}
-              </select>
-              <input type="number" min="1" max="99" value="${position[4] || index+1}" onchange="changeLineupNumber(${index},this.value)" aria-label="Numero maglia">
-              <button class="formation-remove" onclick="removeLineupPlayer(${index})" title="Rimuovi titolare">×</button>
-            </div>
-          `).join('')}
-          <div class="formation-editor-actions">
-            <button class="btn-gold" onclick="addLineupPlayer()">+ Aggiungi titolare</button>
-            <button class="btn-soft" onclick="toggleLineupEditor()">Salva formazione</button>
-          </div>
-        </div>
-        <div id="footballFormationLayout" class="formation-layout calcio has-field-art ${window.formationEditing?'editing':''}" ondragover="event.preventDefault()" ondrop="dropFormationPlayer(event,'calcio')">
-          <div class="formation-plane">
-            ${buildSportField('calcio','formation')}
-            ${positions.map((position,index) => buildFormationPlayer('calcio',position,index,window.formationEditing)).join('')}
-          </div>
-        </div>
-        <div class="formation-key"><span><i></i> Titolare</span><span><i style="background:var(--muted);opacity:.55"></i> ${positions.length} in campo</span><span>${window.formationEditing?'Vista tattica: trascina i giocatori':'Vista 3D • Solo gli allenatori possono modificare'}</span></div>
-      </div>`;
-  }
-
-  const positions = getSportLineup(key,formations[key] || formations.calcio['11'],data.sport);
-  const names = positions.map(position => position[0]);
-  return `
-    <div class="card formation-card">
-      <div class="formation-head">
-        <div><div class="rail-title">Titolari in campo</div><div class="sec-sub" style="margin-top:4px">${data.sport} • FORMAZIONE</div></div>
-        <div class="football-format">
-          ${key === 'tennis' ? `<select onchange="setTennisFormat(this.value)" aria-label="Formato tennis"><option value="singolo" ${window.tennisFormat==='singolo'?'selected':''}>Singolo</option><option value="doppio" ${window.tennisFormat==='doppio'?'selected':''}>Doppio</option></select>` : ''}
-          <button class="btn-soft formation-edit ${window.sportLineupEditorOpen?'active':''}" onclick="toggleSportLineupEditor()">${window.sportLineupEditorOpen?'Fine editor':'Modifica titolari'}</button>
-        </div>
-      </div>
-      <div class="formation-editor" style="${window.sportLineupEditorOpen?'display:flex':'display:none'}">
-        ${positions.map((position,index) => `
-          <div class="formation-editor-row">
-            <input type="text" value="${position[0]}" onchange="changeSportLineupPlayer('${key}',${index},this.value)" aria-label="Nome titolare">
-            <select onchange="changeSportLineupRole('${key}',${index},this.value)" aria-label="Ruolo titolare">
-              ${['Titolare','Capitano','Attaccante','Centrocampista','Difensore','Portiere','Doppio'].map(role => `<option ${role===position[3]?'selected':''}>${role}</option>`).join('')}
-            </select>
-            <input type="number" min="1" max="99" value="${position[4] || index+1}" onchange="changeSportLineupNumber('${key}',${index},this.value)" aria-label="Numero">
-            <button class="formation-remove" onclick="removeSportLineupPlayer('${key}',${index})" title="Rimuovi titolare">×</button>
-          </div>
-        `).join('')}
-        <div class="formation-editor-actions">
-          <button class="btn-gold" onclick="addSportLineupPlayer('${key}')">+ Aggiungi titolare</button>
-          <button class="btn-soft" onclick="toggleSportLineupEditor()">Salva formazione</button>
-        </div>
-      </div>
-      <div class="formation-layout ${key} has-field-art">
-        <div class="formation-plane">
-          ${buildSportField(key,'formation')}
-          ${positions.map((position,index) => buildFormationPlayer(key,position,index)).join('')}
-        </div>
-      </div>
-      <div class="formation-key"><span><i></i> Titolare</span><span><i style="background:var(--muted);opacity:.55"></i> ${names.length} in campo</span></div>
-    </div>`;
-}
-
-function renderTournamentTab(tab){
-  const key = document.getElementById('managementSport')?.value || 'basket';
-  const data = MY_TOURNAMENTS[key] || MY_TOURNAMENTS.basket;
-  const content = $('#tournamentContent');
-  if(tab === 'overview'){
-    content.innerHTML = `
-      <div class="overview-cards">
-        <div class="overview-card"><b>${data.teams}</b><span>Squadre</span></div>
-        <div class="overview-card"><b>${data.matches}</b><span>Partite</span></div>
-        <div class="overview-card"><b>${data.played}</b><span>Giocate</span></div>
-        <div class="overview-card"><b>${data.matches - data.played}</b><span>Da giocare</span></div>
-      </div>
-      <div data-demo class="card" style="padding:14px;margin-top:12px">
-        <div class="rail-head" style="margin-bottom:8px">
-          <div class="rail-title">Supporto community</div>
-          <span class="rail-tag">STADIUM Points</span>
-        </div>
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
-          <div><div style="font-size:22px;font-family:'Cinzel',serif;font-weight:900" id="tournamentPointsTotal">0</div><div style="font-size:9px;color:var(--muted);font-weight:800">PUNTI RICEVUTI</div></div>
-          <div><div style="font-size:22px;font-weight:900" id="tournamentSupporters">0</div><div style="font-size:9px;color:var(--muted);font-weight:800">FOLLOWER / SOSTENITORI</div></div>
-          <button class="btn-gold" onclick="openStadiumPoints()">Sostieni</button>
-        </div>
-      </div>
-      ${buildFormation(key,data)}
-      <div class="card next-match" style="margin-top:12px">
-        <div class="match-teams"><div class="team-crest">${data.icon}</div><div><b style="font-size:12px">Stadium Lions</b><span style="display:block;font-size:9px;color:var(--muted)">La tua squadra</span></div></div>
-        <div class="match-info"><span>PROSSIMA PARTITA</span><b>${data.next}</b><span>${data.date}</span></div>
-        <div class="team-crest">${data.opponent}</div>
-      </div>
-      <div class="management-grid">
-        <div class="card" style="padding:14px"><div class="rail-head" style="margin-bottom:6px"><div class="rail-title">Classifica</div><span class="rail-tag">LIVE</span></div><div id="managementStandings"></div></div>
-        <div class="card" style="padding:14px"><div class="rail-head" style="margin-bottom:6px"><div class="rail-title">La tua squadra</div><span class="rail-tag">${data.players}</span></div><div id="managementPlayers"></div></div>
-      </div>
-      <div class="card" style="padding:14px;margin-top:12px"><div class="rail-head" style="margin-bottom:6px"><div class="rail-title">Calendario prossime giornate</div><span class="rail-tag">${data.sport}</span></div><div id="managementCalendar"></div></div>
-      <div class="rank-actions"><button class="btn-gold" onclick="toast('Invito squadra inviato')">Invita squadra</button><button class="btn-soft" onclick="openMatchLive()">Gestisci partita</button><button class="btn-soft" onclick="openTournamentShare()">Condividi torneo</button></div>`;
-    $('#managementStandings').innerHTML = [
-      ['1','Stadium Lions','18 P'],['2','Falcons','16 P'],['3','United Club','13 P'],['4','North Stars','11 P']
-    ].map(row => `<div class="table-row"><b>${row[0]}</b><span>${row[1]}</span><b>${row[2]}</b></div>`).join('');
-    $('#managementPlayers').innerHTML = data.team.map((name, index) =>
-      `<div class="table-row"><b>${index + 1}</b><span>${name}</span><b>${index === 0 ? 'CAP' : index < 4 ? 'TIT' : 'PANCHINA'}</b></div>`
-    ).join('');
-    $('#managementCalendar').innerHTML = [
-      ['22','SAB',data.next,'18:30 • Stadio Centrale'],
-      ['29','SAB','VS United Club','20:00 • Campo 2'],
-      ['06','SAB','VS North Stars','17:30 • Palasport']
-    ].map(match => `<div class="calendar-row"><div class="calendar-date">${match[1]}<b>${match[0]}</b></div><div class="calendar-match">${match[2]}<span>${match[3]}</span></div><button class="btn-soft" style="padding:5px 8px;font-size:9px" onclick="toast('Dettagli partita')">Dettagli</button></div>`).join('');
-  } else if(tab === 'standings'){
-    content.innerHTML = `
-      <div class="card" style="padding:14px">
-        <div class="rail-head" style="margin-bottom:8px"><div class="rail-title">${data.name}</div><span class="rail-tag">CLASSIFICA LIVE</span></div>
-        <table class="ranking-table"><thead><tr><th>#</th><th>Squadra</th><th>G</th><th>V</th><th>P</th><th>PT</th></tr></thead><tbody>
-          <tr><td>1</td><td>Falcons</td><td>6</td><td>5</td><td>1</td><td>16</td></tr>
-          <tr class="mine"><td>2</td><td>Stadium Lions</td><td>6</td><td>5</td><td>1</td><td>15</td></tr>
-          <tr><td>3</td><td>United Club</td><td>6</td><td>4</td><td>2</td><td>13</td></tr>
-          <tr><td>4</td><td>North Stars</td><td>6</td><td>3</td><td>3</td><td>10</td></tr>
-          <tr><td>5</td><td>West Phoenix</td><td>6</td><td>2</td><td>4</td><td>7</td></tr>
-          <tr><td>6</td><td>City Sharks</td><td>6</td><td>1</td><td>5</td><td>3</td></tr>
-        </tbody></table>
-      </div>`;
-  } else if(tab === 'calendar'){
-    content.innerHTML = `
-      <div class="card" style="padding:14px">
-        <div class="rail-head" style="margin-bottom:8px"><div class="rail-title">Calendario e prossime giornate</div><span class="rail-tag">${data.sport}</span></div>
-        ${['22 Sab','29 Sab','06 Dom','13 Dom'].map((day, i) => `
-          <div class="calendar-row">
-            <div class="calendar-date">${day.split(' ')[1]}<b>${day.split(' ')[0]}</b></div>
-            <div class="calendar-match">${i === 0 ? 'Stadium Lions  VS  Falcons' : `Squadra ${i + 1}  VS  Avversario ${i + 2}`}<span>${i % 2 ? 'Campo Centrale • 17:30' : 'Arena Nord • 20:00'}${i === 0 ? ' • Confermata' : ' • Da confermare'}</span></div>
-            <button class="btn-soft" style="padding:5px 8px;font-size:9px" onclick="toast('Dettagli partita aperti')">${i === 0 ? 'Dettagli' : 'Gestisci'}</button>
-          </div>`).join('')}
-      </div>`;
-  } else if(tab === 'teams'){
-    content.innerHTML = `
-      <div class="card" style="padding:14px">
-        <div class="rail-head" style="margin-bottom:8px"><div class="rail-title">Squadre e rose</div><span class="rail-tag">${data.teams} ISCRITTE</span></div>
-        <div class="roster-grid">${['Stadium Lions','Falcons','United Club','North Stars','West Phoenix','City Sharks'].map((name, i) => `
-          <div class="roster-player"><div class="roster-avatar">${['SL','FA','UC','NS','WP','CS'][i]}</div><div><b>${name}</b><span>${i === 0 ? data.players : '20 atleti iscritti'} • ${i === 0 ? 'Organizzatore' : 'Iscritta'}</span></div></div>`).join('')}
-        </div>
-        <div class="rank-actions"><button class="btn-gold" onclick="toast('Invito squadra inviato')">Invita squadra</button><button class="btn-soft" onclick="toast('Lista d’attesa aperta')">Lista d’attesa</button></div>
-      </div>`;
-  } else if(tab === 'stats'){
-    content.innerHTML = `
-      <div class="card" style="padding:14px">
-        <div class="rail-head" style="margin-bottom:8px"><div class="rail-title">Statistiche torneo</div><span class="rail-tag">AGGIORNAMENTO LIVE</span></div>
-        <div class="overview-cards">
-          <div class="overview-card"><b>148</b><span>Gol/Punti</span></div>
-          <div class="overview-card"><b>8.2</b><span>Media partita</span></div>
-          <div class="overview-card"><b>Marcus V.</b><span>Top player</span></div>
-          <div class="overview-card"><b>24</b><span>Gol/Punti MVP</span></div>
-        </div>
-        <div class="management-grid" style="margin-top:12px">
-          <div class="rule-item"><span>Top marcatore</span><b>Marcus Vance — 24</b></div>
-          <div class="rule-item"><span>Assist leader</span><b>Elena Ross — 11</b></div>
-          <div class="rule-item"><span>Miglior difesa</span><b>Stadium Lions — 18 subiti</b></div>
-          <div class="rule-item"><span>Fair play</span><b>United Club — 6 cartellini</b></div>
-        </div>
-      </div>`;
-  } else if(tab === 'rules'){
-    content.innerHTML = `
-      <div class="card" style="padding:14px">
-        <div class="rail-head" style="margin-bottom:8px"><div class="rail-title">Regolamento e organizzazione</div><span class="rail-tag">UFFICIALLY APPROVED</span></div>
-        <div class="rules-grid">
-          <div class="rule-item"><span>Formato</span><b>Girone unico + Playoff</b></div>
-          <div class="rule-item"><span>Iscrizione</span><b>€ 240 per squadra</b></div>
-          <div class="rule-item"><span>Quota premi</span><b>€ 1.500 + trofeo</b></div>
-          <div class="rule-item"><span>Scadenza rosa</span><b>19 settembre 2026</b></div>
-          <div class="rule-item"><span>Punteggio</span><b>3 vittoria • 1 pareggio</b></div>
-          <div class="rule-item"><span>Verifica</span><b>Identità e iscrizioni obbligatorie</b></div>
-        </div>
-        <div class="rank-actions"><button class="btn-gold" onclick="toast('Regolamento scaricato')">Scarica regolamento</button><button class="btn-soft" onclick="toast('Gestione arbitri aperta')">Arbitri e campi</button></div>
-      </div>`;
-  }
-}
-
 function goTab(tab){
   document.body.classList.toggle('in-messages', tab === 'messages');
   stopLivePlayer();
@@ -5624,10 +4392,10 @@ function goTab(tab){
     if(profile) profile.style.display = 'none';
     if(tournaments) tournaments.style.display = 'none';
     if(messages) messages.style.display = 'none';
-    if(homeFeed) homeFeed.style.display = 'none';
-    mainSections.forEach(section => section.style.display = '');
+    if(homeFeed) homeFeed.style.display = 'block';
     scrollTopPage();
-    toast('Home • Spazi pubblicitari');
+    refreshUserPosts();
+    refreshLives();
   } else if(tab === 'messages'){
     $('#bn-messages')?.classList.add('on');
     mainSections.forEach(section => section.style.display = 'none');
@@ -5648,10 +4416,9 @@ function goTab(tab){
     if(homeFeed) homeFeed.style.display = 'none';
     if(tournaments){
       tournaments.style.display = 'block';
-      renderMyTournaments(document.getElementById('managementSport')?.value || 'basket');
-      tournaments.scrollIntoView({behavior:'smooth', block:'start'});
+      openTournaments();
+      scrollTopPage();
     }
-    toast('Gestione dei tuoi tornei');
   } else if(tab === 'profile'){
     $('#bn-profile')?.classList.add('on');
     mainSections.forEach(section => section.style.display = 'none');
@@ -5664,19 +4431,18 @@ function goTab(tab){
     }
     refreshUserPosts();
     refreshOwnFollows();
-    toast('Profilo Champion • ' + postAuthor.name);
   }
 }
 
 /* INIT */
 showAuthMode('login');
-buildWaveform();
 renderStories();
-renderMyTournaments('basket');
-applySport('basket');
 loadStadiumPoints();
 renderAdSlots();
 renderConversations();
+</script>
+<script src="tornei.js"></script>
+<script>
 initAccount();
 </script>
 </body>

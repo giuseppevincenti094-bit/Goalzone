@@ -17,7 +17,7 @@ test('la build accetta solo chiavi pubblicabili', () => {
 });
 
 test('il frontend non contiene chiavi segrete', () => {
-  for (const file of ['index.html', 'campi.html', 'supabase-api.js', 'supabase-config.js']) {
+  for (const file of ['index.html', 'campi.html', 'tornei.js', 'supabase-api.js', 'supabase-config.js']) {
     const source = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
     assert.doesNotMatch(source, /sb_secret_[A-Za-z0-9]|eyJ[A-Za-z0-9_-]{20,}/, file);
   }
@@ -28,4 +28,20 @@ test('la produzione rifiuta informativa e termini incompleti', () => {
   assert.throws(() => checkLegal(draft, 'privacy.html', { VERCEL_ENV: 'production' }), /da compilare/);
   checkLegal(draft, 'privacy.html', { VERCEL_ENV: 'preview' });
   checkLegal('Titolare: Nome', 'privacy.html', { VERCEL_ENV: 'production' });
+});
+
+test('tornei: calendario completo e classifica corretta', async () => {
+  await import('../tornei.js');
+  for (const n of [2, 5, 16]) {
+    const matches = globalThis.roundRobin([...Array(n).keys()], false);
+    assert.equal(new Set(matches.map(m => [m.home, m.away].sort().join())).size, n * (n - 1) / 2);
+    for (const { round } of matches) {
+      const busy = matches.filter(m => m.round === round).flatMap(m => [m.home, m.away]);
+      assert.equal(new Set(busy).size, busy.length);
+    }
+  }
+  const match = (home_team, away_team, home_score, away_score) => ({ home_team, away_team, home_score, away_score });
+  const table = globalThis.tournamentStandings([{ id: 1, name: 'A' }, { id: 2, name: 'B' }, { id: 3, name: 'C' }],
+    [match(1, 2, 2, 0), match(2, 3, 1, 1), match(1, 3, null, null)], 3, 1);
+  assert.deepEqual(table.map(row => [row.name, row.points, row.played]), [['A', 3, 1], ['C', 1, 1], ['B', 1, 2]]);
 });
