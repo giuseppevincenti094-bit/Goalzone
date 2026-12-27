@@ -1,10 +1,15 @@
 <!DOCTYPE html>
-<html lang="it" data-theme="dark">
+<html lang="it" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="description" content="La community dello sport: tornei, campi, storie e messaggi.">
-<meta name="theme-color" content="#090A0C">
+<meta name="theme-color" content="#F1EFE8">
+<script>
+// Prima di disegnare la pagina: aspetto scelto nelle impostazioni, altrimenti chiaro.
+try { if(localStorage.getItem('stadium_theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark'); } catch(error) { /* memoria non disponibile */ }
+if(document.documentElement.dataset.theme === 'dark') document.querySelector('meta[name="theme-color"]').content = '#090A0C';
+</script>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Stadium">
@@ -1438,6 +1443,16 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
 .report-reason{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);font-size:14px;cursor:pointer}.report-reason input{width:20px;height:20px;flex:none;accent-color:var(--gold)}
 .report-link{border:none;background:none;padding:2px 0;color:inherit;font:inherit;text-decoration:underline;opacity:.8;cursor:pointer}
 [data-theme="dark"]{color-scheme:dark}[data-theme="light"]{color-scheme:light}
+/* Aspetto chiaro: accesso, iscrizione e testi piccoli leggibili. */
+[data-theme="light"]{--muted:#62656d;--dim:#7c7f86;--gold-deep:#80601f}
+[data-theme="light"] .signup-screen{background:radial-gradient(circle at 20% 10%,rgba(214,181,109,.26),transparent 36%),#F1EFE8}
+[data-theme="light"] .signup-shell{background:#FCFBF7;border-color:rgba(166,133,67,.3);box-shadow:0 30px 70px -36px rgba(39,34,24,.42)}
+[data-theme="light"] .signup-brand{background:radial-gradient(circle at 20% 10%,rgba(214,181,109,.34),transparent 60%),#F6F0E0;border-color:rgba(21,23,27,.09)}
+[data-theme="light"] .signup-brand h1{color:#17191D;text-shadow:none}
+[data-theme="light"] .signup-progress span:not(.on){background:rgba(21,23,27,.12)}
+[data-theme="light"] .sec-sub,[data-theme="light"] .rail-tag,[data-theme="light"] .brand-slogan{color:var(--gold-deep)}
+[data-theme="light"] .tournament-tab.on,[data-theme="light"] .admin-tab.on{background:#efe3c4;border-color:var(--gold);color:#5f4614}
+[data-theme="light"] #cameraModal .on{background:#f0d99a;color:#17140f}
 .stories-vertical{padding:4px 2px;overflow-x:hidden;scrollbar-width:thin}
 #tournamentsRoot .tournament-tabs{flex-wrap:wrap;overflow:visible}
 .tournaments-section{min-width:0}
@@ -1802,13 +1817,13 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
       </div>
       <div class="card set-card"><div class="rail-title">Aspetto</div>
           <div class="theme-selector">
-            <button id="themeDarkOption" class="theme-option on" onclick="setTheme('dark')">
-              <span class="theme-preview dark"></span>
-              <span class="theme-label"><span>Scuro</span><span>◉</span></span>
-            </button>
-            <button id="themeLightOption" class="theme-option" onclick="setTheme('light')">
+            <button id="themeLightOption" class="theme-option on" onclick="setTheme('light')">
               <span class="theme-preview light"></span>
-              <span class="theme-label"><span>Chiaro</span><span>○</span></span>
+              <span class="theme-label"><span>Chiaro</span><span>◉</span></span>
+            </button>
+            <button id="themeDarkOption" class="theme-option" onclick="setTheme('dark')">
+              <span class="theme-preview dark"></span>
+              <span class="theme-label"><span>Scuro</span><span>○</span></span>
             </button>
           </div>
       </div>
@@ -2404,16 +2419,24 @@ function toast(msg){
   setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 320); }, 2300);
 }
 
-function setTheme(next){
+function showTheme(next){
   document.documentElement.setAttribute('data-theme', next);
+  document.querySelector('meta[name="theme-color"]').content = next === 'dark' ? '#090A0C' : '#F1EFE8';
  document.getElementById('themeDarkOption')?.classList.toggle('on', next === 'dark');
  document.getElementById('themeLightOption')?.classList.toggle('on', next === 'light');
  const darkLabel = document.querySelector('#themeDarkOption .theme-label span:last-child');
  const lightLabel = document.querySelector('#themeLightOption .theme-label span:last-child');
  if(darkLabel) darkLabel.textContent = next === 'dark' ? '◉' : '○';
  if(lightLabel) lightLabel.textContent = next === 'light' ? '◉' : '○';
- toast('Tema: ' + (next === 'light' ? 'Elegance Light' : 'Elegant Dark'));
 }
+function setTheme(next){
+  showTheme(next);
+  try { localStorage.setItem('stadium_theme', next); } catch(error) { /* memoria non disponibile: vale fino alla chiusura */ }
+  toast(next === 'light' ? 'Aspetto chiaro' : 'Aspetto scuro');
+}
+showTheme(document.documentElement.dataset.theme);
+// Le altre schede aperte seguono la scelta.
+addEventListener('storage', event => { if(event.key === 'stadium_theme') showTheme(event.newValue === 'dark' ? 'dark' : 'light'); });
 
 let signupStep = 1;
 

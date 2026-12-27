@@ -82,6 +82,8 @@ Cerca utenti, tornei o campi...|Search users, tournaments or venues...|Busca usu
 Chi ha pubblicato non saprà chi lo ha segnalato.|The author will not know who reported it.|El autor no sabrá quién lo denunció.|O autor não saberá quem denunciou.
 Chi può vedere il tuo profilo?|Who can see your profile?|¿Quién puede ver tu perfil?|Quem pode ver seu perfil?
 Chiaro|Light|Claro|Claro
+Aspetto chiaro|Light appearance|Aspecto claro|Aparência clara
+Aspetto scuro|Dark appearance|Aspecto oscuro|Aparência escura
 Scuro|Dark|Oscuro|Escuro
 Chiudi|Close|Cerrar|Fechar
 Chiudi notifiche|Close notifications|Cerrar notificaciones|Fechar notificações
