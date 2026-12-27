@@ -1,7 +1,7 @@
 // Copia in dist/ i soli file dell'app. Se SUPABASE_URL e SUPABASE_PUBLISHABLE_KEY
 // sono impostate, sostituiscono i valori di supabase-config.js: così gli ambienti
 // Preview e Production possono usare progetti Supabase diversi.
-import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 
 export function configSource(env) {
   const url = env.SUPABASE_URL?.trim();
@@ -37,7 +37,8 @@ if (import.meta.main ?? process.argv[1]?.endsWith('build.mjs')) {
   for (const file of legal) checkLegal(readFileSync(file, 'utf8'), file, process.env);
   rmSync('dist', { recursive: true, force: true });
   mkdirSync('dist');
-  for (const file of ['index.html', 'supabase-api.js', 'supabase-config.js', 'campi.html', 'tornei.js', 'coppe.js', 'emoji.js', 'fotocamera.js', 'impostazioni.js', ...legal]) copyFileSync(file, `dist/${file}`);
+  for (const file of ['index.html', 'supabase-api.js', 'supabase-config.js', 'campi.html', 'tornei.js', 'coppe.js', 'emoji.js', 'fotocamera.js', 'impostazioni.js', 'formazione.js', 'app.js', 'sw.js', 'manifest.webmanifest', ...legal]) copyFileSync(file, `dist/${file}`);
+  cpSync('icons', 'dist/icons', { recursive: true });
   if (config) writeFileSync('dist/supabase-config.js', config);
   console.log(config ? 'dist/ creata con la configurazione delle variabili d’ambiente' : 'dist/ creata con supabase-config.js del repository');
 }

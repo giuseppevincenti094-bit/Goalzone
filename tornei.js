@@ -40,13 +40,15 @@ globalThis.roundRobin = function(ids, homeAndAway){
 if(globalThis.document) (() => {
   const SPORT_LIST = {calcio:['⚽','Calcio',3,1], basket:['🏀','Basket',2,0], rugby:['🏉','Rugby',4,2], baseball:['⚾','Baseball',2,1],
     cricket:['🏏','Cricket',2,1], hockey:['🏒','Hockey',3,1], tennis:['🎾','Tennis',1,0]};
-  const TABS = {standings:'Classifica', calendar:'Calendario', teams:'Squadre', info:'Informazioni'};
+  const TABS = {standings:'Classifica', calendar:'Calendario', lineup:'Formazione', teams:'Squadre', info:'Informazioni'};
   const esc = escapePostHtml;
   const root = $('#tournamentsRoot');
   let list = null;
   let cup = null;
   let tab = 'standings';
   let editing = false;
+  let lineTeam = null;
+  let demoSport = null;
   let request = 0;
 
   const localInput = value => {
@@ -67,11 +69,11 @@ if(globalThis.document) (() => {
     if(!id){ cup = null; editing = false; }
     if(!cup || cup.id !== id) root.innerHTML = '<div class="card feed-card">Caricamento…</div>';
     try {
-      const data = id ? await stadiumApi.getTournament(id) : await stadiumApi.listTournaments('');
+      const data = id ? await (id.startsWith('demo-') ? example(id.slice(5)) : stadiumApi.getTournament(id)) : await stadiumApi.listTournaments('');
       if(mine !== request || !currentAccount) return;
       if(id && !data){ toast('Torneo non trovato'); return open(); }
       if(id){
-        if(cup?.id !== id){ tab = 'standings'; editing = false; }
+        if(cup?.id !== id){ tab = 'standings'; editing = false; lineTeam = null; }
         cup = data;
       } else list = data;
       render();
@@ -87,6 +89,33 @@ if(globalThis.document) (() => {
     else root.innerHTML = cup ? detail() : index();
   }
 
+  const example = sport => demoTournament(sport, ...SPORT_LIST[sport].slice(2));
+
+  // Anteprima con dati inventati, sempre indicata come esempio.
+  function preview(){
+    const real = cup;
+    demoSport ??= SPORT_LIST[currentAccount.sport] ? currentAccount.sport : 'calcio';
+    cup = example(demoSport);
+    const html = `<h3 class="cup-title">Come appare un torneo</h3><div class="card feed-card"><span class="demo-tag">ESEMPIO</span>
+      <p class="cup-note">Squadre, giocatori e risultati sono inventati.</p>
+      <div class="demo-sports">${Object.entries(SPORT_LIST).map(([key, value]) => `<button class="${key === demoSport ? 'on' : ''}" data-do="demoSport" data-id="${key}" aria-label="${value[1]}" aria-pressed="${key === demoSport}" title="${value[1]}">${value[0]}</button>`).join('')}</div>
+      <b>Formazione dei ${esc(cup.teams[0].name)}</b>${lineupHtml(cup.sport, squad(cup.teams[0].id))}
+      <button class="btn-gold" data-do="open" data-id="${cup.id}">Apri l’esempio completo</button></div>
+      <h3 class="cup-title">Classifica di esempio</h3>${standings()}`;
+    cup = real;
+    return html;
+  }
+
+  const squad = team => cup.players.filter(player => player.team_id === team).map(player => ({number:player.number, name:playerName(player)}));
+
+  function lineup(){
+    if(!cup.teams.length) return '<div class="card feed-card">Ancora nessuna squadra.</div>';
+    if(!cup.teams.some(team => team.id === lineTeam)) lineTeam = myTeam() || cup.teams[0].id;
+    return `<div class="card feed-card"><div class="cup-match" style="border:none;margin:0;padding:0">${field('Squadra', `<select data-line>${cup.teams.map(team => `<option value="${team.id}" ${team.id === lineTeam ? 'selected' : ''}>${esc(team.name)}</option>`).join('')}</select>`)}</div>
+      ${lineupHtml(cup.sport, squad(lineTeam))}
+      ${cup.demo ? '' : '<p class="cup-note">Posizioni indicative: i giocatori sono messi in campo nell’ordine in cui si sono iscritti.</p>'}</div>`;
+  }
+
   function index(){
     const card = item => `<button class="card cup-card" data-do="open" data-id="${item.id}">
       <span class="cup-icon">${SPORT_LIST[item.sport][0]}</span>
@@ -98,7 +127,8 @@ if(globalThis.document) (() => {
         ${isAdult(currentAccount.birthDate) ? '<button class="btn-gold" data-do="new">➕ Crea torneo</button>' : ''}</div>
       ${mine.length ? `<h3 class="cup-title">I miei tornei</h3>${mine.map(card).join('')}` : ''}
       <h3 class="cup-title">${mine.length ? 'Altri tornei' : 'Tutti i tornei'}</h3>
-      ${others.map(card).join('') || '<div class="card feed-card">Ancora nessun torneo. Il primo può essere il tuo.</div>'}`;
+      ${others.map(card).join('') || '<div class="card feed-card">Ancora nessun torneo. Il primo può essere il tuo.</div>'}
+      ${preview()}`;
   }
 
   function form(){
@@ -130,10 +160,10 @@ if(globalThis.document) (() => {
         <div class="cup-main"><b>${esc(cup.name)}</b><span>${esc([SPORT_LIST[cup.sport][1], place(cup), cup.starts_on ? 'dal ' + day(cup.starts_on) : ''].filter(Boolean).join(' • '))}</span>
         ${cup.prize ? `<span>🏆 ${esc(cup.prize)}</span>` : ''}${cup.sponsor ? `<span class="cup-sponsor">SPONSOR • ${esc(cup.sponsor)}</span>` : ''}</div>
       </div>
-      <div class="quick-actions"><button class="btn-soft" data-do="share">↗ Condividi</button>
-        ${isOwner() ? '<button class="btn-soft" data-do="edit">Modifica</button><button class="btn-soft" data-do="delete">Elimina</button>' : `<a class="btn-soft" href="${esc(report)}">Segnala</a>`}</div>
+      ${cup.demo ? '<p class="cup-note"><span class="demo-tag">ESEMPIO</span> Squadre, giocatori e risultati sono inventati.</p>' : `<div class="quick-actions"><button class="btn-soft" data-do="share">↗ Condividi</button>
+        ${isOwner() ? '<button class="btn-soft" data-do="edit">Modifica</button><button class="btn-soft" data-do="delete">Elimina</button>' : `<a class="btn-soft" href="${esc(report)}">Segnala</a>`}</div>`}
       <div class="tournament-tabs">${Object.entries(TABS).map(([key, label]) => `<button class="tournament-tab ${key === tab ? 'on' : ''}" data-do="tab" data-id="${key}">${label}</button>`).join('')}</div>
-      ${{standings, calendar, teams, info}[tab]()}`;
+      ${{standings, calendar, lineup, teams, info}[tab]()}`;
   }
 
   function standings(){
@@ -184,7 +214,7 @@ if(globalThis.document) (() => {
     return cup.teams.map(team => {
       const members = cup.players.filter(player => player.team_id === team.id);
       return `<div class="card feed-card"><div class="cup-line"><b>${esc(team.name)}</b><span class="cup-note">${members.length} giocatori</span></div>
-        ${members.map(player => `<div class="cup-player">${player.person ? `<button class="cup-link" data-do="person" data-id="${player.user_id}">${esc(playerName(player))}</button>` : `<span>${esc(playerName(player))}</span>`}
+        ${members.map(player => `<div class="cup-player">${player.person && !cup.demo ? `<button class="cup-link" data-do="person" data-id="${player.user_id}">${esc(playerName(player))}</button>` : `<span>${esc(playerName(player))}</span>`}
           ${isOwner() && player.user_id !== currentAccount.id ? `<button class="btn-soft" data-do="removePlayer" data-id="${player.user_id}">Rimuovi</button>` : ''}</div>`).join('')}
         <div class="cup-actions">${team.id === mine ? '<button class="btn-soft" data-do="leave">Esci dalla squadra</button>' : !mine && cup.join_open ? `<button class="btn-gold" data-do="join" data-id="${team.id}">Gioco in questa squadra</button>` : ''}
         ${isOwner() ? `<button class="btn-soft" data-do="removeTeam" data-id="${team.id}">Elimina squadra</button>` : ''}</div></div>`;
@@ -195,7 +225,7 @@ if(globalThis.document) (() => {
   function info(){
     return `<div class="card feed-card"><div class="cup-text">${esc(cup.description) || 'L’organizzatore non ha ancora scritto il regolamento.'}</div>
       <p class="cup-note">Vittoria ${cup.points_win} punti, pareggio ${cup.points_draw}. A pari punti contano la differenza e poi i punti segnati.</p>
-      <p class="cup-note">Organizzatore: ${cup.owner ? `<button class="cup-link" data-do="person" data-id="${cup.owner_id}">${esc(personName(cup.owner))}</button>` : 'profilo privato'}</p></div>`;
+      <p class="cup-note">Organizzatore: ${cup.demo ? 'The Stadium (esempio)' : cup.owner ? `<button class="cup-link" data-do="person" data-id="${cup.owner_id}">${esc(personName(cup.owner))}</button>` : 'profilo privato'}</p></div>`;
   }
 
   // Esegue una modifica e ricarica il torneo; l'errore compare nel modulo o come avviso.
@@ -225,6 +255,7 @@ if(globalThis.document) (() => {
     edit(){ editing = true; render(); },
     cancel(){ editing = false; if(cup) render(); else open(); },
     tab(id){ tab = id; render(); },
+    demoSport(id){ demoSport = id; render(); },
     person: id => openPerson(id),
     async share(){
       const url = `${location.origin}${location.pathname}?torneo=${cup.id}`;
@@ -309,6 +340,7 @@ if(globalThis.document) (() => {
   root.addEventListener('change', event => {
     const select = event.target.closest('[data-vote]');
     if(select?.value) change(() => stadiumApi.voteMvp(select.dataset.vote, select.value), 'Voto registrato', select);
+    if('line' in event.target.dataset){ lineTeam = event.target.value; render(); }
     if(event.target.name === 'sport'){
       const [, , win, draw] = SPORT_LIST[event.target.value];
       event.target.form.points_win.value = win;
@@ -318,5 +350,5 @@ if(globalThis.document) (() => {
 
   globalThis.openTournaments = open;
   globalThis.sportIcon = sport => SPORT_LIST[sport]?.[0] || '🏆';
-  globalThis.clearTournaments = () => { request++; list = cup = null; editing = false; root.replaceChildren(); };
+  globalThis.clearTournaments = () => { request++; list = cup = demoSport = null; editing = false; root.replaceChildren(); };
 })();

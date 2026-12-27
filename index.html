@@ -3,6 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="description" content="La community dello sport: tornei, campi, storie e messaggi.">
+<meta name="theme-color" content="#090A0C">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Stadium">
+<link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials">
+<link rel="icon" type="image/png" href="/icons/icona-192.png">
+<link rel="apple-touch-icon" href="/icons/icona-180.png">
 <title>The Stadium — La community dello sport</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1412,6 +1420,27 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
 .camera:has(#cameraVideo.on) .camera-shot{background-color:#e5333d}.camera.recording .camera-shot{border-radius:22px}
 .camera-done{display:none;gap:8px}.camera-done button{flex:1}
 .camera.has-result .camera-done{display:flex}.camera.has-result :is(.camera-live,#cameraView){display:none}
+/* Campo, pallino, app */
+#tournamentsRoot .tournament-tabs{flex-wrap:wrap;overflow:visible}
+.tournaments-section{min-width:0}
+.pitch{position:relative;width:100%;max-width:400px;margin:10px auto}.pitch svg{display:block;width:100%}
+.pitch-spot{position:absolute;transform:translate(-50%,-15px);width:20%;text-align:center}
+.pitch-spot i{display:grid;place-items:center;width:30px;height:30px;margin:0 auto;border-radius:50%;background:#f0d99a;color:#17140f;font-size:11.5px;font-style:normal;font-weight:900;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.pitch-spot span{display:block;margin-top:2px;font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 3px #000,0 0 2px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pitch-spot.free i{background:rgba(0,0,0,.35);color:#fff;border:1.5px dashed #fff;box-shadow:none;font-size:9.5px}
+.demo-tag{display:inline-block;padding:3px 8px;border-radius:6px;background:var(--gold-soft);color:var(--gold-deep);font-size:11px;font-weight:900}
+.demo-sports{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.demo-sports button{width:40px;height:40px;border:1px solid var(--border);border-radius:11px;background:var(--surface-2);font-size:19px;cursor:pointer}.demo-sports button.on{border-color:var(--gold);background:var(--gold-soft)}
+.create{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:59;display:flex;flex-direction:column;align-items:flex-end;gap:10px;pointer-events:none}
+.create button{pointer-events:auto;cursor:pointer}
+.create-button{width:56px;height:56px;border:none;border-radius:50%;background:linear-gradient(135deg,#f0d99a,#c49c4a);color:#17140f;font-size:28px;line-height:1;box-shadow:0 10px 24px -8px rgba(0,0,0,.8);transition:transform .15s}
+.create.open .create-button{transform:rotate(45deg)}
+.create-list{display:none;flex-direction:column;align-items:flex-end;gap:8px}.create.open .create-list{display:flex}
+.create-list button{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 16px;border:1px solid var(--border-gold);border-radius:99px;background:var(--surface);color:var(--text);font-size:14px;font-weight:800;box-shadow:var(--shadow)}
+.create-list span{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--gold-soft);font-size:18px}
+.in-messages .create{display:none}
+.toasts{bottom:calc(160px + env(safe-area-inset-bottom,0px))}
+.app-banner{display:flex;align-items:center;gap:10px;padding:10px 12px;margin-bottom:12px}.app-banner[hidden],#appCard[hidden]{display:none}.app-banner img{width:40px;height:40px;border-radius:10px}.app-banner div{flex:1;min-width:0;font-size:12px;line-height:1.4;color:var(--muted)}.app-banner b{display:block;font-size:13.5px;color:var(--text)}
+#appSteps{margin:14px 0;padding-left:22px;font-size:14px;line-height:1.6}#appSteps li{margin-bottom:8px}
 </style>
 <!-- Supabase Client -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script>
@@ -1675,8 +1704,6 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
       <div class="quick-actions">
         <button class="btn-soft" id="changeAvatarButton" onclick="$('#avatarInput').click()">📷 Cambia foto profilo</button>
         <button class="btn-soft" id="removeAvatarButton" onclick="removeAvatar()" hidden>Rimuovi foto</button>
-        <button class="btn-soft" onclick="openCamera()">📸 Fotocamera</button>
-        <button class="btn-soft" onclick="chooseStory()">➕ Aggiungi storia</button>
         <button class="btn-soft" onclick="openStoriesDrawer()">Guarda le storie</button>
       </div>
       <input id="avatarInput" type="file" accept="image/*" hidden onchange="changeAvatar(event)">
@@ -1747,6 +1774,9 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
       <div class="card set-card"><div class="rail-title">Utenti bloccati</div>
         <div id="setBlocked"></div>
       </div>
+      <div class="card set-card" id="appCard"><div class="rail-title">App</div>
+        <button class="set-link" onclick="installApp()"><span>Installa The Stadium su questo dispositivo</span><span>›</span></button>
+      </div>
       <div class="card set-card"><div class="rail-title">Aspetto</div>
           <div class="theme-selector">
             <button id="themeDarkOption" class="theme-option on" onclick="setTheme('dark')">
@@ -1806,12 +1836,12 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
 
     <!-- FEED & VIDEO (APERTURA DAL PALLINO FLOT TANTE) -->
     <section id="homeFeedSection" style="display:none">
+      <div id="appBanner" class="card app-banner" hidden><img src="/icons/icona-192.png" alt=""><div><b>The Stadium è anche un’app</b>Mettila sul telefono o sul computer</div>
+        <button class="btn-gold" onclick="installApp()">Installa</button><button class="btn-soft" onclick="hideInstallBanner()" aria-label="Nascondi">✕</button></div>
       <div class="sec-head">
         <div class="sec-title">La community</div>
       </div>
       <div class="quick-actions">
-        <button class="btn-soft" onclick="openCamera()">📸 Fotocamera</button>
-        <button class="btn-soft" onclick="chooseStory()">➕ Aggiungi storia</button>
         <button class="btn-soft" onclick="openStoriesDrawer()">Guarda le storie</button>
       </div>
       <div class="card post-composer" id="postComposer">
@@ -1920,12 +1950,14 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
   </aside>
 </div>
 
-<button data-demo class="feed-fab" onclick="openChampionFeed()" title="Champion Feed & Video Clip" aria-label="Apri feed e video">
-  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-    <rect x="3" y="5" width="18" height="14" rx="3"/>
-    <polygon points="10,9 16,12 10,15" fill="currentColor" stroke="none"/>
-  </svg>
-</button>
+<!-- PALLINO PER CREARE -->
+<div id="createMenu" class="create">
+  <div class="create-list" id="createList">
+    <button onclick="openCamera()">Fotocamera <span>📸</span></button>
+    <button onclick="chooseStory()">Aggiungi storia <span>🖼️</span></button>
+  </div>
+  <button id="createButton" class="create-button" aria-label="Fotocamera e storie" title="Fotocamera e storie" aria-expanded="false" aria-controls="createList">＋</button>
+</div>
 
 <!-- BOTTOM NAVIGATION (MOCKUP STYLE) -->
 <nav class="bottom-nav" aria-label="Navigazione principale">
@@ -1950,7 +1982,7 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
   </button>
   <button class="bnav" id="bn-profile" onclick="goTab('profile')">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.8-4 5-6 8-6s6.2 2 8 6"/></svg>
-    Profile
+    Profilo
   </button>
 </nav>
 
@@ -1962,6 +1994,15 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
       <button class="btn-soft" style="padding:5px 9px" onclick="closeStoriesDrawer()">✕</button>
     </div>
     <div id="storiesMobile" class="stories-vertical" style="max-height:none;flex:1"></div>
+  </div>
+</div>
+
+<!-- INSTALLA APP -->
+<div id="appModal" class="modal" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="card" style="width:100%;max-width:420px;padding:18px" role="dialog" aria-modal="true" aria-labelledby="appTitle">
+    <b id="appTitle" style="font-size:17px">Installa The Stadium</b>
+    <ol id="appSteps"></ol>
+    <button class="btn-gold" style="width:100%" onclick="$('#appModal').classList.remove('open')">Ho capito</button>
   </div>
 </div>
 
@@ -2906,15 +2947,7 @@ let storiesRequest = 0;
 let publishingStory = false;
 
 function renderStories(){
-  const html = `
-    <button class="story-item add" onclick="chooseStory()">
-      <span class="story-ring"><span class="story-in">＋</span></span>
-      <span class="story-txt"><span class="story-name">Aggiungi storia</span><span class="story-meta">Foto o video, visibile 24 ore</span></span>
-    </button>
-    <button class="story-item add" onclick="openCamera()">
-      <span class="story-ring"><span class="story-in">📸</span></span>
-      <span class="story-txt"><span class="story-name">Fotocamera</span><span class="story-meta">Scatta o registra adesso</span></span>
-    </button>` + storyGroups.map((group, i) => {
+  const html = storyGroups.map((group, i) => {
     const name = group.own ? 'La tua storia' : personName(group.author);
     const photo = group.author.avatarUrl;
     return `
@@ -2927,7 +2960,7 @@ function renderStories(){
         <span class="story-meta">${escapePostHtml(formatPostTime(group.items.at(-1).createdAt))}</span>
       </span>
     </button>`;
-  }).join('');
+  }).join('') || '<p class="set-note">Ancora nessuna storia. Aggiungi la tua con il pulsante ＋ in basso a destra.</p>';
   $('#storiesLeft').innerHTML = html;
   $('#storiesMobile').innerHTML = html;
 }
@@ -4385,11 +4418,13 @@ renderStories();
 renderAdSlots();
 renderConversations();
 </script>
+<script src="formazione.js"></script>
 <script src="tornei.js"></script>
 <script src="coppe.js"></script>
 <script src="emoji.js"></script>
 <script src="fotocamera.js"></script>
 <script src="impostazioni.js"></script>
+<script src="app.js"></script>
 <script>
 initAccount();
 </script>
