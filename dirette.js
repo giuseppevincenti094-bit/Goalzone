@@ -4,7 +4,6 @@
 (() => {
   const esc = escapePostHtml;
   const box = $('#matchLiveModal');
-  const KINDS = {star:['⭐', 'Stella'], fire:['🔥', 'Fuoco'], clap:['👏', 'Applauso'], drum:['🥁', 'Tamburo'], crown:['👑', 'Corona']};
   const HOUR = 3600000;
   let shown = null;
   let homeRequest = 0;
@@ -27,15 +26,14 @@
     return label ? `<div class="cup-actions"><button class="${liveState(match) === 'live' ? 'btn-gold' : 'btn-soft'}" data-do="watch" data-id="${match.id}">${label}</button></div>` : '';
   };
 
-  globalThis.giftsHtml = function(gifts){
-    const total = gifts.reduce((sum, gift) => sum + gift.total, 0);
-    return total ? `<div class="card feed-card gift-total"><b>🎁 Regali ricevuti: ${total}</b><span data-raw>${Object.entries(KINDS).map(([kind, [icon]]) => {
-      const count = gifts.find(gift => gift.kind === kind)?.total;
-      return count ? `<span>${icon} ${count}</span>` : '';
-    }).join('')}</span></div>` : '';
-  };
+  // «🎁 Premi»: un solo pulsante che apre coppe e regali del torneo.
+  // gift: contenuto della riga dei regali; hint: c'è un regalo da fare.
+  globalThis.awardsHtml = ({tournamentId, manager, gifts, gift = '', hint = false, open = false}) => `<details class="awards" ${open ? 'open' : ''}><summary class="btn-soft">🎁 <span>Premi</span>${hint ? '<span class="cup-badge">1</span>' : ''}</summary>
+    <div class="award-row"><i>🏆</i><div><b>Coppe</b><span class="award-count" data-cup="${tournamentId}" data-kind="post" data-own><span>0</span></span></div>${manager ? '' : cupButton('tournament', tournamentId, false, 'btn-soft')}</div>
+    <div class="award-row"><i>🎁</i><div><b>Regali</b><span class="award-count">${gifts ?? '…'}</span></div>${gift}</div>
+    <p class="cup-note">I regali si ricevono durante le dirette: ogni spettatore può farne uno per ogni diretta. Sono gratuiti e senza valore in denaro.</p></details>`;
 
-  // item: {matchId, tournamentId, tournament, home, away, live, state, manager, gifted}
+  // item: {matchId, tournamentId, tournament, home, away, live, state, manager, gifted, gifts}
   globalThis.openMatchLive = async function(item){
     shown = item;
     const {live} = item;
@@ -46,7 +44,7 @@
       <div id="matchLivePlayer"></div>
       ${fits ? '' : '<p class="cup-note">Su questo schermo la diretta si apre direttamente su Twitch. Poi torna qui per il tuo regalo.</p>'}
       <div class="quick-actions"><a class="btn-soft" href="${esc(address(live))}" target="_blank" rel="noopener noreferrer">Apri su ${site(live)}</a>
-        ${item.manager ? '' : cupButton('tournament', item.tournamentId, false, 'btn-soft') + reportButton('tournament', item.tournamentId)}</div>
+        ${item.manager ? '' : reportButton('tournament', item.tournamentId)}</div>
       <div id="matchLiveGift"></div>`;
     if(fits){
       const frame = document.createElement('iframe');
@@ -60,25 +58,23 @@
     }
     showGift();
     box.classList.add('open');
-    if(!item.manager) loadCupTotals([], [], [item.tournamentId]);
-    if(item.gifted === undefined && !item.manager && item.state === 'live'){
-      try {
-        const gifted = await stadiumApi.giftedMatches(item.tournamentId);
-        if(shown !== item) return;
-        item.gifted = gifted.includes(item.matchId);
-        showGift();
-      } catch(error) {
-        console.error('Regali non caricati:', error.cause || error);
-      }
+    try {
+      const [gifted, gifts] = await Promise.all([stadiumApi.giftedMatches(item.tournamentId), stadiumApi.tournamentGifts(item.tournamentId)]);
+      if(shown !== item) return;
+      Object.assign(item, {gifted:gifted.includes(item.matchId), gifts});
+      showGift();
+    } catch(error) {
+      console.error('Regali non caricati:', error.cause || error);
     }
   };
 
   function showGift(){
-    const {state, manager, gifted} = shown;
-    $('#matchLiveGift').innerHTML = state !== 'live' ? '' : manager ? '<p class="cup-note">🎁 Gli spettatori possono fare un regalo al tuo torneo durante la diretta.</p>'
-      : gifted ? '<p class="cup-note">🎁 Regalo inviato. Grazie! Ne avrai un altro alla prossima diretta.</p>'
-      : `<div class="gift-box"><b>🎁 Hai un regalo per questo torneo</b><div class="gift-choice">${Object.entries(KINDS).map(([kind, [icon, label]]) => `<button data-live="gift" data-id="${kind}"><i>${icon}</i><span>${label}</span></button>`).join('')}</div>
-        <p class="cup-note">È gratis: uno per ogni diretta. È un segno di apprezzamento, senza valore in denaro.</p></div>`;
+    const {tournamentId, state, manager, gifted, gifts} = shown;
+    const free = state === 'live' && !manager && gifted === false;
+    const open = $('#matchLiveGift .awards')?.open;
+    $('#matchLiveGift').innerHTML = awardsHtml({tournamentId, manager, gifts, open, hint:free,
+      gift:free ? '<button class="btn-gold" data-live="gift">Fai un regalo</button>' : gifted && !manager ? '<span class="cup-note">Regalo inviato ✓</span>' : ''});
+    loadCupTotals([], [], [tournamentId]);
   }
 
   function close(){
@@ -88,13 +84,14 @@
   }
   globalThis.closeMatchLive = close;
 
-  async function gift(kind){
+  async function gift(button){
     const item = shown;
-    $('#matchLiveGift').querySelectorAll('button').forEach(button => button.disabled = true);
+    button.disabled = true;
     try {
-      await stadiumApi.giveGift(item.matchId, kind);
+      await stadiumApi.giveGift(item.matchId);
       item.gifted = true;
-      toast(`Regalo inviato ${KINDS[kind][0]}`);
+      item.gifts = (item.gifts || 0) + 1;
+      toast('Regalo inviato 🎁');
       item.onGift?.();
     } catch(error) {
       console.error('Regalo non inviato:', error.cause || error);
@@ -108,7 +105,7 @@
     if(event.target === box) return close();
     const button = event.target.closest('[data-live]');
     if(button?.dataset.live === 'close') close();
-    else if(button?.dataset.live === 'gift') gift(button.dataset.id);
+    else if(button?.dataset.live === 'gift') gift(button);
   });
 
   // ---- Partite in diretta nella pagina iniziale ----

@@ -106,16 +106,7 @@ Vengono eliminati per sempre profilo, post, storie, messaggi, coppe e i tornei c
 Diretta in programma|Live scheduled|Directo programado|Live programada
 Guarda la diretta|Watch live|Ver el directo|Assistir à live
 Rivedi la partita|Watch the match again|Volver a ver el partido|Rever a partida
-Stella|Star|Estrella|Estrela
-Fuoco|Fire|Fuego|Fogo
-Applauso|Applause|Aplauso|Aplauso
-Tamburo|Drum|Tambor|Tambor
-Corona|Crown|Corona|Coroa
 Su questo schermo la diretta si apre direttamente su Twitch. Poi torna qui per il tuo regalo.|On this screen the live opens directly on Twitch. Then come back here for your gift.|En esta pantalla el directo se abre en Twitch. Luego vuelve aquí para tu regalo.|Nesta tela a live abre direto na Twitch. Depois volte aqui para o seu presente.
-Gli spettatori possono fare un regalo al tuo torneo durante la diretta.|Viewers can give your tournament a gift during the live.|Los espectadores pueden hacer un regalo a tu torneo durante el directo.|Os espectadores podem dar um presente ao seu torneio durante a live.
-Regalo inviato. Grazie! Ne avrai un altro alla prossima diretta.|Gift sent. Thank you! You’ll have another one at the next live.|Regalo enviado. ¡Gracias! Tendrás otro en el próximo directo.|Presente enviado. Obrigado! Você terá outro na próxima live.
-Hai un regalo per questo torneo|You have a gift for this tournament|Tienes un regalo para este torneo|Você tem um presente para este torneio
-È gratis: uno per ogni diretta. È un segno di apprezzamento, senza valore in denaro.|It’s free: one per live. It’s a sign of appreciation with no cash value.|Es gratis: uno por directo. Es una muestra de aprecio, sin valor en dinero.|É grátis: um por live. É um sinal de apreço, sem valor em dinheiro.
 Regalo inviato|Gift sent|Regalo enviado|Presente enviado
 Regalo non inviato. Riprova.|Gift not sent. Try again.|Regalo no enviado. Inténtalo de nuevo.|Presente não enviado. Tente novamente.
 Hai già fatto il tuo regalo in questa diretta.|You have already given your gift in this live.|Ya has hecho tu regalo en este directo.|Você já deu seu presente nesta live.
@@ -176,6 +167,13 @@ Partite professionistiche o riprese dalla TV o da un altro sito.|Professional ma
 Persone che non hanno dato il consenso.|People who have not given consent.|Personas que no han dado su consentimiento.|Pessoas que não deram consentimento.
 Musica di altri: YouTube può bloccare la diretta.|Other people’s music: YouTube may block the live.|Música ajena: YouTube puede bloquear el directo.|Música de outras pessoas: o YouTube pode bloquear a live.
 Dopo potrai rinnovarlo per una nuova edizione senza perdere coppe e regali.|Afterwards you can renew it for a new edition without losing cups and gifts.|Después podrás renovarlo para una nueva edición sin perder copas ni regalos.|Depois você poderá renová-lo para uma nova edição sem perder taças e presentes.
+Premi|Awards|Premios|Prêmios
+Coppe|Cups|Copas|Taças
+Regali|Gifts|Regalos|Presentes
+Coppa data oggi|Cup given today|Copa dada hoy|Taça dada hoje
+Fai un regalo|Give a gift|Hacer un regalo|Dar um presente
+Regalo inviato ✓|Gift sent ✓|Regalo enviado ✓|Presente enviado ✓
+I regali si ricevono durante le dirette: ogni spettatore può farne uno per ogni diretta. Sono gratuiti e senza valore in denaro.|Gifts are received during lives: each viewer can give one per live. They are free and have no cash value.|Los regalos se reciben durante los directos: cada espectador puede hacer uno por directo. Son gratis y sin valor en dinero.|Os presentes são recebidos durante as lives: cada espectador pode dar um por live. São gratuitos e sem valor em dinheiro.
 Accedi|Sign in|Iniciar sesión|Entrar
 Accedi a STADIUM|Sign in to STADIUM|Inicia sesión en STADIUM|Entrar no STADIUM
 Accesso completato|Signed in|Sesión iniciada|Login concluído
@@ -744,7 +742,6 @@ Spareggio: {0}|Tie-break: {0}|Desempate: {0}|Desempate: {0}
 Le prime {0}|Top {0}|Los {0} primeros|Os {0} primeiros
 Partite di campionato ancora da giocare: {0}|League matches still to be played: {0}|Partidos de liga por jugar: {0}|Partidas do campeonato por jogar: {0}
 {0} giocatore|{0} player|{0} jugador|{0} jogador
-🎁 Regali ricevuti: {0}|🎁 Gifts received: {0}|🎁 Regalos recibidos: {0}|🎁 Presentes recebidos: {0}
 Regalo inviato {0}|Gift sent {0}|Regalo enviado {0}|Presente enviado {0}
 Premio: {0}|Prize: {0}|Premio: {0}|Prêmio: {0}
 {0} squadre • {1} giocatori • Premio: {2}|{0} teams • {1} players • Prize: {2}|{0} equipos • {1} jugadores • Premio: {2}|{0} times • {1} jogadores • Prêmio: {2}

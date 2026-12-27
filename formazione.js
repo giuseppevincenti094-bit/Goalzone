@@ -71,7 +71,7 @@
     final.setHours(20, 0, 0, 0);
     matches.push(...semi, {id:'demo-p2', stage:'playoff', round:2, slot:1, home_team:winner(semi[0]), away_team:winner(semi[1]), played_at:final.toISOString(),
       venue:'Campo di esempio', home_score:null, away_score:null, home_extra:null, away_extra:null, votes:[]});
-    return {id:'demo-' + sport, demo:true, season:1, finished_at:null, champion:null, admins:[], requests:[], seasons:[], gifts:[], sport, name:'Coppa di esempio', city:'', country:'', starts_on:null, prize:'Trofeo di esempio', sponsor:'', join_open:false,
+    return {id:'demo-' + sport, demo:true, season:1, finished_at:null, champion:null, admins:[], requests:[], seasons:[], gifts:0, sport, name:'Coppa di esempio', city:'', country:'', starts_on:null, prize:'Trofeo di esempio', sponsor:'', join_open:false,
       points_win:win, points_draw:draw, owner_id:null, owner:null, teams, players, matches,
       description:'Questo è un esempio: squadre, giocatori e risultati sono inventati. Serve a far vedere come apparirà un torneo vero.'};
   };

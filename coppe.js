@@ -19,7 +19,8 @@
 
   function cupState(kind, id){
     const {total = 0, given = false} = totals.get(id) || {};
-    return {total, given, label:given ? kind === 'post' ? `${total} ✓` : `${total} • premiato oggi` : kind === 'user' || kind === 'tournament' ? `Dai una coppa (${total})` : `${total}`};
+    if(kind === 'tournament') return {total, given, label:given ? 'Coppa data oggi' : 'Dai una coppa'}; // Il numero è accanto.
+    return {total, given, label:given ? kind === 'post' ? `${total} ✓` : `${total} • premiato oggi` : kind === 'user' ? `Dai una coppa (${total})` : `${total}`};
   }
 
   // Pulsante aggiornato sul posto, senza ridisegnare i post.

@@ -565,7 +565,7 @@ globalThis.createStadiumApi = function(client){
       runCup(of('tournament_requests', 'team_id').maybeSingle(), message),
       runCup(of('tournament_seasons', 'season,champion,finished_at,data').order('season', {ascending:false}), message),
       runCup(of('match_lives', 'match_id,provider,ref,created_at'), message),
-      runCup(client.rpc('tournament_gifts', {p_tournament:id}), message),
+      tournamentGifts(id),
       giftedMatches(id)
     ]);
     return cup && {...cup, teams, players, admins, requests, seasons, requestedTeam:asked?.team_id, gifts, matches:matches.map(match => ({...match, live:videos.find(video => video.match_id === match.id), gifted:gifted.includes(match.id),
@@ -606,8 +606,9 @@ globalThis.createStadiumApi = function(client){
   // link null: toglie la diretta. La conferma dei permessi è registrata nel database.
   const setMatchLive = (match, link, allowed) => runCup(client.rpc('set_match_live', {p_match:match, p_provider:link?.provider ?? null, p_ref:link?.ref ?? null, p_allowed:allowed}),
     'Diretta non salvata.', {'22023':'Conferma di avere il permesso di trasmettere.', '42501':'Possono farlo solo gli amministratori maggiorenni di un torneo in corso.'});
-  const giveGift = (match, kind) => runCup(client.rpc('give_gift', {p_match:match, p_kind:kind}), 'Regalo non inviato. Riprova.',
+  const giveGift = match => runCup(client.rpc('give_gift', {p_match:match}), 'Regalo non inviato. Riprova.',
     {'23505':'Hai già fatto il tuo regalo in questa diretta.', '42501':'La diretta non è in corso: non si possono fare regali.'});
+  const tournamentGifts = id => run(client.rpc('tournament_gifts', {p_tournament:id}), 'Impossibile caricare i regali.');
   const giftedMatches = async id => (await runCup(client.from('live_gifts').select('match_id').eq('tournament_id', id).not('match_id', 'is', null), 'Impossibile caricare i regali.')).map(row => row.match_id);
   const liveMatches = () => run(client.rpc('live_matches'), 'Impossibile caricare le partite in diretta.');
   const managesTournament = id => run(client.rpc('manages_tournament', {p_tournament:id}), 'Impossibile aprire la diretta. Riprova.');
@@ -675,7 +676,7 @@ globalThis.createStadiumApi = function(client){
 
   return {
     listTournaments, getTournament, saveTournament, deleteTournament, addTeams, deleteTeam, joinTeam, withdrawRequest, answerRequest, addTournamentAdmin, removeTournamentAdmin,
-    setMatchLive, giveGift, giftedMatches, liveMatches, managesTournament, createPlayoffs, deletePlayoffs, finishTournament, renewTournament, removePlayer, addMatches, updateMatch, deleteMatch, voteMvp,
+    setMatchLive, giveGift, giftedMatches, tournamentGifts, liveMatches, managesTournament, createPlayoffs, deletePlayoffs, finishTournament, renewTournament, removePlayer, addMatches, updateMatch, deleteMatch, voteMvp,
     setTimeZone, cupsLeft, cupTotals, giveCup, listVenues, addVenue, deleteVenue,
     forYou, markSeen, suggestPeople,
     countryRules, reportContent, listReports, resolveReport, listSuspended, liftSuspension, mySuspension,
