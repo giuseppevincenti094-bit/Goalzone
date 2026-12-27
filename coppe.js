@@ -133,7 +133,7 @@
       ${adding ? `<form class="card feed-card cup-form"><b>Aggiungi un campo</b>
         ${field('Nome del campo', '<input name="name" maxlength="100" placeholder="Campo comunale">')}
         ${field('Sport', `<select name="sport">${['calcio','basket','tennis','rugby','cricket','hockey','baseball'].map(sport => `<option value="${sport}" ${sport === currentAccount.sport ? 'selected' : ''}>${sport[0].toUpperCase() + sport.slice(1)}</option>`).join('')}</select>`)}
-        <div class="cup-two">${field('Città', '<input name="city" maxlength="80">')}${field('Nazione', '<input name="country" maxlength="80">')}</div>
+        <div class="cup-two">${field('Città', '<input name="city" maxlength="80">')}${field('Nazione', '<input name="country" maxlength="80" list="countryList">')}</div>
         ${field('Indirizzo o zona (facoltativo)', '<input name="address" maxlength="160">')}
         <p class="cup-note">Aggiungi solo campi sportivi reali. Non scrivere numeri di telefono o indirizzi di case private.</p>
         <div class="cup-error" role="alert"></div>
@@ -146,12 +146,11 @@
   function renderList(){
     $('#venueList').innerHTML = venues.map(venue => {
       const where = [venue.address, venue.city, venue.country].filter(Boolean).join(', ');
-      const report = `mailto:info@thestadium.live?subject=${encodeURIComponent('Segnalazione campo: ' + venue.name)}&body=${encodeURIComponent('Codice campo: ' + venue.id)}`;
       return `<article class="card feed-card"><div class="cup-banner" style="margin:0"><span class="cup-icon">${sportIcon(venue.sport)}</span>
         <div class="cup-main"><b>${esc(venue.name)}</b><span>${esc(where)}</span></div></div>
         <div class="cup-actions">${cupButton('venue', venue.id, false, 'btn-soft')}
           <a class="btn-soft" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(venue.name + ' ' + where)}">Mappa</a>
-          <a class="btn-soft" href="${esc(report)}">Segnala</a>
+          ${reportButton('venue', venue.id)}
           ${admin ? `<button class="btn-soft" data-venue="delete" data-id="${venue.id}">Elimina</button>` : ''}</div></article>`;
     }).join('') || `<div class="card feed-card">${query ? 'Nessun campo trovato.' : 'Ancora nessun campo.'} Puoi aggiungerlo tu.</div>`;
   }

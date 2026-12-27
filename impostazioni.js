@@ -7,7 +7,7 @@
     ['name', 'Mostra nome e cognome', 'Altrimenti si vede solo il tuo username.'],
     ['sport', 'Mostra lo sport preferito', ''],
     ['role', 'Mostra il ruolo', ''],
-    ['approximateLocation', 'Mostra città e paese', '']
+    ['approximateLocation', 'Mostra città e paese', 'Disponibile dai 18 anni.']
   ];
   const NOTICES = [
     ['follow', 'Nuovi follower'], ['like', 'Mi piace'], ['comment', 'Commenti'],
@@ -20,13 +20,15 @@
   globalThis.renderSettings = function(){
     const account = currentAccount;
     if(!account) return;
-    const date = value => value ? new Date(value).toLocaleDateString('it-IT', {day:'numeric', month:'long', year:'numeric'}) : '';
+    const date = value => value ? new Date(value).toLocaleDateString(stadiumLocale(), {day:'numeric', month:'long', year:'numeric'}) : '';
     $('#setData').innerHTML = [
       ['Username', account.username], ['Nome', `${account.firstName} ${account.lastName}`.trim()], ['Email', account.email],
       ['Data di nascita', date(account.birthDate)], ['Sport', account.sport], ['Ruolo', account.role],
-      ['Città e paese', [account.city, account.country].filter(Boolean).join(', ')], ['Iscritto dal', date(account.registeredAt)]
+      ['Città e paese', [account.city, countryName(account.country)].filter(Boolean).join(', ')], ['Iscritto dal', date(account.registeredAt)]
     ].map(([label, value]) => `<div class="set-row"><span>${label}</span><b class="set-value">${esc(value || 'Non indicato')}</b></div>`).join('');
-    $('#setPrivacy').innerHTML = PRIVACY.map(([key, title, note]) => toggle('privacy', key, title, note, account.privacy[key])).join('');
+    $('#setPrivacy').innerHTML = PRIVACY.map(([key, title, note]) => toggle('privacy', key, title, note, account.privacy[key] && (key !== 'approximateLocation' || isAdult(account.birthDate)))).join('');
+    // La posizione dei minorenni resta sempre nascosta: lo impone il database.
+    if(!isAdult(account.birthDate)) $('#setPrivacy [data-privacy=approximateLocation]').disabled = true;
     $('#setNotices').innerHTML = NOTICES.map(([key, title]) => toggle('notice', key, title, '', !account.muted?.includes(key))).join('');
   };
 

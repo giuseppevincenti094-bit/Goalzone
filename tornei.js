@@ -57,7 +57,7 @@ if(globalThis.document) (() => {
     return new Date(date - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
   };
   const place = item => [item.city, item.country].filter(Boolean).join(', ');
-  const day = value => new Date(value + 'T12:00').toLocaleDateString('it-IT', {day:'numeric', month:'long', year:'numeric'});
+  const day = value => new Date(value + 'T12:00').toLocaleDateString(stadiumLocale(), {day:'numeric', month:'long', year:'numeric'});
   const field = (label, control) => `<label class="signup-field">${label}${control}</label>`;
   const isOwner = () => cup?.owner_id === currentAccount?.id;
   const myTeam = () => cup.players.find(player => player.user_id === currentAccount.id)?.team_id;
@@ -139,7 +139,7 @@ if(globalThis.document) (() => {
       <b>${cup ? 'Modifica torneo' : 'Nuovo torneo'}</b>
       ${text('name', 'Nome', 80, 'Coppa di quartiere')}
       ${cup ? '' : field('Sport', `<select name="sport">${Object.entries(SPORT_LIST).map(([key, value]) => `<option value="${key}" ${key === item.sport ? 'selected' : ''}>${value[1]}</option>`).join('')}</select>`)}
-      <div class="cup-two">${text('city', 'Città', 80)}${text('country', 'Nazione', 80)}</div>
+      <div class="cup-two">${text('city', 'Città', 80)}${text('country', 'Nazione', 80).replace('<input ', '<input list="countryList" ')}</div>
       ${field('Data di inizio', `<input type="date" name="starts_on" value="${item.starts_on || ''}">`)}
       <div class="cup-two">${field('Punti vittoria', `<input type="number" name="points_win" min="1" max="10" value="${win}">`)}${field('Punti pareggio', `<input type="number" name="points_draw" min="0" max="10" value="${draw}">`)}</div>
       ${text('prize', 'Premio (facoltativo)', 200, 'Trofeo e 200 €')}
@@ -153,7 +153,6 @@ if(globalThis.document) (() => {
   }
 
   function detail(){
-    const report = `mailto:info@thestadium.live?subject=${encodeURIComponent('Segnalazione torneo: ' + cup.name)}&body=${encodeURIComponent('Codice torneo: ' + cup.id)}`;
     return `<button class="btn-soft" data-do="back">‹ Tutti i tornei</button>
       <div class="card feed-card cup-banner">
         <span class="cup-icon">${SPORT_LIST[cup.sport][0]}</span>
@@ -161,7 +160,7 @@ if(globalThis.document) (() => {
         ${cup.prize ? `<span>🏆 ${esc(cup.prize)}</span>` : ''}${cup.sponsor ? `<span class="cup-sponsor">SPONSOR • ${esc(cup.sponsor)}</span>` : ''}</div>
       </div>
       ${cup.demo ? '<p class="cup-note"><span class="demo-tag">ESEMPIO</span> Squadre, giocatori e risultati sono inventati.</p>' : `<div class="quick-actions"><button class="btn-soft" data-do="share">↗ Condividi</button>
-        ${isOwner() ? '<button class="btn-soft" data-do="edit">Modifica</button><button class="btn-soft" data-do="delete">Elimina</button>' : `<a class="btn-soft" href="${esc(report)}">Segnala</a>`}</div>`}
+        ${isOwner() ? '<button class="btn-soft" data-do="edit">Modifica</button><button class="btn-soft" data-do="delete">Elimina</button>' : reportButton('tournament', cup.id)}</div>`}
       <div class="tournament-tabs">${Object.entries(TABS).map(([key, label]) => `<button class="tournament-tab ${key === tab ? 'on' : ''}" data-do="tab" data-id="${key}">${label}</button>`).join('')}</div>
       ${{standings, calendar, lineup, teams, info}[tab]()}`;
   }
@@ -176,7 +175,7 @@ if(globalThis.document) (() => {
 
   function matchCard(match){
     const done = match.home_score !== null;
-    const when = match.played_at ? new Date(match.played_at).toLocaleString('it-IT', {weekday:'short', day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'}) : 'Data da definire';
+    const when = match.played_at ? new Date(match.played_at).toLocaleString(stadiumLocale(), {weekday:'short', day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'}) : 'Data da definire';
     const candidates = cup.players.filter(player => [match.home_team, match.away_team].includes(player.team_id));
     const best = Math.max(0, ...match.votes.map(vote => vote.votes));
     const winners = match.votes.filter(vote => vote.votes === best).map(vote => candidates.find(player => player.user_id === vote.player_id)).filter(Boolean);
@@ -223,7 +222,7 @@ if(globalThis.document) (() => {
   }
 
   function info(){
-    return `<div class="card feed-card"><div class="cup-text">${esc(cup.description) || 'L’organizzatore non ha ancora scritto il regolamento.'}</div>
+    return `<div class="card feed-card"><div class="cup-text" data-raw>${esc(cup.description) || 'L’organizzatore non ha ancora scritto il regolamento.'}</div>
       <p class="cup-note">Vittoria ${cup.points_win} punti, pareggio ${cup.points_draw}. A pari punti contano la differenza e poi i punti segnati.</p>
       <p class="cup-note">Organizzatore: ${cup.demo ? 'The Stadium (esempio)' : cup.owner ? `<button class="cup-link" data-do="person" data-id="${cup.owner_id}">${esc(personName(cup.owner))}</button>` : 'profilo privato'}</p></div>`;
   }

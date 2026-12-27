@@ -9,33 +9,39 @@ body{margin:0;background:#0b0c0e;color:#e9e7e1;font:16px/1.65 system-ui,sans-ser
 main{max-width:720px;margin:0 auto;padding:32px 20px 64px}
 h1,h2{color:#f0d99a;line-height:1.25}h2{margin-top:32px;font-size:20px}
 a{color:#f0d99a}table{border-collapse:collapse;width:100%}td,th{border:1px solid #333;padding:8px;text-align:left;vertical-align:top}
+.tools{display:flex;flex-wrap:wrap;gap:12px;margin:16px 0}.tools label{flex:1;min-width:180px;font-size:14px}select{display:block;width:100%;margin-top:4px;padding:10px;font:inherit;border-radius:10px;background:#1b1e23;color:inherit;border:1px solid #444}
+.local{border:1px solid #6b5a33;border-radius:12px;padding:4px 18px;margin-top:28px}[hidden]{display:none}
 </style>
 </head>
-<body>
+<body data-page="privacy">
 <main>
-<p><a href="./">‹ Torna a STADIUM</a></p>
+<p><a href="./">‹ STADIUM</a></p>
+<div class="tools"><label>Lingua / Language<select id="lang"><option value="it">Italiano</option><option value="en">English</option></select></label>
+<label id="countryLabel">Paese<select id="country"></select></label></div>
+<article lang="it">
 <h1>Informativa privacy</h1>
 <p>Ultimo aggiornamento: [DA COMPILARE: data]</p>
-<p>Questa informativa spiega quali dati personali tratta STADIUM (thestadium.live), perché e quali diritti hai, ai sensi degli articoli 13 e 14 del Regolamento (UE) 2016/679 (GDPR).</p>
+<p>Questa informativa spiega quali dati personali tratta STADIUM (thestadium.live), perché e quali diritti hai. È scritta secondo il Regolamento (UE) 2016/679 (GDPR), che applichiamo come base per tutti gli utenti nel mondo. In fondo trovi le regole aggiuntive del Paese scelto sopra.</p>
 <h2>1. Titolare del trattamento</h2>
-<p>Giuseppe Vincenti.<br>Contatto per la privacy: <a href="mailto:info@thestadium.live">info@thestadium.live</a>.</p>
+<p>Giuseppe Vincenti, Italia.<br>Contatto per la privacy: <a href="mailto:info@thestadium.live">info@thestadium.live</a>.</p>
 <h2>2. Dati trattati, finalità e basi giuridiche</h2>
 <table>
 <tr><th>Dati</th><th>Perché</th><th>Base giuridica</th></tr>
 <tr><td>Email e password (conservata solo in forma cifrata)</td><td>Creare l’account, confermare l’email, permettere l’accesso</td><td>Contratto</td></tr>
-<tr><td>Username; nome, cognome, sport, ruolo e foto profilo, se li inserisci</td><td>Mostrare il tuo profilo</td><td>Contratto</td></tr>
-<tr><td>Data di nascita</td><td>Verificare l’età minima e impedire i messaggi tra maggiorenni e minorenni</td><td>Obbligo di legge e legittimo interesse alla tutela dei minori</td></tr>
-<tr><td>Paese e città, se li inserisci</td><td>Completare il profilo</td><td>Contratto</td></tr>
-<tr><td>Post, foto, video, storie, commenti, Mi piace e persone seguite</td><td>Pubblicare i tuoi contenuti nella community</td><td>Contratto</td></tr>
+<tr><td>Username; nome, cognome, sport, ruolo, città e foto profilo, se li inserisci</td><td>Mostrare il tuo profilo</td><td>Contratto</td></tr>
+<tr><td>Data di nascita</td><td>Verificare l’età minima e proteggere i minorenni</td><td>Obbligo di legge e legittimo interesse alla tutela dei minori</td></tr>
+<tr><td>Paese in cui vivi</td><td>Applicare l’età minima e le regole giuste</td><td>Obbligo di legge; contratto</td></tr>
+<tr><td>Post, foto, video, storie, commenti, Mi piace, coppe, tornei e persone seguite</td><td>Pubblicare i tuoi contenuti nella community</td><td>Contratto</td></tr>
 <tr><td>Messaggi diretti</td><td>Farli arrivare al destinatario. Li vedono solo mittente e destinatario; non sono cifrati da un capo all’altro, quindi il gestore può accedervi se necessario per obblighi di legge o segnalazioni di abuso</td><td>Contratto; obbligo di legge; legittimo interesse</td></tr>
-<tr><td>Dati tecnici, come indirizzo IP, browser e orari di accesso</td><td>Funzionamento, sicurezza, prevenzione degli abusi</td><td>Legittimo interesse</td></tr>
+<tr><td>Segnalazioni: chi segnala, motivo, copia del testo segnalato, decisione presa</td><td>Proteggere gli utenti, rimuovere contenuti vietati, gestire contestazioni</td><td>Obbligo di legge e legittimo interesse alla sicurezza</td></tr>
+<tr><td>Dati tecnici, come indirizzo IP, browser, fuso orario e orari di accesso</td><td>Funzionamento, sicurezza, prevenzione degli abusi</td><td>Legittimo interesse</td></tr>
 </table>
-<p>Email, password, username e data di nascita sono necessari per creare l’account; gli altri dati sono facoltativi. Non prendiamo decisioni basate unicamente su trattamenti automatizzati e non vendiamo i tuoi dati.</p>
+<p>Email, password, username, data di nascita e Paese sono necessari per creare l’account; gli altri dati sono facoltativi. Non vendiamo i tuoi dati e non li usiamo per profilarti. Un contenuto segnalato da più persone, o che può mettere in pericolo un minorenne, può essere nascosto in automatico finché una persona non lo controlla: puoi sempre contestare la decisione.</p>
 <h2>3. Chi vede i tuoi contenuti</h2>
-<p>Con il <b>profilo pubblico</b>, tutti gli utenti registrati possono vedere username, foto profilo, post, storie, commenti e Mi piace. Nome e cognome, sport, ruolo, città e paese sono visibili solo se scegli di mostrarli. Il numero di follower e seguiti è visibile, gli elenchi no. Con il <b>profilo privato</b> li vedi solo tu, tranne commenti e Mi piace sui post altrui, che restano visibili senza il tuo nome. Puoi cambiare scelta in qualsiasi momento dal profilo. Email e data di nascita non sono mai mostrate agli altri utenti.</p>
-<p>Le foto pubblicate nei post possono contenere informazioni aggiuntive, come il luogo dello scatto: rimuovile prima di caricarle se non vuoi condividerle.</p>
-<h2>4. Fornitori</h2>
-<p>Usiamo fornitori che trattano i dati per nostro conto o che ricevono dati tecnici quando apri il sito:</p>
+<p>Con il <b>profilo pubblico</b>, tutti gli utenti registrati, in qualsiasi Paese, possono vedere username, foto profilo, post, storie, commenti e Mi piace. Nome e cognome, sport, ruolo, città e Paese sono visibili solo se scegli di mostrarli; città e Paese dei minorenni non sono mai mostrati. Con il <b>profilo privato</b> li vedi solo tu, tranne commenti e Mi piace sui post altrui, che restano visibili senza il tuo nome. Puoi cambiare scelta quando vuoi dalle Impostazioni. Email e data di nascita non sono mai mostrate. Le persone che blocchi non vedono i tuoi post, storie e commenti.</p>
+<p>Dalle foto dei post, delle storie e del profilo togliamo le informazioni nascoste, come il luogo dello scatto. Non avviene per i video e per le immagini GIF: controllali prima di caricarli.</p>
+<p>Fotocamera e microfono si attivano solo se apri la fotocamera del sito e dai il permesso al browser.</p>
+<h2>4. Fornitori e trasferimenti</h2>
 <ul>
 <li>Supabase: database, accesso e archivio dei file, con server nell’Unione europea (Irlanda);</li>
 <li>Vercel: pubblicazione del sito;</li>
@@ -43,26 +49,77 @@ a{color:#f0d99a}table{border-collapse:collapse;width:100%}td,th{border:1px solid
 <li>YouTube e Twitch: mostrano le dirette. Ricevono i tuoi dati tecnici e possono usare cookie soltanto se premi il pulsante per guardare;</li>
 <li>Google Fonts e jsDelivr: caratteri e librerie del sito; ricevono l’indirizzo IP del tuo dispositivo.</li>
 </ul>
-<p>Alcuni fornitori possono trattare dati fuori dallo Spazio economico europeo. In tal caso il trasferimento avviene sulla base di una decisione di adeguatezza o delle clausole contrattuali standard della Commissione europea. [DA COMPILARE: verifica dei contratti con i fornitori]</p>
+<p>Se usi STADIUM da fuori dell’Unione europea, i tuoi dati vengono trasferiti e conservati nell’Unione europea. Alcuni fornitori possono trattare dati fuori dallo Spazio economico europeo, sulla base di una decisione di adeguatezza o delle clausole contrattuali standard. [DA COMPILARE: verifica dei contratti con i fornitori]</p>
 <h2>5. Per quanto tempo</h2>
 <ul>
 <li>Account, profilo e contenuti: finché l’account è attivo o finché non li elimini.</li>
-<li>Tornei: squadra, risultati e iscrizioni sono visibili agli altri utenti registrati; i voti al migliore in campo sono mostrati solo come totale.</li>
-<li>Coppe: gli altri vedono solo quante ne ha ricevute un post, un campo o un profilo; chi le riceve viene avvisato di chi le ha date.</li>
-<li>Fuso orario del dispositivo: lo salviamo per sapere quando far tornare disponibili le coppe; gli altri utenti non lo vedono.</li>
-<li>Fotocamera e microfono: li usiamo solo se apri la fotocamera del sito e dai il permesso al browser. Foto e video vengono caricati solo quando li pubblichi.</li>
-<li>Giorni di utilizzo: registriamo solo la data in cui apri il sito, per calcolare statistiche aggregate; la cancelliamo dopo circa 6 mesi, al tuo accesso successivo, oppure con l’account.</li>
 <li>Storie: visibili agli altri per 24 ore; il file viene eliminato in seguito, quando riapri l’app.</li>
+<li>Giorni di utilizzo: solo la data in cui apri il sito, per statistiche aggregate; circa 6 mesi, oppure fino all’eliminazione dell’account.</li>
+<li>Segnalazioni e decisioni: per il tempo necessario a gestire contestazioni e obblighi di legge, anche dopo l’eliminazione dell’account ma senza il collegamento al profilo. [DA COMPILARE: durata]</li>
 <li>Dati tecnici e copie di sicurezza: per i tempi limitati previsti dai fornitori. [DA COMPILARE: durata]</li>
 </ul>
 <h2>6. Cookie e memoria del browser</h2>
-<p>Usiamo la memoria del browser solo per mantenerti connesso e ricordare preferenze come lingua e tema. Non usiamo cookie pubblicitari o di profilazione.</p>
+<p>Usiamo la memoria del browser solo per mantenerti connesso, ricordare preferenze come lingua e tema e aprire il sito senza rete. Non usiamo cookie pubblicitari o di profilazione.</p>
 <h2>7. I tuoi diritti</h2>
-<p>Puoi chiedere accesso, rettifica, cancellazione, limitazione, portabilità dei dati e opporti ai trattamenti basati sul legittimo interesse, scrivendo a <a href="mailto:info@thestadium.live">info@thestadium.live</a>. Dalle Impostazioni puoi modificare i tuoi dati, scaricarne una copia ed eliminare l’account; in alternativa scrivi allo stesso indirizzo dall’email con cui sei registrato. Puoi anche presentare reclamo al <a href="https://www.garanteprivacy.it">Garante per la protezione dei dati personali</a>.</p>
+<p>Ovunque tu viva puoi chiedere accesso, rettifica, cancellazione, limitazione e copia dei dati e opporti ai trattamenti basati sul legittimo interesse, scrivendo a <a href="mailto:info@thestadium.live">info@thestadium.live</a>. Dalle Impostazioni puoi modificare i tuoi dati, scaricarne una copia ed eliminare l’account. Puoi anche rivolgerti all’autorità del tuo Paese; quella italiana è il <a href="https://www.garanteprivacy.it">Garante per la protezione dei dati personali</a>.</p>
 <h2>8. Minori</h2>
-<p>STADIUM è riservato a chi ha almeno 14 anni.</p>
+<p>STADIUM è riservato a chi ha almeno 16 anni, o l’età più alta prevista per il tuo Paese. Minorenni e maggiorenni non possono scriversi messaggi diretti. Se pensi che una persona troppo giovane si sia iscritta, usa «Segnala» o scrivici: chiuderemo l’account.</p>
 <h2>9. Modifiche</h2>
-<p>Se cambiamo questa informativa in modo rilevante, ti avvisiamo nell’app o via email.</p>
+<p>Se cambiamo questa informativa in modo rilevante, ti avvisiamo nell’app o via email. In caso di differenze tra le lingue vale la versione italiana, salvo che la legge del tuo Paese preveda altro.</p>
+<section class="local"></section>
+</article>
+<article lang="en" hidden>
+<h1>Privacy notice</h1>
+<p>Last updated: [DA COMPILARE: data]</p>
+<p>This notice explains which personal data STADIUM (thestadium.live) processes, why, and your rights. It follows Regulation (EU) 2016/679 (GDPR), which we apply as a baseline for all users worldwide. Additional rules for the country selected above are at the end.</p>
+<h2>1. Who is responsible</h2>
+<p>Giuseppe Vincenti, Italy.<br>Privacy contact: <a href="mailto:info@thestadium.live">info@thestadium.live</a>.</p>
+<h2>2. Data, purposes and legal bases</h2>
+<table>
+<tr><th>Data</th><th>Why</th><th>Legal basis</th></tr>
+<tr><td>Email and password (stored only in encrypted form)</td><td>Create your account, confirm your email, let you sign in</td><td>Contract</td></tr>
+<tr><td>Username; name, sport, role, city and profile photo, if you add them</td><td>Show your profile</td><td>Contract</td></tr>
+<tr><td>Date of birth</td><td>Check the minimum age and protect minors</td><td>Legal obligation and legitimate interest in protecting minors</td></tr>
+<tr><td>Country where you live</td><td>Apply the right minimum age and rules</td><td>Legal obligation; contract</td></tr>
+<tr><td>Posts, photos, videos, stories, comments, likes, cups, tournaments and people you follow</td><td>Publish your content in the community</td><td>Contract</td></tr>
+<tr><td>Direct messages</td><td>Deliver them. Only sender and recipient see them; they are not end-to-end encrypted, so the operator can access them where needed for legal obligations or abuse reports</td><td>Contract; legal obligation; legitimate interest</td></tr>
+<tr><td>Reports: who reports, reason, copy of the reported text, decision</td><td>Protect users, remove prohibited content, handle appeals</td><td>Legal obligation and legitimate interest in safety</td></tr>
+<tr><td>Technical data such as IP address, browser, time zone and access times</td><td>Operation, security, abuse prevention</td><td>Legitimate interest</td></tr>
+</table>
+<p>Email, password, username, date of birth and country are required to create an account; everything else is optional. We do not sell your data or use it to profile you. Content reported by several people, or that may put a minor at risk, can be hidden automatically until a person reviews it: you can always appeal the decision.</p>
+<h2>3. Who sees your content</h2>
+<p>With a <b>public profile</b>, all registered users in any country can see your username, profile photo, posts, stories, comments and likes. Your name, sport, role, city and country are visible only if you choose to show them; the city and country of minors are never shown. With a <b>private profile</b> only you see them, except comments and likes on other people’s posts, which remain visible without your name. You can change this at any time in Settings. Your email and date of birth are never shown. People you block cannot see your posts, stories and comments.</p>
+<p>We remove hidden information, such as where a picture was taken, from photos in posts, stories and profiles. This does not apply to videos and GIF images: check them before uploading.</p>
+<p>The camera and microphone are used only if you open the site’s camera and allow it in your browser.</p>
+<h2>4. Providers and transfers</h2>
+<ul>
+<li>Supabase: database, sign-in and file storage, on servers in the European Union (Ireland);</li>
+<li>Vercel: website hosting;</li>
+<li>Resend: service emails;</li>
+<li>YouTube and Twitch: show live streams. They receive your technical data and may use cookies only if you press the button to watch;</li>
+<li>Google Fonts and jsDelivr: site fonts and libraries; they receive your device’s IP address.</li>
+</ul>
+<p>If you use STADIUM from outside the European Union, your data is transferred to and stored in the European Union. Some providers may process data outside the European Economic Area under an adequacy decision or standard contractual clauses. [DA COMPILARE: verifica dei contratti con i fornitori]</p>
+<h2>5. How long we keep data</h2>
+<ul>
+<li>Account, profile and content: while your account is active or until you delete them.</li>
+<li>Stories: visible to others for 24 hours; the file is deleted later, when you reopen the app.</li>
+<li>Days of use: only the date you open the site, for aggregate statistics; about 6 months, or until you delete your account.</li>
+<li>Reports and decisions: as long as needed for appeals and legal obligations, even after the account is deleted but without the link to the profile. [DA COMPILARE: durata]</li>
+<li>Technical data and backups: for the limited periods set by our providers. [DA COMPILARE: durata]</li>
+</ul>
+<h2>6. Cookies and browser storage</h2>
+<p>We use browser storage only to keep you signed in, remember preferences such as language and theme, and open the site offline. We do not use advertising or profiling cookies.</p>
+<h2>7. Your rights</h2>
+<p>Wherever you live you can ask for access, correction, deletion, restriction and a copy of your data, and object to processing based on legitimate interest, by writing to <a href="mailto:info@thestadium.live">info@thestadium.live</a>. In Settings you can edit your data, download a copy and delete your account. You can also contact your country’s authority; the Italian one is the <a href="https://www.garanteprivacy.it">Garante per la protezione dei dati personali</a>.</p>
+<h2>8. Minors</h2>
+<p>STADIUM is for people aged at least 16, or the higher age set for your country. Minors and adults cannot exchange direct messages. If you think someone too young has joined, use “Report” or write to us: we will close the account.</p>
+<h2>9. Changes</h2>
+<p>If we change this notice in a significant way, we will tell you in the app or by email. If language versions differ, the Italian one prevails unless the law of your country says otherwise.</p>
+<section class="local"></section>
+</article>
 </main>
+<script src="paesi.js"></script>
+<script src="legale.js"></script>
 </body>
 </html>

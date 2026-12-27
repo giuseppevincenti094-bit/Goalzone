@@ -1422,6 +1422,8 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
 .camera-done{display:none;gap:8px}.camera-done button{flex:1}
 .camera.has-result .camera-done{display:flex}.camera.has-result :is(.camera-live,#cameraView){display:none}
 /* Campo, pallino, app */
+.report-reason{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);font-size:14px;cursor:pointer}.report-reason input{width:20px;height:20px;flex:none;accent-color:var(--gold)}
+.report-link{border:none;background:none;padding:2px 0;color:inherit;font:inherit;text-decoration:underline;opacity:.8;cursor:pointer}
 [data-theme="dark"]{color-scheme:dark}[data-theme="light"]{color-scheme:light}
 .stories-vertical{padding:4px 2px;overflow-x:hidden;scrollbar-width:thin}
 #tournamentsRoot .tournament-tabs{flex-wrap:wrap;overflow:visible}
@@ -1448,6 +1450,9 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
 <!-- Supabase Client -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script>
 <!-- Supabase Configuration -->
+<script src="./traduzioni.js"></script>
+<script src="./i18n.js"></script>
+<script src="./paesi.js"></script>
 <script src="./supabase-config.js"></script>
 <script src="./supabase-api.js"></script>
 </head>
@@ -1471,40 +1476,38 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
     </aside>
     <main class="signup-form">
       <div class="language-selector">
-        <select id="stadiumLanguage" onchange="changeStadiumLanguage(this.value)" aria-label="Lingua">
+        <select id="stadiumLanguage" data-language data-raw onchange="setStadiumLang(this.value)" aria-label="Lingua / Language">
           <option value="it">IT · Italiano</option>
           <option value="en">EN · English</option>
-          <option value="fr">FR · Français</option>
           <option value="es">ES · Español</option>
-          <option value="de">DE · Deutsch</option>
           <option value="pt">PT · Português</option>
         </select>
       </div>
       <div class="auth-mode-tabs" id="authModeTabs">
-        <button type="button" id="authModeLogin" class="auth-mode-tab on" onclick="showAuthMode('login')" data-i18n="loginButton">Accedi</button>
-        <button type="button" id="authModeRegister" class="auth-mode-tab" onclick="showAuthMode('register')" data-i18n="registerLink">Registrati</button>
+        <button type="button" id="authModeLogin" class="auth-mode-tab on" onclick="showAuthMode('login')">Accedi</button>
+        <button type="button" id="authModeRegister" class="auth-mode-tab" onclick="showAuthMode('register')">Registrati</button>
       </div>
       <section id="loginScreen" class="auth-login on">
-        <h2 data-i18n="loginTitle">Accedi a STADIUM</h2>
-        <p class="signup-step-sub" data-i18n="loginSubtitle">Inserisci email e password.</p>
+        <h2>Accedi a STADIUM</h2>
+        <p class="signup-step-sub">Inserisci email e password.</p>
         <div id="authNotice" class="auth-notice" role="status" hidden>
           <span id="authNoticeText"></span>
           <button type="button" id="resendConfirmation" class="btn-soft" style="display:block;margin-top:8px" onclick="resendConfirmationEmail()">Invia di nuovo l’email</button>
         </div>
         <div class="signup-grid" style="grid-template-columns:1fr">
-          <label class="signup-field"><span data-i18n="emailLabel">Email</span><input id="loginIdentity" type="email" autocomplete="email" placeholder="nome@email.com" oninput="clearLoginError()"></label>
-          <label class="signup-field"><span data-i18n="passwordLabel">Password</span><input id="loginPassword" type="password" autocomplete="current-password" placeholder="Password" oninput="clearLoginError()"></label>
+          <label class="signup-field"><span>Email</span><input id="loginIdentity" type="email" autocomplete="email" placeholder="nome@email.com" oninput="clearLoginError()"></label>
+          <label class="signup-field"><span>Password</span><input id="loginPassword" type="password" autocomplete="current-password" placeholder="Password" oninput="clearLoginError()"></label>
         </div>
         <div id="loginError" class="auth-login-error" role="alert" aria-live="polite"></div>
         <button type="button" id="forgotPassword" onclick="requestPasswordReset()" style="border:none;background:none;padding:4px 0;margin-bottom:8px;color:var(--gold-deep);font-size:12px;font-weight:800;text-decoration:underline">Password dimenticata?</button>
         <div class="auth-login-options">
-          <button type="button" class="btn-soft" onclick="showAuthMode('register')" data-i18n="registerLink">Registrati</button>
-          <button type="button" id="loginSubmit" class="btn-gold" onclick="loginExistingAccount()" data-i18n="loginButton">Accedi</button>
+          <button type="button" class="btn-soft" onclick="showAuthMode('register')">Registrati</button>
+          <button type="button" id="loginSubmit" class="btn-gold" onclick="loginExistingAccount()">Accedi</button>
         </div>
       </section>
       <div class="signup-progress" style="display:none"><span id="signupProgress1" class="on"></span><span id="signupProgress2"></span><span id="signupProgress3"></span></div>
       <section id="signupStep1" class="signup-step" aria-hidden="true">
-        <h2 id="signupTitle" data-i18n="registerTitle">Crea il tuo profilo</h2>
+        <h2 id="signupTitle">Crea il tuo profilo</h2>
         <p id="signupSubtitle" class="signup-step-sub">Dati minimi richiesti per registrarti su STADIUM.</p>
         <div id="editAvatarRow" style="display:none;align-items:center;gap:12px;margin-bottom:14px">
           <div class="post-avatar" id="editAvatar" style="width:60px;height:60px"></div>
@@ -1519,16 +1522,16 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
           <label class="signup-field">Password<input id="signupPassword" type="password" autocomplete="new-password" minlength="8" placeholder="Almeno 8 caratteri"></label>
           <label class="signup-field">Conferma password<input id="signupPasswordConfirm" type="password" autocomplete="new-password" minlength="8" placeholder="Ripeti la password"></label>
         </div>
-        <div class="signup-actions"><span><button type="button" id="cancelProfileEdit" class="btn-soft" onclick="closeProfileEdit()" hidden>Annulla</button></span><button type="button" class="btn-gold" onclick="nextSignupStep(2);return false" data-i18n="continueButton">Continua</button></div>
+        <div class="signup-actions"><span><button type="button" id="cancelProfileEdit" class="btn-soft" onclick="closeProfileEdit()" hidden>Annulla</button></span><button type="button" class="btn-gold" onclick="nextSignupStep(2);return false">Continua</button></div>
       </section>
       <section id="signupStep2" class="signup-step" aria-hidden="true">
         <h2>Sport e identità</h2>
-        <p class="signup-step-sub">Tutto facoltativo: nel prossimo passaggio scegli cosa mostrare.</p>
+        <p class="signup-step-sub">Serve solo il Paese, per applicare le regole giuste. Nel prossimo passaggio scegli cosa mostrare.</p>
         <div class="signup-grid">
           <label class="signup-field">Sport preferito<select id="signupSport"><option value="">Non indicato</option><option value="calcio">Calcio</option><option value="basket">Basket</option><option value="rugby">Rugby</option><option value="baseball">Baseball</option><option value="cricket">Cricket</option><option value="hockey">Hockey</option><option value="tennis">Tennis</option></select></label>
-          <label class="signup-field">Paese<select id="signupCountry"><option value="">Non indicato</option><option>Italia</option><option>Francia</option><option>Spagna</option><option>Inghilterra</option><option>Germania</option><option>Stati Uniti</option><option>Altro</option></select></label>
+          <label class="signup-field">Paese in cui vivi<select id="signupCountry" data-raw></select></label>
           <label class="signup-field">Città<input id="signupCity" placeholder="Milano"></label>
-          <label class="signup-field">Ruolo<select id="signupRole"><option value="">Non indicato</option><option>Atleta</option><option>Atleti</option><option>Allenatore</option><option>Osservatore</option><option>Organizzatore</option><option>Arbitro</option><option>Sponsor</option><option>Tifoso</option></select></label>
+          <label class="signup-field">Ruolo<select id="signupRole"><option value="">Non indicato</option><option value="Atleta">Atleta</option><option value="Atleti">Atleti</option><option value="Allenatore">Allenatore</option><option value="Osservatore">Osservatore</option><option value="Organizzatore">Organizzatore</option><option value="Arbitro">Arbitro</option><option value="Sponsor">Sponsor</option><option value="Tifoso">Tifoso</option></select></label>
         </div>
         <div class="signup-actions"><button type="button" class="btn-soft" onclick="nextSignupStep(1)">Indietro</button><button type="button" class="btn-gold" onclick="validateSignupStep2()">Continua</button></div>
       </section>
@@ -1679,6 +1682,7 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
 
   <!-- CENTER COLUMN: FEDELE AL MOCKUP -->
   <main class="main-col">
+    <div id="suspendedNotice" class="card feed-card" role="status" hidden></div>
     <section id="profileSection" class="profile-section">
       <div class="sec-head">
         <div class="sec-title">Il mio profilo</div>
@@ -1777,6 +1781,9 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
       <div class="card set-card"><div class="rail-title">Utenti bloccati</div>
         <div id="setBlocked"></div>
       </div>
+      <div class="card set-card"><div class="rail-title">Lingua</div>
+        <label class="signup-field" style="margin-top:10px">Lingua del sito<select data-language data-raw onchange="setStadiumLang(this.value)"><option value="it">Italiano</option><option value="en">English</option><option value="es">Español</option><option value="pt">Português</option></select></label>
+      </div>
       <div class="card set-card" id="appCard"><div class="rail-title">App</div>
         <button class="set-link" onclick="installApp()"><span>Installa The Stadium su questo dispositivo</span><span>›</span></button>
       </div>
@@ -1800,6 +1807,7 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
         <a class="set-link" href="mailto:info@thestadium.live"><span>Contattaci o segnala un problema</span><span>›</span></a>
         <a class="set-link" href="privacy.html" target="_blank" rel="noopener"><span>Informativa privacy</span><span>›</span></a>
         <a class="set-link" href="termini.html" target="_blank" rel="noopener"><span>Termini di utilizzo</span><span>›</span></a>
+        <button class="set-link" id="moderationButton" onclick="openModeration()" hidden><span>Segnalazioni da controllare</span><span>›</span></button>
         <button class="set-link" id="statsButton" onclick="openStats()" hidden><span>Numeri del sito</span><span>›</span></button>
       </div>
       <button class="btn-soft" style="width:100%" onclick="logoutAccount()">Esci</button>
@@ -2000,6 +2008,21 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
   </div>
 </div>
 
+<!-- SEGNALAZIONI -->
+<div id="reportModal" class="modal" style="z-index:210" onclick="if(event.target===this)closeReport()">
+  <div class="card" style="width:100%;max-width:440px;max-height:88vh;overflow-y:auto;padding:16px" role="dialog" aria-modal="true" aria-labelledby="reportTitle">
+    <div class="sec-head"><b id="reportTitle" style="font-size:17px">Segnala</b><button class="btn-soft" onclick="closeReport()" aria-label="Chiudi">✕</button></div>
+    <div id="reportContent"></div>
+  </div>
+</div>
+<div id="moderationModal" class="modal">
+  <div class="card" style="width:100%;max-width:560px;max-height:90vh;overflow-y:auto;padding:16px" role="dialog" aria-modal="true" aria-labelledby="moderationTitle">
+    <div class="sec-head"><b id="moderationTitle" style="font-size:17px">Segnalazioni da controllare</b><button class="btn-soft" onclick="$('#moderationModal').classList.remove('open')" aria-label="Chiudi">✕</button></div>
+    <div id="moderationContent"></div>
+  </div>
+</div>
+<datalist id="countryList"></datalist>
+
 <!-- INSTALLA APP -->
 <div id="appModal" class="modal" onclick="if(event.target===this)this.classList.remove('open')">
   <div class="card" style="width:100%;max-width:420px;padding:18px" role="dialog" aria-modal="true" aria-labelledby="appTitle">
@@ -2044,6 +2067,7 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
     </div>
     <div id="stBody" class="story-body" onclick="nextStory()"></div>
     <div class="story-bottom">
+      <button id="stReport" class="btn-soft" style="background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.22)" data-report="story" hidden>Segnala</button>
       <button id="stDelete" class="btn-soft" style="background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.22)" onclick="removeStory()" hidden>Elimina storia</button>
     </div>
   </div>
@@ -2384,56 +2408,23 @@ let currentAccount = null;
 let enteringAccount = null;
 let pendingConfirmationEmail = '';
 
-const stadiumTranslations = {
-  it:{
-    loginTitle:'Accedi a STADIUM',loginSubtitle:'Inserisci email e password.',emailLabel:'Email',passwordLabel:'Password',
-    registerLink:'Registrati',loginButton:'Accedi',registerTitle:'Crea il tuo profilo',continueButton:'Continua',
-    home:'Home',messages:'Messaggi',tournaments:'Tornei',profile:'Profilo',search:'Cerca',logout:'Esci'
-  },
-  en:{
-    loginTitle:'Sign in to STADIUM',loginSubtitle:'Enter email and password.',emailLabel:'Email',passwordLabel:'Password',
-    registerLink:'Create account',loginButton:'Sign in',registerTitle:'Create your profile',continueButton:'Continue',
-    home:'Home',messages:'Messages',tournaments:'Tournaments',profile:'Profile',search:'Search',logout:'Log out'
-  },
-  fr:{
-    loginTitle:'Se connecter à STADIUM',loginSubtitle:'Saisissez votre e-mail et votre mot de passe.',emailLabel:'E-mail',passwordLabel:'Mot de passe',
-    registerLink:'Créer un compte',loginButton:'Se connecter',registerTitle:'Créer votre profil',continueButton:'Continuer',
-    home:'Accueil',messages:'Messages',tournaments:'Tournois',profile:'Profil',search:'Rechercher',logout:'Déconnexion'
-  },
-  es:{
-    loginTitle:'Inicia sesión en STADIUM',loginSubtitle:'Introduce correo y contraseña.',emailLabel:'Correo electrónico',passwordLabel:'Contraseña',
-    registerLink:'Crear cuenta',loginButton:'Iniciar sesión',registerTitle:'Crea tu perfil',continueButton:'Continuar',
-    home:'Inicio',messages:'Mensajes',tournaments:'Torneos',profile:'Perfil',search:'Buscar',logout:'Salir'
-  },
-  de:{
-    loginTitle:'Bei STADIUM anmelden',loginSubtitle:'E-Mail und Passwort eingeben.',emailLabel:'E-Mail',passwordLabel:'Passwort',
-    registerLink:'Konto erstellen',loginButton:'Anmelden',registerTitle:'Profil erstellen',continueButton:'Weiter',
-    home:'Startseite',messages:'Nachrichten',tournaments:'Turniere',profile:'Profil',search:'Suchen',logout:'Abmelden'
-  },
-  pt:{
-    loginTitle:'Entrar no STADIUM',loginSubtitle:'Introduza e-mail e palavra-passe.',emailLabel:'E-mail',passwordLabel:'Palavra-passe',
-    registerLink:'Criar conta',loginButton:'Entrar',registerTitle:'Criar perfil',continueButton:'Continuar',
-    home:'Início',messages:'Mensagens',tournaments:'Torneios',profile:'Perfil',search:'Pesquisar',logout:'Sair'
-  }
-};
-
-function changeStadiumLanguage(language){
-  localStorage.setItem('stadium_language',language);
-  document.documentElement.setAttribute('lang',language);
-  const text = stadiumTranslations[language] || stadiumTranslations.it;
-  document.querySelectorAll('[data-i18n]').forEach(element => {
-    const key = element.getAttribute('data-i18n');
-    if(text[key]) element.textContent = text[key];
-  });
-  const bnHome = document.querySelector('#bn-home');
-  const bnMessages = document.querySelector('#bn-messages');
-  const bnTournaments = document.querySelector('#bn-tournaments');
-  const bnProfile = document.querySelector('#bn-profile');
-  if(bnHome) bnHome.childNodes[bnHome.childNodes.length-1].textContent = text.home;
-  if(bnMessages) bnMessages.childNodes[bnMessages.childNodes.length-1].textContent = text.messages;
-  if(bnTournaments) bnTournaments.childNodes[bnTournaments.childNodes.length-1].textContent = text.tournaments;
-  if(bnProfile) bnProfile.childNodes[bnProfile.childNodes.length-1].textContent = text.profile;
+function fillCountries(){
+  const value = $('#signupCountry').value;
+  $('#signupCountry').innerHTML = countryOptions(translateText('Scegli il Paese'), stadiumLang());
+  $('#signupCountry').value = value;
+  $('#countryList').innerHTML = countryNames().map(name => `<option value="${name}">`).join('');
 }
+globalThis.onStadiumLang = function(){
+  fillCountries();
+  if(!currentAccount) return;
+  applyNames(currentAccount);
+  renderSettings();
+  renderPublishedPosts();
+  renderNotifications();
+  renderConversations();
+  renderChat();
+  renderStories();
+};
 
 function showAuthMode(mode){
   const isLogin = mode === 'login';
@@ -2603,8 +2594,9 @@ function enterAccount(){
       applyRegisteredProfile(account);
       refreshNotifications();
       refreshCups();
+      refreshSafety();
       recordVisit();
-      stadiumApi.isAdmin().then(admin => $('#statsButton').hidden = !admin)
+      stadiumApi.isAdmin().then(admin => $('#statsButton').hidden = $('#moderationButton').hidden = !admin)
         .catch(error => console.error('Permessi non controllati:', error.cause || error));
       const cup = new URLSearchParams(location.search).get('torneo');
       goTab(cup ? 'my-tournaments' : 'home');
@@ -2633,11 +2625,12 @@ function leaveAccount(){
   renderNotifications();
   clearTournaments();
   clearCups();
+  clearSafety();
   clearSettings();
   closeCamera();
   $('#cupsModal').classList.remove('open');
   lastVisitDay = '';
-  $('#statsButton').hidden = true;
+  $('#statsButton').hidden = $('#moderationButton').hidden = true;
   $('#statsModal').classList.remove('open');
   closeGoLive();
   lives = [];
@@ -2701,13 +2694,16 @@ function initAccount(){
 }
 
 // Il limite è controllato anche dal database (check_minimum_age).
-const MINIMUM_AGE = 14;
-function isOldEnough(birthDate){
+const MINIMUM_AGE = 16;
+let countryRules = new Map(); // eccezioni caricate dal database; il controllo definitivo è lì
+globalThis.stadiumApi?.countryRules?.().then(rows => countryRules = new Map(rows.map(row => [row.code, row])))
+  .catch(error => console.error('Regole dei Paesi non caricate:', error.cause || error));
+function isOldEnough(birthDate, minimum = MINIMUM_AGE){
   const [year, month, day] = birthDate.split('-').map(Number);
   const today = new Date();
   const age = today.getFullYear() - year
     - (today.getMonth() + 1 < month || (today.getMonth() + 1 === month && today.getDate() < day) ? 1 : 0);
-  return age >= MINIMUM_AGE && age < 130;
+  return age >= minimum && age < 130;
 }
 
 function nextSignupStep(step){
@@ -2730,7 +2726,7 @@ function nextSignupStep(step){
    const email = $('#signupEmail').value.trim();
    const password = $('#signupPassword').value;
    const passwordConfirm = $('#signupPasswordConfirm').value;
-   if(!isOldEnough($('#signupBirthDate').value)){
+   if(!$('#signupBirthDate').disabled && !isOldEnough($('#signupBirthDate').value)){
     $('#signupBirthDate').classList.add('invalid');
     $('#signupBirthDate').focus();
     toast(`Per usare STADIUM devi avere almeno ${MINIMUM_AGE} anni`);
@@ -2771,6 +2767,15 @@ function nextSignupStep(step){
 }
 
 function validateSignupStep2(){
+  const country = $('#signupCountry').value;
+  $('#signupCountry').classList.toggle('invalid', !country);
+  if(!country){ toast('Scegli il Paese in cui vivi'); return; }
+  const rule = countryRules.get(country);
+  if(!profileEditing && rule && !rule.is_open){ toast('Le iscrizioni in questo Paese non sono ancora aperte'); return; }
+  if((!profileEditing || country !== currentAccount?.country) && rule && !isOldEnough($('#signupBirthDate').value, rule.minimum_age)){
+    toast(`In questo Paese devi avere almeno ${rule.minimum_age} anni`);
+    return;
+  }
   nextSignupStep(3);
 }
 
@@ -2859,7 +2864,7 @@ function setProfileEditing(editing){
   $('#signupEmail').disabled = editing;
   $('#signupBirthDate').disabled = editing && !!currentAccount?.birthDate;
   $('#signupBirthDate').title = editing ? 'Per correggerla scrivi a info@thestadium.live' : '';
-  if(!editing) $('#signupTitle').textContent = (stadiumTranslations[$('#stadiumLanguage').value] || stadiumTranslations.it).registerTitle;
+  if(!editing) $('#signupTitle').textContent = 'Crea il tuo profilo';
   $('#signupSubmit').textContent = editing ? 'Salva profilo' : 'Crea account';
   $('#signupSubtitle').textContent = editing
     ? 'Aggiorna i dati del tuo profilo STADIUM.'
@@ -2882,11 +2887,15 @@ function showOwnAvatar(account){
 }
 
 let adsAccountId = null;
-function applyRegisteredProfile(account){
+function applyNames(account){
  document.querySelectorAll('.profile-name').forEach(element => element.textContent = accountName(account));
  showOwnAvatar(account);
  const meta = document.querySelector('.profile-meta');
- if(meta) meta.textContent = [account.username, account.role, [account.city, account.country].filter(Boolean).join(', ')].filter(Boolean).join(' • ');
+ if(meta) meta.textContent = [account.username, account.role, [account.city, countryName(account.country)].filter(Boolean).join(', ')].filter(Boolean).join(' • ');
+}
+
+function applyRegisteredProfile(account){
+ applyNames(account);
  setSportAmbient(account.sport);
  loadUserPosts(account);
  refreshStories();
@@ -2903,9 +2912,6 @@ function openSignupScreen(){
  showAuthMode('register');
  const savedAccount = currentAccount;
  setProfileEditing(!!savedAccount);
- const savedLanguage = localStorage.getItem('stadium_language') || 'it';
- $('#stadiumLanguage') && ($('#stadiumLanguage').value = savedLanguage);
- changeStadiumLanguage(savedLanguage);
  if(savedAccount){
    $('#signupTitle').textContent = 'Modifica profilo';
    $('#signupFirstName').value = savedAccount.firstName || '';
@@ -3087,7 +3093,7 @@ let globalSearchTimer = null;
 function personRow(person){
   const name = personName(person);
   const sport = person.sport ? person.sport[0].toUpperCase() + person.sport.slice(1) : '';
-  return `<span class="search-result-person"><span class="search-result-avatar${person.avatarUrl ? ' has-photo' : ''}">${avatarContent(name, person.avatarUrl)}</span><span><span class="search-result-name">${escapePostHtml(name)}</span><span class="search-result-meta" style="display:block">${escapePostHtml(['@' + person.username, sport, person.role, person.location].filter(Boolean).join(' • '))}</span></span></span>`;
+  return `<span class="search-result-person"><span class="search-result-avatar${person.avatarUrl ? ' has-photo' : ''}">${avatarContent(name, person.avatarUrl)}</span><span><span class="search-result-name">${escapePostHtml(name)}</span><span class="search-result-meta" style="display:block">${escapePostHtml(['@' + person.username, sport, person.role, placeName(person.location)].filter(Boolean).join(' • '))}</span></span></span>`;
 }
 
 function openSearchedTournament(id){
@@ -3289,13 +3295,18 @@ function closeNotifications(){
 
 function renderNotifications(){
   const texts = {follow:'ha iniziato a seguirti', like:'ha messo Mi piace al tuo post', comment:'ha commentato il tuo post', result:'ha pubblicato il risultato della tua partita'};
+  const site = {
+    removed:item => `<b>The Stadium</b> <span>Un tuo contenuto è stato rimosso perché viola le regole.</span> <span data-raw>${escapePostHtml(item.detail)}</span>`,
+    suspended:item => `<b>The Stadium</b> <span>Il tuo account è stato sospeso.</span> <span data-raw>${escapePostHtml(item.detail)}</span>`,
+    report_closed:item => `<b>The Stadium</b> <span>${item.detail === 'reject' ? 'Abbiamo controllato la tua segnalazione: il contenuto non viola le regole.' : 'Abbiamo controllato la tua segnalazione e preso provvedimenti. Grazie.'}</span>`
+  };
   const describe = item => item.kind === 'cup' ? `ha dato una coppa 🏆 ${item.postId ? 'a un tuo post' : 'a te'}` : texts[item.kind];
   $('.notif-dot').hidden = !notifications.some(item => item.unread);
   $('#notificationsList').innerHTML = notifications.map(item => {
-    const name = item.actor ? personName(item.actor) : 'Un utente';
+    const name = site[item.kind] ? 'The Stadium' : item.actor ? personName(item.actor) : 'Un utente';
     return `<button class="notification-row" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent;color:var(--text);text-align:left" onclick="openNotification('${item.id}')">
       <span class="notification-avatar${item.actor?.avatarUrl ? ' has-photo' : ''}">${avatarContent(name, item.actor?.avatarUrl)}</span>
-      <span class="notification-copy" style="font-size:12px"><b>${escapePostHtml(name)}</b> ${describe(item)}<span class="notification-time" style="display:block;font-size:10px">${escapePostHtml(formatPostTime(item.createdAt))}</span></span>
+      <span class="notification-copy" style="font-size:12px">${site[item.kind]?.(item) || `<b data-raw>${escapePostHtml(name)}</b> <span>${describe(item)}</span>`}<span class="notification-time" style="display:block;font-size:10px">${escapePostHtml(formatPostTime(item.createdAt))}</span></span>
       ${item.unread ? '<span class="notification-unread"></span>' : ''}</button>`;
   }).join('') || '<div style="padding:18px;text-align:center;color:var(--muted);font-size:12px">Nessuna notifica.</div>';
 }
@@ -3408,7 +3419,7 @@ function renderChat(){
   const box = $('#chatMessages');
   const atEnd = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
   const html = chatMessages.map(message => `
-    <div class="chat-bubble ${message.mine ? 'out' : 'in'}" style="white-space:pre-wrap;overflow-wrap:anywhere">${escapePostHtml(message.text)}<div style="font-size:9px;opacity:.7;margin-top:3px">${escapePostHtml(formatPostTime(message.createdAt))}${message.mine && message.read ? ' • letto' : ''}</div></div>`).join('')
+    <div class="chat-bubble ${message.mine ? 'out' : 'in'}" style="overflow-wrap:anywhere"><span data-raw style="white-space:pre-wrap">${escapePostHtml(message.text)}</span><div style="font-size:9px;opacity:.7;margin-top:3px">${escapePostHtml(formatPostTime(message.createdAt))}${message.mine && message.read ? ' • <span>letto</span>' : ''}${message.mine ? '' : ' • ' + reportButton('message', message.id, 'report-link')}</div></div>`).join('')
     || '<div style="margin:auto;font-size:12px;color:var(--muted)">Scrivi il primo messaggio.</div>';
   if(box.innerHTML !== html) box.innerHTML = html;
   if(atEnd) box.scrollTop = box.scrollHeight;
@@ -3505,18 +3516,17 @@ function renderLives(){
     const name = personName(live.author);
     const site = live.provider === 'youtube' ? 'YouTube' : 'Twitch';
     const address = live.provider === 'youtube' ? `https://www.youtube.com/watch?v=${live.ref}` : `https://www.twitch.tv/${live.ref}`;
-    const report = `mailto:info@thestadium.live?subject=${encodeURIComponent('Segnalazione diretta di @' + live.author.username)}&body=${encodeURIComponent(address)}`;
     card.innerHTML = `
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
         <div class="post-avatar${live.author.avatarUrl ? ' has-photo' : ''}">${avatarContent(name, live.author.avatarUrl)}</div>
-        <div style="flex:1;min-width:0;cursor:pointer" role="button" tabindex="0" onclick="openPerson('${live.author.id}')"><b style="font-size:13px">${escapePostHtml(name)}</b><div style="font-size:11px;color:var(--muted)">su ${site} • dalle ${escapePostHtml(new Date(live.startedAt).toLocaleTimeString('it-IT', {hour:'2-digit', minute:'2-digit'}))}</div></div>
+        <div style="flex:1;min-width:0;cursor:pointer" role="button" tabindex="0" onclick="openPerson('${live.author.id}')"><b style="font-size:13px">${escapePostHtml(name)}</b><div style="font-size:11px;color:var(--muted)">su ${site} • dalle ${escapePostHtml(new Date(live.startedAt).toLocaleTimeString(stadiumLocale(), {hour:'2-digit', minute:'2-digit'}))}</div></div>
         <span class="badge-live"><span class="dot"></span>IN DIRETTA</span>
       </div>
-      <div style="font-size:15px;font-weight:800;margin-bottom:10px;overflow-wrap:anywhere">${escapePostHtml(live.title)}</div>
+      <div style="font-size:15px;font-weight:800;margin-bottom:10px;overflow-wrap:anywhere" data-raw>${escapePostHtml(live.title)}</div>
       <div class="live-player"></div>
       <div class="quick-actions">
         <a class="btn-soft" href="${escapePostHtml(address)}" target="_blank" rel="noopener noreferrer">Apri su ${site}</a>
-        ${live.own ? '<button class="btn-gold" onclick="endLive()">Termina diretta</button>' : `<a class="btn-soft" href="${escapePostHtml(report)}">Segnala</a>`}
+        ${live.own ? '<button class="btn-gold" onclick="endLive()">Termina diretta</button>' : reportButton('live', live.id)}
       </div>`;
     const player = card.querySelector('.live-player');
     // Twitch richiede almeno 400x300: sugli schermi più stretti si apre il suo sito.
@@ -3693,8 +3703,7 @@ async function openPerson(id){
     Object.assign(token, {person, blocked, follow});
     const name = personName(person);
     const sport = person.sport ? person.sport[0].toUpperCase() + person.sport.slice(1) : '';
-    const details = [sport, person.role, person.location].filter(Boolean).join(' • ');
-    const report = `mailto:info@thestadium.live?subject=${encodeURIComponent('Segnalazione profilo @' + person.username)}`;
+    const details = [sport, person.role, placeName(person.location)].filter(Boolean).join(' • ');
     $('#personContent').innerHTML = `
       <div style="display:flex;align-items:center;gap:14px">
         <div class="profile-avatar${person.avatarUrl ? ' has-photo' : ''}">${avatarContent(name, person.avatarUrl)}</div>
@@ -3709,17 +3718,17 @@ async function openPerson(id){
         ${allowed ? '<button class="btn-gold" onclick="messagePerson()">✉️ Invia messaggio</button>' : ''}
         ${storyGroups.some(group => group.author.id === id) ? '<button class="btn-soft" onclick="watchPersonStory()">Guarda storia</button>' : ''}
         <button class="btn-soft" onclick="toggleBlock()">${blocked ? 'Sblocca' : 'Blocca'}</button>
-        <a class="btn-soft" href="${escapePostHtml(report)}">Segnala</a>
+        ${reportButton('user', id)}
       </div>
       ${allowed || blocked ? '' : '<div style="font-size:12px;color:var(--muted);margin-bottom:10px">Questo utente non accetta messaggi.</div>'}
       <div class="sec-title" style="margin:6px 0 8px">Post (${posts.length})</div>` + (posts.map(post => `
       <article class="card feed-card">
         <div style="font-size:10px;color:var(--muted)">${escapePostHtml(formatPostTime(post.createdAt))}</div>
-        ${post.text ? `<div style="font-size:12px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:5px">${escapePostHtml(post.text)}</div>` : ''}
+        ${post.text ? `<div data-raw style="font-size:12px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:5px">${escapePostHtml(post.text)}</div>` : ''}
         ${post.attachments.length ? `<div class="post-feed-media ${post.attachments.length > 1 ? 'two' : 'one'}">${post.attachments.map(item => item.type === 'video'
           ? `<video src="${escapePostHtml(item.url)}" controls></video>`
           : `<img src="${escapePostHtml(item.url)}" alt="${escapePostHtml(item.name)}">`).join('')}</div>` : ''}
-        <div class="cup-actions" style="align-items:center;font-size:12px;color:var(--muted)">${blocked ? '' : cupButton('post', post.id, false, 'btn-soft')}<span>🤝 ${post.likes} • 💬 ${post.comments.length}</span></div>
+        <div class="cup-actions" style="align-items:center;font-size:12px;color:var(--muted)">${blocked ? '' : cupButton('post', post.id, false, 'btn-soft')}<span>🤝 ${post.likes} • 💬 ${post.comments.length}</span>${reportButton('post', post.id)}</div>
       </article>`).join('') || message('Non ha ancora pubblicato post.'));
     showFollow();
     loadCupTotals(posts.map(post => post.id), [id]);
@@ -3790,6 +3799,8 @@ function renderStory(){
   $('#stMeta').textContent = formatPostTime(story.createdAt)
     + (group.items.length > 1 ? ` • ${state.storyIdx + 1}/${group.items.length}` : '');
   $('#stDelete').hidden = !group.own;
+  $('#stReport').hidden = group.own;
+  $('#stReport').dataset.target = story.id;
   const media = document.createElement(story.type === 'video' ? 'video' : 'img');
   media.className = 'story-media';
   const current = () => media.isConnected;
@@ -3952,7 +3963,7 @@ function formatPostTime(value){
   const date = new Date(value);
   return Date.now() - date < 60000
     ? 'Adesso'
-    : date.toLocaleString('it-IT', {day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+    : date.toLocaleString(stadiumLocale(), {day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
 }
 
 function showPostEditing(editing){
@@ -4076,7 +4087,13 @@ async function publishUserPost(){
   savingPost = true;
   setBusy($('#publishPostButton'), true);
   try {
-    await stadiumApi.savePost({id, text, attachments:[...userPostAttachments]}, previous);
+    // Le foto vengono ricreate: spariscono la posizione GPS e gli altri dati nascosti.
+    const attachments = [];
+    for(const item of userPostAttachments){
+      attachments.push(item.file && item.type === 'image' && item.file.type !== 'image/gif'
+        ? {...item, file:await preparePhoto(item.file, 2048)} : item);
+    }
+    await stadiumApi.savePost({id, text, attachments}, previous);
     if(version === postDraftVersion) resetPostDraft();
     toast(isEditing ? 'Post aggiornato' : 'Post pubblicato nel feed e nel profilo');
     await refreshUserPosts();
@@ -4103,9 +4120,9 @@ function renderPublishedPosts(status = ''){
           <div class="post-avatar${post.author?.avatarUrl ? ' has-photo' : ''}">${avatarContent(personName(post.author), post.author?.avatarUrl)}</div>
           <div><div style="font-size:11px;font-weight:900">${escapePostHtml(personName(post.author))}</div><div style="font-size:8.5px;color:var(--muted);margin-top:2px">${escapePostHtml(formatPostTime(post.createdAt))}</div></div>
         </div>
-        ${post.own ? `<div><button class="post-tool" onclick="editUserPost('${post.id}')">Modifica</button> <button class="post-tool" onclick="deleteUserPost('${post.id}')">Elimina</button></div>` : ''}
+        ${post.own ? `<div><button class="post-tool" onclick="editUserPost('${post.id}')">Modifica</button> <button class="post-tool" onclick="deleteUserPost('${post.id}')">Elimina</button></div>` : reportButton('post', post.id, 'post-tool')}
       </div>
-      ${post.text ? `<div style="font-size:12px;line-height:1.55;white-space:pre-wrap">${escapePostHtml(post.text)}</div>` : ''}
+      ${post.text ? `<div data-raw style="font-size:12px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere">${escapePostHtml(post.text)}</div>` : ''}
       ${post.attachments.length ? `
         <div class="post-feed-media ${post.attachments.length > 1 ? 'two' : 'one'}">
           ${post.attachments.map(item => item.type === 'video'
@@ -4309,7 +4326,8 @@ function renderComments(){
       <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:800">
         <span ${c.authorId ? `role="button" tabindex="0" style="cursor:pointer" onclick="openPerson('${c.authorId}')"` : ''}>${escapePostHtml(c.author)}</span><span style="color:var(--muted)">${escapePostHtml(c.time || formatPostTime(c.createdAt))}</span>
       </div>
-      <div style="font-size:12px;margin-top:5px;line-height:1.45;white-space:pre-wrap">${escapePostHtml(c.text)}</div>
+      <div style="font-size:12px;margin-top:5px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere" data-raw>${escapePostHtml(c.text)}</div>
+      ${c.id && !c.own ? reportButton('comment', c.id, 'report-link') : ''}
     </div>
   `).join('') || '<div style="font-size:12px;color:var(--muted)">Nessun commento.</div>';
 }
@@ -4421,6 +4439,7 @@ renderStories();
 renderAdSlots();
 renderConversations();
 </script>
+<script src="sicurezza.js"></script>
 <script src="formazione.js"></script>
 <script src="tornei.js"></script>
 <script src="coppe.js"></script>
@@ -4429,6 +4448,12 @@ renderConversations();
 <script src="impostazioni.js"></script>
 <script src="app.js"></script>
 <script>
+document.addEventListener('click', event => {
+  const legal = event.target.closest('a[href^="privacy.html"],a[href^="termini.html"]');
+  if(legal) legal.href = `${legal.getAttribute('href').split('?')[0]}?lang=${stadiumLang()}&paese=${currentAccount?.country || $('#signupCountry').value}`;
+}, true);
+fillCountries();
+document.querySelectorAll('[data-language]').forEach(select => select.value = stadiumLang());
 initAccount();
 </script>
 </body>

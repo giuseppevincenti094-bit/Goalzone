@@ -44,6 +44,10 @@ La migrazione crea:
 | `venues` | utenti registrati, solo tramite `list_venues()` | proposta di un utente (5 al giorno); eliminazione degli amministratori |
 | `cups` | nessuno; totali da `cup_totals()` e `list_venues()` | solo tramite `give_cup()`: 3 al giorno, a mezzanotte nel fuso dell'utente, non cumulabili |
 | `cup_zones` | nessuno | solo tramite `set_time_zone()`, un cambio ogni 24 ore |
+| `country_rules` | tutti | dashboard: età minima diversa da 16 e chiusura delle iscrizioni (`is_open = false`) per Paese |
+| `reports` | solo amministratori con `list_reports()` | `report_content()`; decisione con `resolve_report()` |
+| `suspensions` | il proprio stato | solo amministratori con `resolve_report()` e `lift_suspension()` |
+| `hidden_content` | nessuno | database: contenuti nascosti in attesa di controllo |
 | funzioni `delete_account()`, `my_other_data()` | copia dei propri dati | elimina il proprio account, solo entro 10 minuti dall'inserimento della password |
 | `activity_days`, `app_admins` | nessuno; totali da `site_stats()` solo per gli amministratori | `record_visit()`; amministratori solo dalla dashboard |
 | `user_blocks` | chi ha bloccato | chi blocca |

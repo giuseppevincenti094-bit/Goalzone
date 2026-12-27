@@ -1,0 +1,578 @@
+// italiano | english | español | português. {0} e {1} sono parti variabili.
+// Le frasi mancanti restano in italiano. Il pannello degli amministratori è solo in italiano.
+(() => {
+  const texts = `
+Accedi|Sign in|Iniciar sesión|Entrar
+Accedi a STADIUM|Sign in to STADIUM|Inicia sesión en STADIUM|Entrar no STADIUM
+Accesso completato|Signed in|Sesión iniciada|Login concluído
+Accetta termini e informativa privacy|Accept the terms and the privacy notice|Acepta los términos y el aviso de privacidad|Aceite os termos e o aviso de privacidade
+Accettazione obbligatoria|Required|Obligatorio|Obrigatório
+Accetto i|I accept the|Acepto los|Aceito os
+termini di utilizzo|terms of use|términos de uso|termos de uso
+e ho letto l’|and I have read the|y he leído el|e li o
+informativa privacy|privacy notice|aviso de privacidad|aviso de privacidade
+Account STADIUM creato|STADIUM account created|Cuenta de STADIUM creada|Conta STADIUM criada
+Account eliminato|Account deleted|Cuenta eliminada|Conta excluída
+Adesso|Now|Ahora|Agora
+Adesso •|Now •|Ahora •|Agora •
+Aggiorna i dati del tuo profilo STADIUM.|Update your STADIUM profile.|Actualiza tu perfil de STADIUM.|Atualize seu perfil do STADIUM.
+Aggiungi|Add|Añadir|Adicionar
+Aggiungi emoji|Add emoji|Añadir emoji|Adicionar emoji
+Aggiungi solo campi sportivi reali. Non scrivere numeri di telefono o indirizzi di case private.|Only add real sports venues. Do not enter phone numbers or private home addresses.|Añade solo campos deportivos reales. No escribas teléfonos ni direcciones de casas particulares.|Adicione apenas campos esportivos reais. Não escreva telefones nem endereços de casas particulares.
+Aggiungi storia|Add story|Añadir historia|Adicionar story
+Aggiungi un campo|Add a venue|Añade un campo|Adicione um campo
+Aggiungi campo|Add venue|Añadir campo|Adicionar campo
+Aggiungi una nota, una foto o un video|Add a note, a photo or a video|Añade una nota, una foto o un vídeo|Adicione uma nota, foto ou vídeo
+Aggiunto al post: scrivi qualcosa e premi Pubblica|Added to your post: write something and tap Publish|Añadido a la publicación: escribe algo y pulsa Publicar|Adicionado ao post: escreva algo e toque em Publicar
+Aiuto e informazioni|Help and information|Ayuda e información|Ajuda e informações
+Allenatore|Coach|Entrenador|Treinador
+Almeno 8 caratteri|At least 8 characters|Al menos 8 caracteres|Pelo menos 8 caracteres
+Altri tornei|Other tournaments|Otros torneos|Outros torneios
+Altrimenti si vede solo il tuo username.|Otherwise only your username is shown.|Si no, solo se ve tu nombre de usuario.|Caso contrário, só aparece seu nome de usuário.
+Altro|Other|Otro|Outro
+Ancora nessun campo.|No venues yet.|Todavía no hay campos.|Ainda não há campos.
+Ancora nessun campo. Puoi aggiungerlo tu.|No venues yet. You can add one.|Todavía no hay campos. Puedes añadir uno.|Ainda não há campos. Você pode adicionar um.
+Nessun campo trovato. Puoi aggiungerlo tu.|No venue found. You can add it.|No se encontró el campo. Puedes añadirlo.|Campo não encontrado. Você pode adicioná-lo.
+Ancora nessun torneo. Il primo può essere il tuo.|No tournaments yet. Yours could be the first.|Todavía no hay torneos. El tuyo puede ser el primero.|Ainda não há torneios. O seu pode ser o primeiro.
+Ancora nessuna storia. Aggiungi la tua con il pulsante ＋ in basso a destra.|No stories yet. Add yours with the ＋ button at the bottom right.|Todavía no hay historias. Añade la tuya con el botón ＋ abajo a la derecha.|Ainda não há stories. Adicione o seu com o botão ＋ no canto inferior direito.
+Annulla|Cancel|Cancelar|Cancelar
+App installata|App installed|App instalada|App instalado
+Apri il profilo|Open profile|Abrir perfil|Abrir perfil
+Apri l’esempio completo|Open the full example|Abrir el ejemplo completo|Abrir o exemplo completo
+Arbitro|Referee|Árbitro|Árbitro
+Aspetto|Appearance|Apariencia|Aparência
+Atleta|Athlete|Deportista|Atleta
+Atleti|Athletes|Deportistas|Atletas
+Autolesionismo o suicidio|Self-harm or suicide|Autolesión o suicidio|Automutilação ou suicídio
+Avvia la diretta su YouTube o Twitch, poi incolla qui il link. Riprendi altre persone solo con il loro consenso; per i minori serve quello dei genitori.|Start your stream on YouTube or Twitch, then paste the link here. Only film other people with their consent; for minors you need their parents’ consent.|Inicia el directo en YouTube o Twitch y pega aquí el enlace. Graba a otras personas solo con su consentimiento; para menores hace falta el de sus padres.|Inicie a transmissão no YouTube ou Twitch e cole o link aqui. Só filme outras pessoas com consentimento; para menores é preciso o dos pais.
+Avvio della fotocamera…|Starting the camera…|Iniciando la cámara…|Iniciando a câmera…
+Avvisi|Alerts|Avisos|Avisos
+Baseball|Baseball|Béisbol|Beisebol
+Basket|Basketball|Baloncesto|Basquete
+basket|basketball|baloncesto|basquete
+baseball|baseball|béisbol|beisebol
+Blocca|Block|Bloquear|Bloquear
+Bloccare questo utente? Nessuno dei due potrà più scrivere all’altro né seguirlo.|Block this user? Neither of you will be able to message or follow the other.|¿Bloquear a este usuario? Ninguno podrá escribir ni seguir al otro.|Bloquear este usuário? Nenhum dos dois poderá escrever ao outro nem segui-lo.
+Bullismo o molestie|Bullying or harassment|Acoso|Bullying ou assédio
+Calcio|Football|Fútbol|Futebol
+calcio|football|fútbol|futebol
+Calendario|Schedule|Calendario|Calendário
+Calendario pronto|Schedule ready|Calendario listo|Calendário pronto
+Cambia email|Change email|Cambiar correo|Alterar e-mail
+Cambia foto|Change photo|Cambiar foto|Trocar foto
+Cambia foto profilo|Change profile photo|Cambiar foto de perfil|Trocar foto do perfil
+Cambia fotocamera|Switch camera|Cambiar cámara|Trocar câmera
+Cambia password|Change password|Cambiar contraseña|Alterar senha
+Campi|Venues|Campos|Campos
+Campo|Venue|Campo|Campo
+Campo aggiunto|Venue added|Campo añadido|Campo adicionado
+Campo comunale|Town sports ground|Campo municipal|Campo municipal
+Campo di esempio|Example venue|Campo de ejemplo|Campo de exemplo
+Caricamento dei post…|Loading posts…|Cargando publicaciones…|Carregando posts…
+Caricamento del profilo…|Loading profile…|Cargando perfil…|Carregando perfil…
+Caricamento della storia in corso…|Your story is still uploading…|La historia se está subiendo…|O story ainda está sendo enviado…
+Caricamento della storia…|Uploading story…|Subiendo historia…|Enviando story…
+Caricamento…|Loading…|Cargando…|Carregando…
+Cerca|Search|Buscar|Buscar
+Cerca in STADIUM|Search STADIUM|Buscar en STADIUM|Buscar no STADIUM
+Cerca per nome, città o sport|Search by name, city or sport|Busca por nombre, ciudad o deporte|Busque por nome, cidade ou esporte
+Cerca un campo|Search for a venue|Buscar un campo|Buscar um campo
+Cerca utenti e tornei|Search users and tournaments|Buscar usuarios y torneos|Buscar usuários e torneios
+Cerca utenti, tornei o campi...|Search users, tournaments or venues...|Busca usuarios, torneos o campos...|Busque usuários, torneios ou campos...
+Chi ha pubblicato non saprà chi lo ha segnalato.|The author will not know who reported it.|El autor no sabrá quién lo denunció.|O autor não saberá quem denunciou.
+Chi può vedere il tuo profilo?|Who can see your profile?|¿Quién puede ver tu perfil?|Quem pode ver seu perfil?
+Chiaro|Light|Claro|Claro
+Scuro|Dark|Oscuro|Escuro
+Chiudi|Close|Cerrar|Fechar
+Chiudi notifiche|Close notifications|Cerrar notificaciones|Fechar notificações
+Città|City|Ciudad|Cidade
+Città e paese|City and country|Ciudad y país|Cidade e país
+Classifica|Standings|Clasificación|Classificação
+Classifica di esempio|Example standings|Clasificación de ejemplo|Classificação de exemplo
+Cognome (facoltativo)|Last name (optional)|Apellido (opcional)|Sobrenome (opcional)
+Come appare un torneo|What a tournament looks like|Así se ve un torneo|Como é um torneio
+Commenti|Comments|Comentarios|Comentários
+Commenti al post|Comments|Comentarios|Comentários
+Commento pubblicato 💬|Comment posted 💬|Comentario publicado 💬|Comentário publicado 💬
+Completa tutti i dati per continuare|Fill in all fields to continue|Completa todos los datos para continuar|Preencha todos os dados para continuar
+Condividi|Share|Compartir|Compartilhar
+Condividi con…|Share with…|Compartir con…|Compartilhar com…
+Condividi post|Share post|Compartir publicación|Compartilhar post
+Condividi una vittoria, una nota, una foto o un video...|Share a win, a note, a photo or a video...|Comparte una victoria, una nota, una foto o un vídeo...|Compartilhe uma vitória, uma nota, uma foto ou um vídeo...
+Conferma|Confirm|Confirmar|Confirmar
+Conferma password|Confirm password|Confirmar contraseña|Confirmar senha
+Conferma prima il tuo indirizzo email: apri il link che ti abbiamo inviato.|Confirm your email address first: open the link we sent you.|Confirma primero tu correo: abre el enlace que te enviamos.|Confirme primeiro seu e-mail: abra o link que enviamos.
+Connessione non riuscita. Controlla la rete e riprova.|Connection failed. Check your network and try again.|Error de conexión. Revisa la red e inténtalo de nuevo.|Falha na conexão. Verifique a rede e tente de novo.
+Contattaci|Contact us|Contáctanos|Fale conosco
+Contattaci o segnala un problema|Contact us or report a problem|Contáctanos o informa de un problema|Fale conosco ou relate um problema
+Contenuto inviato al menu di condivisione.|Sent to the share menu.|Enviado al menú de compartir.|Enviado ao menu de compartilhamento.
+Contenuto sessuale o nudità|Sexual content or nudity|Contenido sexual o desnudez|Conteúdo sexual ou nudez
+Continua|Continue|Continuar|Continuar
+Continua ✕|Continue ✕|Continuar ✕|Continuar ✕
+Controlla i dati del campo.|Check the venue details.|Revisa los datos del campo.|Verifique os dados do campo.
+Controlla la posta: conferma il cambio dai link inviati al vecchio e al nuovo indirizzo.|Check your inbox: confirm the change with the links sent to your old and new address.|Revisa tu correo: confirma el cambio con los enlaces enviados a la dirección antigua y a la nueva.|Verifique seu e-mail: confirme a mudança pelos links enviados ao endereço antigo e ao novo.
+Copia dei dati scaricata|Copy of your data downloaded|Copia de tus datos descargada|Cópia dos dados baixada
+Copia testo|Copy text|Copiar texto|Copiar texto
+Coppa assegnata! Le prossime 3 arrivano a mezzanotte|Cup given! You get 3 new ones at midnight|¡Copa entregada! Las próximas 3 llegan a medianoche|Taça entregue! As próximas 3 chegam à meia-noite
+Coppa di esempio|Example Cup|Copa de ejemplo|Copa de exemplo
+Coppa di quartiere|Neighbourhood Cup|Copa del barrio|Copa do bairro
+Coppe ricevute|Cups received|Copas recibidas|Taças recebidas
+coppe ricevute|cups received|copas recibidas|taças recebidas
+Crea account|Create account|Crear cuenta|Criar conta
+Crea il tuo profilo|Create your profile|Crea tu perfil|Crie seu perfil
+Crea torneo|Create tournament|Crear torneo|Criar torneio
+C’è già una squadra con questo nome.|There is already a team with this name.|Ya hay un equipo con este nombre.|Já existe um time com esse nome.
+Dai una coppa|Give a cup|Dar una copa|Dar uma taça
+Dai una coppa. Ricevute|Give a cup. Received|Dar una copa. Recibidas|Dar uma taça. Recebidas
+Data da definire|Date to be decided|Fecha por definir|Data a definir
+Data di inizio|Start date|Fecha de inicio|Data de início
+Data di nascita|Date of birth|Fecha de nacimiento|Data de nascimento
+Data e ora|Date and time|Fecha y hora|Data e hora
+Dati minimi richiesti per registrarti su STADIUM.|The minimum details needed to join STADIUM.|Los datos mínimos para registrarte en STADIUM.|Os dados mínimos para se cadastrar no STADIUM.
+Dati personali o foto senza permesso|Personal data or photos without permission|Datos personales o fotos sin permiso|Dados pessoais ou fotos sem permissão
+Decidi cosa può essere visibile agli altri utenti.|Decide what other users can see.|Decide qué pueden ver los demás.|Decida o que os outros podem ver.
+Differenza|Difference|Diferencia|Saldo
+Diretta|Live|Directo|Ao vivo
+Diretta pubblicata|Live stream published|Directo publicado|Transmissão publicada
+Diretta terminata|Live stream ended|Directo terminado|Transmissão encerrada
+Termina diretta|End stream|Terminar directo|Encerrar transmissão
+Terminare la diretta su STADIUM? Ricordati di chiuderla anche su YouTube o Twitch.|End the stream on STADIUM? Remember to stop it on YouTube or Twitch too.|¿Terminar el directo en STADIUM? Recuerda cerrarlo también en YouTube o Twitch.|Encerrar a transmissão no STADIUM? Lembre-se de encerrá-la também no YouTube ou Twitch.
+Disconnesso|Signed out|Sesión cerrada|Sessão encerrada
+Disconnesso da tutti i dispositivi|Signed out of all devices|Sesión cerrada en todos los dispositivos|Sessão encerrada em todos os dispositivos
+Disponibile dai 18 anni.|Available from age 18.|Disponible desde los 18 años.|Disponível a partir dos 18 anos.
+ESEMPIO|EXAMPLE|EJEMPLO|EXEMPLO
+Elimina|Delete|Eliminar|Excluir
+Elimina account|Delete account|Eliminar cuenta|Excluir conta
+Elimina per sempre|Delete forever|Eliminar para siempre|Excluir para sempre
+Elimina storia|Delete story|Eliminar historia|Excluir story
+Elimina partita|Delete match|Eliminar partido|Excluir partida
+Elimina squadra|Delete team|Eliminar equipo|Excluir time
+Eliminare la partita e il suo risultato?|Delete the match and its result?|¿Eliminar el partido y su resultado?|Excluir a partida e o resultado?
+Eliminare per sempre l’account con post, messaggi, storie e tornei creati? Non si può annullare.|Permanently delete your account with its posts, messages, stories and tournaments? This cannot be undone.|¿Eliminar para siempre la cuenta con publicaciones, mensajes, historias y torneos? No se puede deshacer.|Excluir para sempre a conta com posts, mensagens, stories e torneios? Não é possível desfazer.
+Eliminare questa storia?|Delete this story?|¿Eliminar esta historia?|Excluir este story?
+Eliminare questo post?|Delete this post?|¿Eliminar esta publicación?|Excluir este post?
+Email|Email|Correo electrónico|E-mail
+Email confermata: benvenuto in STADIUM|Email confirmed: welcome to STADIUM|Correo confirmado: bienvenido a STADIUM|E-mail confirmado: boas-vindas ao STADIUM
+Indirizzo email confermato|Email address confirmed|Correo confirmado|E-mail confirmado
+Email e data di nascita non sono mai visibili agli altri.|Your email and date of birth are never shown to others.|Tu correo y fecha de nacimiento nunca se muestran a los demás.|Seu e-mail e data de nascimento nunca aparecem para os outros.
+Email o password errata.|Wrong email or password.|Correo o contraseña incorrectos.|E-mail ou senha incorretos.
+Entra nella community sportiva mondiale: segue atleti, partecipa ai tornei e condividi i tuoi risultati.|Join the worldwide sports community: follow athletes, enter tournaments and share your results.|Únete a la comunidad deportiva mundial: sigue a deportistas, participa en torneos y comparte tus resultados.|Entre na comunidade esportiva mundial: siga atletas, participe de torneios e compartilhe seus resultados.
+Esci|Log out|Salir|Sair
+Esci da tutti i dispositivi|Log out of all devices|Cerrar sesión en todos los dispositivos|Sair de todos os dispositivos
+Esci dalla squadra|Leave team|Salir del equipo|Sair do time
+Esempio di pausa pubblicitaria: compare solo nella versione di prova.|Example ad break: it only appears in the trial version.|Ejemplo de pausa publicitaria: solo aparece en la versión de prueba.|Exemplo de pausa publicitária: só aparece na versão de teste.
+Esiste già: usa un nome o una giornata diversa.|Already exists: use another name or round.|Ya existe: usa otro nombre o jornada.|Já existe: use outro nome ou rodada.
+Faccine|Smileys|Caritas|Carinhas
+Fai conoscere la tua attività agli sportivi di STADIUM: info@thestadium.live|Promote your business to the STADIUM community: info@thestadium.live|Da a conocer tu negocio a los deportistas de STADIUM: info@thestadium.live|Divulgue seu negócio aos esportistas do STADIUM: info@thestadium.live
+Ferma la registrazione|Stop recording|Detener la grabación|Parar a gravação
+Finale del torneo|Tournament final|Final del torneo|Final do torneio
+Formazione|Line-up|Alineación|Escalação
+Foto|Photo|Foto|Foto
+Video|Video|Vídeo|Vídeo
+Nota|Note|Nota|Nota
+Luogo|Place|Lugar|Local
+Foto non riuscita. Riprova.|Photo failed. Try again.|No se pudo hacer la foto. Inténtalo de nuevo.|A foto falhou. Tente de novo.
+Foto profilo aggiornata|Profile photo updated|Foto de perfil actualizada|Foto do perfil atualizada
+Foto profilo rimossa|Profile photo removed|Foto de perfil eliminada|Foto do perfil removida
+Foto scattata|Photo taken|Foto hecha|Foto tirada
+Fotocamera|Camera|Cámara|Câmera
+Fotocamera e storie|Camera and stories|Cámara e historias|Câmera e stories
+Fotocamera non disponibile. Chiudi le altre app che la stanno usando e riprova.|Camera unavailable. Close other apps using it and try again.|Cámara no disponible. Cierra otras apps que la usen e inténtalo de nuevo.|Câmera indisponível. Feche outros apps que a usam e tente de novo.
+Gesti|Gestures|Gestos|Gestos
+Giocate|Played|Jugados|Jogos
+Vinte|Won|Ganados|Vitórias
+Pareggiate|Drawn|Empatados|Empates
+Perse|Lost|Perdidos|Derrotas
+Punti|Points|Puntos|Pontos
+Giocatore con profilo privato|Player with a private profile|Jugador con perfil privado|Jogador com perfil privado
+Giocatore rimosso|Player removed|Jugador eliminado|Jogador removido
+Gioco in questa squadra|I play in this team|Juego en este equipo|Jogo neste time
+Gli utenti registrati possono trovarti e vedere post e storie. Se è spento ti vedi solo tu.|Registered users can find you and see your posts and stories. When off, only you can see them.|Los usuarios registrados pueden encontrarte y ver tus publicaciones e historias. Si está apagado, solo las ves tú.|Usuários cadastrados podem encontrar você e ver posts e stories. Desligado, só você vê.
+Grazie, la segnalazione è arrivata. La controlliamo e ti avvisiamo della decisione.|Thank you, we received your report. We will review it and tell you the decision.|Gracias, recibimos tu denuncia. La revisaremos y te avisaremos de la decisión.|Obrigado, recebemos sua denúncia. Vamos analisá-la e avisar você da decisão.
+Guarda le storie|Watch stories|Ver historias|Ver stories
+Guarda storia|Watch story|Ver historia|Ver story
+Hai bloccato questo utente|You blocked this user|Has bloqueado a este usuario|Você bloqueou este usuário
+Hai già premiato oggi: potrai farlo di nuovo domani.|You already gave a cup here today: try again tomorrow.|Ya diste una copa hoy: podrás hacerlo de nuevo mañana.|Você já deu uma taça hoje: poderá dar de novo amanhã.
+Hai già usato le 3 coppe di oggi: tornano a mezzanotte|You have used today’s 3 cups: new ones at midnight|Ya usaste las 3 copas de hoy: vuelven a medianoche|Você já usou as 3 taças de hoje: elas voltam à meia-noite
+Hai già usato le 3 coppe di oggi: tornano a mezzanotte.|You have used today’s 3 cups: new ones at midnight.|Ya usaste las 3 copas de hoy: vuelven a medianoche.|Você já usou as 3 taças de hoje: elas voltam à meia-noite.
+Le hai usate tutte: tornano a mezzanotte|You used them all: new ones at midnight|Las usaste todas: vuelven a medianoche|Você usou todas: elas voltam à meia-noite
+Hai inviato molte segnalazioni oggi. Per le urgenze scrivi a info@thestadium.live.|You sent many reports today. For urgent cases write to info@thestadium.live.|Enviaste muchas denuncias hoy. Para urgencias escribe a info@thestadium.live.|Você enviou muitas denúncias hoje. Para urgências escreva para info@thestadium.live.
+Ho capito|Got it|Entendido|Entendi
+Home|Home|Inicio|Início
+I miei dati|My data|Mis datos|Meus dados
+I miei post|My posts|Mis publicaciones|Meus posts
+I miei tornei|My tournaments|Mis torneos|Meus torneios
+I giocatori possono iscriversi da soli|Players can sign up by themselves|Los jugadores pueden inscribirse solos|Os jogadores podem se inscrever sozinhos
+I punti per la vittoria devono essere almeno quanto quelli per il pareggio.|Points for a win must be at least as many as for a draw.|Los puntos por victoria no pueden ser menos que los del empate.|Os pontos por vitória não podem ser menos que os do empate.
+I tornei possono essere creati solo da maggiorenni.|Only adults can create tournaments.|Solo los mayores de edad pueden crear torneos.|Só maiores de idade podem criar torneios.
+Le dirette sono riservate ai maggiorenni.|Live streams are for adults only.|Los directos son solo para mayores de edad.|As transmissões são só para maiores de idade.
+I tuoi dati|Your details|Tus datos|Seus dados
+I tuoi follower|Your followers|Tus seguidores|Seus seguidores
+IN DIRETTA|LIVE|EN DIRECTO|AO VIVO
+Il browser non ha il permesso di usare la fotocamera. Premi l’icona accanto all’indirizzo del sito, consenti la fotocamera e riprova.|The browser is not allowed to use the camera. Tap the icon next to the site address, allow the camera and try again.|El navegador no tiene permiso para usar la cámara. Pulsa el icono junto a la dirección del sitio, permite la cámara e inténtalo de nuevo.|O navegador não tem permissão para usar a câmera. Toque no ícone ao lado do endereço do site, permita a câmera e tente de novo.
+Il browser non riesce a leggere questa immagine: prova con un file JPG o PNG.|The browser cannot read this image: try a JPG or PNG file.|El navegador no puede leer esta imagen: prueba con un archivo JPG o PNG.|O navegador não consegue ler esta imagem: tente um arquivo JPG ou PNG.
+Il browser non supporta la condivisione degli allegati: scaricali e condividili manualmente.|The browser cannot share attachments: download and share them yourself.|El navegador no permite compartir adjuntos: descárgalos y compártelos tú.|O navegador não compartilha anexos: baixe e compartilhe manualmente.
+Il commento può contenere al massimo 2000 caratteri|Comments can have up to 2000 characters|El comentario admite 2000 caracteres como máximo|O comentário pode ter no máximo 2000 caracteres
+Il testo può contenere al massimo 5000 caratteri|Text can have up to 5000 characters|El texto admite 5000 caracteres como máximo|O texto pode ter no máximo 5000 caracteres
+Il link non è valido. Prova ad accedere o richiedine uno nuovo.|The link is not valid. Try signing in or request a new one.|El enlace no es válido. Intenta iniciar sesión o pide otro.|O link não é válido. Tente entrar ou peça outro.
+Il link è scaduto o già usato. Prova ad accedere: se serve potrai richiederne un altro.|The link has expired or was already used. Try signing in: you can request another if needed.|El enlace caducó o ya se usó. Intenta iniciar sesión: si hace falta podrás pedir otro.|O link expirou ou já foi usado. Tente entrar: se precisar, peça outro.
+Il mio profilo|My profile|Mi perfil|Meu perfil
+Il post non è più disponibile.|This post is no longer available.|La publicación ya no está disponible.|O post não está mais disponível.
+Il calendario non è ancora pronto.|The schedule is not ready yet.|El calendario aún no está listo.|O calendário ainda não está pronto.
+Il torneo è visibile a tutti gli iscritti. Premi e quote li gestisci tu, fuori da The Stadium, rispettando le regole del tuo Paese.|All members can see the tournament. You handle prizes and fees yourself, outside The Stadium, following your country’s rules.|Todos los usuarios ven el torneo. Los premios y cuotas los gestionas tú, fuera de The Stadium, según las normas de tu país.|Todos os usuários veem o torneio. Prêmios e taxas são por sua conta, fora do The Stadium, conforme as regras do seu país.
+Il tuo account è sospeso|Your account is suspended|Tu cuenta está suspendida|Sua conta está suspensa
+Il tuo account è sospeso: non puoi pubblicare.|Your account is suspended: you cannot post.|Tu cuenta está suspendida: no puedes publicar.|Sua conta está suspensa: você não pode publicar.
+Il tuo account è stato sospeso.|Your account has been suspended.|Tu cuenta ha sido suspendida.|Sua conta foi suspensa.
+Il tuo voto|Your vote|Tu voto|Seu voto
+Impostazione salvata|Setting saved|Ajuste guardado|Configuração salva
+Impostazioni|Settings|Ajustes|Configurações
+Indietro|Back|Atrás|Voltar
+Indirizzo email non accettato.|Email address not accepted.|Dirección de correo no aceptada.|E-mail não aceito.
+Indirizzo o zona (facoltativo)|Address or area (optional)|Dirección o zona (opcional)|Endereço ou região (opcional)
+Informativa privacy|Privacy notice|Aviso de privacidad|Aviso de privacidade
+Regole per il tuo Paese|Rules for your country|Normas de tu país|Regras do seu país
+Informazioni|Information|Información|Informações
+Inserisci email e password.|Enter email and password.|Introduce correo y contraseña.|Digite e-mail e senha.
+Inserisci la password.|Enter your password.|Introduce la contraseña.|Digite a senha.
+Inserisci l’email usata per registrarti.|Enter the email you signed up with.|Introduce el correo con el que te registraste.|Digite o e-mail usado no cadastro.
+Inserisci risultato o data|Enter result or date|Añadir resultado o fecha|Inserir resultado ou data
+Correggi|Edit|Corregir|Corrigir
+Inserisci il risultato di tutte e due le squadre.|Enter the score for both teams.|Introduce el resultado de los dos equipos.|Digite o resultado dos dois times.
+Inserisci un indirizzo email valido|Enter a valid email address|Introduce un correo válido|Digite um e-mail válido
+Scrivi un indirizzo email valido.|Enter a valid email address.|Introduce un correo válido.|Digite um e-mail válido.
+Installa|Install|Instalar|Instalar
+Installa The Stadium|Install The Stadium|Instalar The Stadium|Instalar The Stadium
+Installa The Stadium su questo dispositivo|Install The Stadium on this device|Instalar The Stadium en este dispositivo|Instalar o The Stadium neste aparelho
+The Stadium è anche un’app|The Stadium is also an app|The Stadium también es una app|The Stadium também é um app
+Mettila sul telefono o sul computer|Put it on your phone or computer|Ponla en tu teléfono u ordenador|Coloque no celular ou computador
+Apri The Stadium con|Open The Stadium with|Abre The Stadium con|Abra o The Stadium com
+Apri il menu con i|Open the menu with the|Abre el menú con los|Abra o menu com os
+Premi il pulsante|Tap the|Pulsa el botón|Toque no botão
+(il quadrato con la freccia in su).|button (the square with an up arrow).|(el cuadrado con la flecha hacia arriba).|(o quadrado com a seta para cima).
+Scegli|Choose|Elige|Escolha
+Aggiungi alla schermata Home|Add to Home Screen|Añadir a pantalla de inicio|Adicionar à Tela de Início
+e poi|and then|y después|e depois
+Premi i|Tap the|Pulsa los|Toque nos
+tre puntini|three dots|tres puntos|três pontinhos
+in alto a destra.|at the top right.|arriba a la derecha.|no canto superior direito.
+Installa app|Install app|Instalar app|Instalar app
+oppure|or|o|ou
+Aggiungi a schermata Home|Add to Home screen|Añadir a pantalla de inicio|Adicionar à tela inicial
+(in Edge è dentro|(in Edge it is under|(en Edge está en|(no Edge fica em
+Invia|Send|Enviar|Enviar
+Invia di nuovo l’email|Send the email again|Enviar de nuevo el correo|Enviar o e-mail de novo
+Invia messaggio|Send message|Enviar mensaje|Enviar mensagem
+Invia segnalazione|Send report|Enviar denuncia|Enviar denúncia
+Iscritto dal|Member since|Miembro desde|Membro desde
+La community|Community|La comunidad|A comunidade
+La nuova password deve contenere almeno 8 caratteri.|The new password must have at least 8 characters.|La nueva contraseña debe tener al menos 8 caracteres.|A nova senha deve ter pelo menos 8 caracteres.
+La nuova password deve essere diversa da quella attuale.|The new password must be different from the current one.|La nueva contraseña debe ser distinta de la actual.|A nova senha deve ser diferente da atual.
+La password attuale non è corretta.|The current password is wrong.|La contraseña actual no es correcta.|A senha atual não está correta.
+La password deve contenere almeno 8 caratteri|The password must have at least 8 characters|La contraseña debe tener al menos 8 caracteres|A senha deve ter pelo menos 8 caracteres
+La squadra ha partite in calendario: elimina prima quelle.|This team has scheduled matches: delete them first.|El equipo tiene partidos programados: elimínalos primero.|O time tem partidas no calendário: exclua-as primeiro.
+La tua pubblicità qui|Your ad here|Tu publicidad aquí|Seu anúncio aqui
+La tua storia|Your story|Tu historia|Seu story
+Le due password nuove non coincidono.|The two new passwords do not match.|Las dos contraseñas nuevas no coinciden.|As duas senhas novas não coincidem.
+Le password non coincidono|The passwords do not match|Las contraseñas no coinciden|As senhas não coincidem
+Le iscrizioni a questo torneo sono chiuse.|Sign-ups for this tournament are closed.|Las inscripciones a este torneo están cerradas.|As inscrições deste torneio estão encerradas.
+Le iscrizioni in questo Paese non sono ancora aperte|Sign-ups are not open in this country yet|Los registros en este país aún no están abiertos|Os cadastros neste país ainda não estão abertos
+Le registrazioni sono temporaneamente chiuse.|Sign-ups are temporarily closed.|Los registros están cerrados temporalmente.|Os cadastros estão temporariamente fechados.
+Le tue coppe|Your cups|Tus copas|Suas taças
+Le tue coppe di oggi|Your cups today|Tus copas de hoy|Suas taças de hoje
+Lingua|Language|Idioma|Idioma
+Lingua del sito|Site language|Idioma del sitio|Idioma do site
+Link copiato|Link copied|Enlace copiado|Link copiado
+Link non valido. Usa il link di un video YouTube o di un canale Twitch.|Invalid link. Use a YouTube video or a Twitch channel link.|Enlace no válido. Usa el de un vídeo de YouTube o un canal de Twitch.|Link inválido. Use o de um vídeo do YouTube ou canal da Twitch.
+L’organizzatore non ha ancora scritto il regolamento.|The organiser has not written the rules yet.|El organizador aún no ha escrito el reglamento.|O organizador ainda não escreveu o regulamento.
+Mappa|Map|Mapa|Mapa
+Messaggi|Messages|Mensajes|Mensagens
+Messaggi diretti|Direct messages|Mensajes directos|Mensagens diretas
+Mette in pericolo un minorenne|Puts a minor at risk|Pone en peligro a un menor|Coloca um menor em perigo
+Mi piace|Like|Me gusta|Curtir
+Microfono non disponibile: il video sarà senza audio|Microphone unavailable: the video will have no sound|Micrófono no disponible: el vídeo no tendrá sonido|Microfone indisponível: o vídeo ficará sem som
+Modifica|Edit|Editar|Editar
+Modifica annullata|Edit cancelled|Edición cancelada|Edição cancelada
+Modifica i dati|Edit details|Editar datos|Editar dados
+Modifica profilo|Edit profile|Editar perfil|Editar perfil
+Modifica torneo|Edit tournament|Editar torneo|Editar torneio
+Mostra città e paese|Show city and country|Mostrar ciudad y país|Mostrar cidade e país
+Mostra il ruolo|Show role|Mostrar rol|Mostrar função
+Mostra lo sport preferito|Show favourite sport|Mostrar deporte favorito|Mostrar esporte favorito
+Mostra nome e cognome|Show full name|Mostrar nombre y apellido|Mostrar nome e sobrenome
+Motivo:|Reason:|Motivo:|Motivo:
+Nascondi|Hide|Ocultar|Ocultar
+Navigazione principale|Main navigation|Navegación principal|Navegação principal
+Nazione|Country|País|País
+Nessun commento.|No comments.|Sin comentarios.|Sem comentários.
+Nessun messaggio. Cerca una persona con la lente, apri il suo profilo e premi «Invia messaggio».|No messages. Search for someone, open their profile and tap “Send message”.|No hay mensajes. Busca a alguien con la lupa, abre su perfil y pulsa «Enviar mensaje».|Nenhuma mensagem. Busque alguém pela lupa, abra o perfil e toque em “Enviar mensagem”.
+Nessun post dalle persone che segui.|No posts from people you follow.|No hay publicaciones de quienes sigues.|Nenhum post de quem você segue.
+Nessuna notifica.|No notifications.|Sin notificaciones.|Sem notificações.
+Nessuna fotocamera trovata su questo dispositivo.|No camera found on this device.|No se encontró ninguna cámara en este dispositivo.|Nenhuma câmera encontrada neste aparelho.
+Nome|Name|Nombre|Nome
+Nome (facoltativo)|First name (optional)|Nombre (opcional)|Nome (opcional)
+Nome del campo|Venue name|Nombre del campo|Nome do campo
+Nome dell’attività|Business name|Nombre del negocio|Nome do negócio
+Nome e cognome|Full name|Nombre y apellido|Nome e sobrenome
+Non ha ancora pubblicato post.|No posts yet.|Aún no ha publicado nada.|Ainda não publicou nada.
+Non hai ancora pubblicato post.|You have not posted yet.|Aún no has publicado nada.|Você ainda não publicou nada.
+Non hai ancora follower.|You have no followers yet.|Aún no tienes seguidores.|Você ainda não tem seguidores.
+Non hai bloccato nessuno.|You have not blocked anyone.|No has bloqueado a nadie.|Você não bloqueou ninguém.
+Non indicato|Not set|Sin indicar|Não informado
+Non puoi dare una coppa qui.|You cannot give a cup here.|No puedes dar una copa aquí.|Você não pode dar uma taça aqui.
+Non puoi scrivere a questo utente|You cannot message this user|No puedes escribir a este usuario|Você não pode escrever a este usuário
+Non puoi scrivere a questo utente.|You cannot message this user.|No puedes escribir a este usuario.|Você não pode escrever a este usuário.
+Non puoi seguire questo utente.|You cannot follow this user.|No puedes seguir a este usuario.|Você não pode seguir este usuário.
+Non segui ancora nessuno.|You are not following anyone yet.|Aún no sigues a nadie.|Você ainda não segue ninguém.
+Non trovi l’email di conferma? Controlla lo spam o richiedila di nuovo.|Can’t find the confirmation email? Check your spam or request it again.|¿No encuentras el correo de confirmación? Mira en spam o pídelo de nuevo.|Não achou o e-mail de confirmação? Veja o spam ou peça de novo.
+Notifiche|Notifications|Notificaciones|Notificações
+Nuova email|New email|Nuevo correo|Novo e-mail
+Nuova password|New password|Nueva contraseña|Nova senha
+Nuovi follower|New followers|Nuevos seguidores|Novos seguidores
+Nuovo torneo|New tournament|Nuevo torneo|Novo torneio
+Odio o discriminazione|Hate or discrimination|Odio o discriminación|Ódio ou discriminação
+Ogni giorno hai 3 coppe per premiare i post, gli utenti e i campi che ti piacciono. A mezzanotte, nell’ora del posto in cui ti trovi, tornano 3: quelle non usate non si accumulano. Allo stesso post, utente o campo puoi darne una al giorno. Le coppe non hanno valore in denaro.|Every day you have 3 cups to reward posts, users and venues you like. At midnight, your local time, you are back to 3: unused cups do not add up. You can give one a day to the same post, user or venue. Cups have no cash value.|Cada día tienes 3 copas para premiar publicaciones, usuarios y campos que te gusten. A medianoche, hora local, vuelves a tener 3: las que no uses no se acumulan. Puedes dar una al día a la misma publicación, usuario o campo. Las copas no tienen valor en dinero.|Todo dia você tem 3 taças para premiar posts, usuários e campos de que gosta. À meia-noite, no seu horário local, voltam a ser 3: as não usadas não se acumulam. Você pode dar uma por dia ao mesmo post, usuário ou campo. As taças não têm valor em dinheiro.
+Ogni nome deve avere da 2 a 60 lettere.|Each name must have 2 to 60 letters.|Cada nombre debe tener entre 2 y 60 letras.|Cada nome deve ter de 2 a 60 letras.
+Operazione non consentita.|Not allowed.|Operación no permitida.|Operação não permitida.
+Organizzatore|Organiser|Organizador|Organizador
+Organizzatore: The Stadium (esempio)|Organiser: The Stadium (example)|Organizador: The Stadium (ejemplo)|Organizador: The Stadium (exemplo)
+Organizzatore:|Organiser:|Organizador:|Organizador:
+Osservatore|Scout|Ojeador|Olheiro
+PUBBLICITÀ|ADVERTISEMENT|PUBLICIDAD|PUBLICIDADE
+Paese in cui vivi|Country where you live|País en el que vives|País onde você mora
+Panchina:|Bench:|Banquillo:|Banco:
+Libero|Open|Libre|Livre
+Partita aggiornata|Match updated|Partido actualizado|Partida atualizada
+Partita aggiunta|Match added|Partido añadido|Partida adicionada
+Partita eliminata|Match deleted|Partido eliminado|Partida excluída
+Password|Password|Contraseña|Senha
+Password aggiornata|Password updated|Contraseña actualizada|Senha atualizada
+Password aggiornata.|Password updated.|Contraseña actualizada.|Senha atualizada.
+Password attuale|Current password|Contraseña actual|Senha atual
+Password dimenticata?|Forgot your password?|¿Olvidaste tu contraseña?|Esqueceu a senha?
+Password troppo debole: scegline una più lunga o complessa.|Password too weak: choose a longer or more complex one.|Contraseña demasiado débil: elige una más larga o compleja.|Senha muito fraca: escolha uma mais longa ou complexa.
+Per correggerla scrivi a info@thestadium.live|To correct it write to info@thestadium.live|Para corregirla escribe a info@thestadium.live|Para corrigir, escreva para info@thestadium.live
+Persone che segui|People you follow|Personas que sigues|Pessoas que você segue
+Posizioni indicative: i giocatori sono messi in campo nell’ordine in cui si sono iscritti.|Indicative positions: players are placed in the order they signed up.|Posiciones orientativas: los jugadores aparecen en el orden en que se inscribieron.|Posições indicativas: os jogadores aparecem na ordem em que se inscreveram.
+Post aggiornato|Post updated|Publicación actualizada|Post atualizado
+Post eliminato|Post deleted|Publicación eliminada|Post excluído
+Post pubblicato nel feed e nel profilo|Posted to the feed and your profile|Publicado en el inicio y en tu perfil|Publicado no feed e no perfil
+Premio (facoltativo)|Prize (optional)|Premio (opcional)|Prêmio (opcional)
+Prima giornata (poi una a settimana)|First round (then one a week)|Primera jornada (luego una por semana)|Primeira rodada (depois uma por semana)
+Prima squadra|First team|Primer equipo|Primeiro time
+Seconda squadra|Second team|Segundo equipo|Segundo time
+Scegli due squadre diverse.|Choose two different teams.|Elige dos equipos distintos.|Escolha dois times diferentes.
+Privacy|Privacy|Privacidad|Privacidade
+Privacy e sicurezza|Privacy and security|Privacidad y seguridad|Privacidade e segurança
+Privato: solo io|Private: only me|Privado: solo yo|Privado: só eu
+Pubblico: gli utenti registrati|Public: registered users|Público: usuarios registrados|Público: usuários cadastrados
+Profilo|Profile|Perfil|Perfil
+Profilo aggiornato|Profile updated|Perfil actualizado|Perfil atualizado
+Profilo pubblico|Public profile|Perfil público|Perfil público
+Pubblica|Publish|Publicar|Publicar
+Pubblica la diretta|Publish live stream|Publicar directo|Publicar transmissão
+Pubblica storia|Publish story|Publicar historia|Publicar story
+Punti pareggio|Points for a draw|Puntos por empate|Pontos por empate
+Punti vittoria|Points for a win|Puntos por victoria|Pontos por vitória
+Puoi aggiungere al massimo 5 campi al giorno.|You can add up to 5 venues a day.|Puedes añadir 5 campos al día como máximo.|Você pode adicionar no máximo 5 campos por dia.
+Puoi anche bloccare la persona dal suo profilo: non vedrete più i contenuti l’uno dell’altro.|You can also block this person from their profile: you will no longer see each other’s content.|También puedes bloquear a la persona desde su perfil: dejaréis de ver el contenido del otro.|Você também pode bloquear a pessoa no perfil dela: vocês não verão mais o conteúdo um do outro.
+Puoi avere al massimo 32 squadre.|You can have up to 32 teams.|Puedes tener 32 equipos como máximo.|Você pode ter no máximo 32 times.
+Puoi leggere ma non pubblicare. Se pensi sia un errore, scrivi a info@thestadium.live.|You can read but not post. If you think this is a mistake, write to info@thestadium.live.|Puedes leer pero no publicar. Si crees que es un error, escribe a info@thestadium.live.|Você pode ler, mas não publicar. Se acha que é um erro, escreva para info@thestadium.live.
+Questo browser non può registrare video: usa «Aggiungi storia» e scegli un video|This browser cannot record video: use “Add story” and choose a video|Este navegador no puede grabar vídeo: usa «Añadir historia» y elige uno|Este navegador não grava vídeo: use “Adicionar story” e escolha um
+Questo campo c’è già.|This venue is already listed.|Este campo ya existe.|Este campo já existe.
+Questo contenuto non c’è più.|This content no longer exists.|Este contenido ya no existe.|Este conteúdo não existe mais.
+Questo post non contiene testo da copiare.|This post has no text to copy.|Esta publicación no tiene texto para copiar.|Este post não tem texto para copiar.
+Questo post non ha un link pubblico. Puoi condividere il testo e, se supportato, gli allegati.|This post has no public link. You can share its text and, where supported, its attachments.|Esta publicación no tiene enlace público. Puedes compartir el texto y, si es posible, los adjuntos.|Este post não tem link público. Você pode compartilhar o texto e, se possível, os anexos.
+Questo profilo è privato o non esiste più.|This profile is private or no longer exists.|Este perfil es privado o ya no existe.|Este perfil é privado ou não existe mais.
+Questo utente non accetta messaggi.|This user does not accept messages.|Este usuario no acepta mensajes.|Este usuário não aceita mensagens.
+Registra il video|Record video|Grabar vídeo|Gravar vídeo
+Registrati|Sign up|Registrarse|Cadastrar-se
+Regolamento e note|Rules and notes|Reglamento y notas|Regulamento e notas
+Ricerca…|Searching…|Buscando…|Buscando…
+Rifai|Retake|Repetir|Refazer
+Rimuovere il giocatore dal torneo?|Remove the player from the tournament?|¿Quitar al jugador del torneo?|Remover o jogador do torneio?
+Rimuovere la foto profilo?|Remove your profile photo?|¿Quitar la foto de perfil?|Remover a foto do perfil?
+Rimuovi|Remove|Quitar|Remover
+Rimuovi foto|Remove photo|Quitar foto|Remover foto
+Ripeti la nuova password|Repeat the new password|Repite la nueva contraseña|Repita a nova senha
+Ripeti la password|Repeat the password|Repite la contraseña|Repita a senha
+Risultati delle tue partite|Results of your matches|Resultados de tus partidos|Resultados das suas partidas
+Ruolo|Role|Rol|Função
+SPAZIO DISPONIBILE|SPACE AVAILABLE|ESPACIO DISPONIBLE|ESPAÇO DISPONÍVEL
+Spazio Pubblicità|Advertising|Publicidad|Publicidade
+Spazi pubblicitari|Advertising spaces|Espacios publicitarios|Espaços publicitários
+STADIUM • TORNEI • ATLETI • COMMUNITY • THE WORLD PLAYS HERE •|STADIUM • TOURNAMENTS • ATHLETES • COMMUNITY • THE WORLD PLAYS HERE •|STADIUM • TORNEOS • DEPORTISTAS • COMUNIDAD • THE WORLD PLAYS HERE •|STADIUM • TORNEIOS • ATLETAS • COMUNIDADE • THE WORLD PLAYS HERE •
+Salva|Save|Guardar|Salvar
+Salva modifiche|Save changes|Guardar cambios|Salvar alterações
+Salva password|Save password|Guardar contraseña|Salvar senha
+Salva profilo|Save profile|Guardar perfil|Salvar perfil
+Salvataggio della foto…|Saving photo…|Guardando la foto…|Salvando a foto…
+Sblocca|Unblock|Desbloquear|Desbloquear
+Scarica una copia dei miei dati|Download a copy of my data|Descargar una copia de mis datos|Baixar uma cópia dos meus dados
+Scatta la foto|Take photo|Hacer la foto|Tirar a foto
+Scegli il Paese|Choose your country|Elige tu país|Escolha seu país
+Scegli il Paese in cui vivi|Choose the country where you live|Elige el país en el que vives|Escolha o país onde você mora
+Scegli il migliore in campo|Choose the best player|Elige al mejor jugador|Escolha o melhor em campo
+Scegli per cosa ricevere un avviso nella campanella.|Choose what the bell notifies you about.|Elige de qué te avisa la campana.|Escolha sobre o que o sino avisa você.
+Scegli se il profilo è pubblico o privato|Choose whether your profile is public or private|Elige si el perfil es público o privado|Escolha se o perfil é público ou privado
+Scegli un motivo.|Choose a reason.|Elige un motivo.|Escolha um motivo.
+Scegli una nuova password|Choose a new password|Elige una nueva contraseña|Escolha uma nova senha
+Scegli…|Choose…|Elige…|Escolha…
+Scrivi almeno una squadra.|Enter at least one team.|Escribe al menos un equipo.|Escreva pelo menos um time.
+Scrivi il primo messaggio.|Write the first message.|Escribe el primer mensaje.|Escreva a primeira mensagem.
+Scrivi la password attuale.|Enter your current password.|Escribe la contraseña actual.|Digite a senha atual.
+Scrivi la tua email qui sopra, poi premi di nuovo «Password dimenticata?».|Enter your email above, then tap “Forgot your password?” again.|Escribe tu correo arriba y pulsa otra vez «¿Olvidaste tu contraseña?».|Digite seu e-mail acima e toque de novo em “Esqueceu a senha?”.
+Scrivi nome, città e nazione.|Enter name, city and country.|Escribe nombre, ciudad y país.|Escreva nome, cidade e país.
+Scrivi un commento prima di inviarlo.|Write a comment before sending.|Escribe un comentario antes de enviarlo.|Escreva um comentário antes de enviar.
+Scrivi un commento...|Write a comment...|Escribe un comentario...|Escreva um comentário...
+Scrivi un messaggio...|Write a message...|Escribe un mensaje...|Escreva uma mensagem...
+Scrivi un nome di almeno 3 lettere.|Enter a name of at least 3 letters.|Escribe un nombre de al menos 3 letras.|Escreva um nome com pelo menos 3 letras.
+Scrivi un titolo|Enter a title|Escribe un título|Escreva um título
+Se il profilo è pubblico, gli altri possono scriverti.|If your profile is public, others can message you.|Si tu perfil es público, los demás pueden escribirte.|Se o perfil for público, os outros podem escrever para você.
+Se il profilo è pubblico, gli utenti registrati possono scriverti.|If your profile is public, registered users can message you.|Si tu perfil es público, los usuarios registrados pueden escribirte.|Se o perfil for público, usuários cadastrados podem escrever para você.
+Se la condivisione degli allegati non è supportata, scaricali e aggiungili sul sito scelto.|If attachments cannot be shared, download them and add them on the site you chose.|Si no se pueden compartir los adjuntos, descárgalos y añádelos en el sitio elegido.|Se não for possível compartilhar os anexos, baixe-os e adicione no site escolhido.
+Se l’account è in attesa di conferma, riceverai una nuova email.|If your account is awaiting confirmation, you will get a new email.|Si la cuenta está pendiente de confirmar, recibirás otro correo.|Se a conta estiver aguardando confirmação, você receberá outro e-mail.
+Se qualcuno è in pericolo adesso, chiama subito il numero di emergenza del tuo Paese.|If someone is in danger now, call your country’s emergency number immediately.|Si alguien está en peligro ahora, llama de inmediato al número de emergencia de tu país.|Se alguém está em perigo agora, ligue já para o número de emergência do seu país.
+Se è pubblico si vedono username, foto, post e storie. Scegli cos’altro mostrare:|If public, your username, photo, posts and stories are visible. Choose what else to show:|Si es público se ven tu usuario, foto, publicaciones e historias. Elige qué más mostrar:|Se for público, aparecem usuário, foto, posts e stories. Escolha o que mais mostrar:
+Segna lette|Mark as read|Marcar como leídas|Marcar como lidas
+Segnala|Report|Denunciar|Denunciar
+Segui|Follow|Seguir|Seguir
+Seguiti|Following|Seguidos|Seguindo
+seguiti|following|seguidos|seguindo
+follower|followers|seguidores|seguidores
+follower •|followers •|seguidores •|seguidores •
+Smetti di seguire|Unfollow|Dejar de seguir|Deixar de seguir
+Sei già in una squadra di questo torneo.|You are already in a team in this tournament.|Ya estás en un equipo de este torneo.|Você já está em um time deste torneio.
+Sei in squadra|You are in the team|Estás en el equipo|Você está no time
+Sei uscito dalla squadra|You left the team|Has salido del equipo|Você saiu do time
+Senza scadenza|No end date|Sin fecha límite|Sem prazo
+Serve solo il Paese, per applicare le regole giuste. Nel prossimo passaggio scegli cosa mostrare.|Only the country is required, to apply the right rules. Next you choose what to show.|Solo hace falta el país, para aplicar las normas correctas. En el siguiente paso eliges qué mostrar.|Só o país é obrigatório, para aplicar as regras certas. No próximo passo você escolhe o que mostrar.
+Servizio non raggiungibile. Controlla la rete e ricarica la pagina.|Service unavailable. Check your network and reload the page.|Servicio no disponible. Revisa la red y recarga la página.|Serviço indisponível. Verifique a rede e recarregue a página.
+Sessione scaduta: accedi di nuovo.|Session expired: sign in again.|Sesión caducada: inicia sesión de nuevo.|Sessão expirada: entre de novo.
+Sicurezza|Security|Seguridad|Segurança
+Simboli|Symbols|Símbolos|Símbolos
+Sostituire la bozza corrente?|Replace the current draft?|¿Sustituir el borrador actual?|Substituir o rascunho atual?
+Sponsor|Sponsor|Patrocinador|Patrocinador
+Sponsor (facoltativo)|Sponsor (optional)|Patrocinador (opcional)|Patrocinador (opcional)
+Sport|Sport|Deporte|Esporte
+Sport e identità|Sport and identity|Deporte e identidad|Esporte e identidade
+Sport preferito|Favourite sport|Deporte favorito|Esporte favorito
+Squadra|Team|Equipo|Time
+Squadra eliminata|Team deleted|Equipo eliminado|Time excluído
+Squadre|Teams|Equipos|Times
+Squadre aggiunte|Teams added|Equipos añadidos|Times adicionados
+Squadre, giocatori e risultati sono inventati.|Teams, players and results are made up.|Los equipos, jugadores y resultados son inventados.|Times, jogadores e resultados são inventados.
+Aggiungi squadre (una per riga)|Add teams (one per line)|Añade equipos (uno por línea)|Adicione times (um por linha)
+Ancora nessuna squadra.|No teams yet.|Todavía no hay equipos.|Ainda não há times.
+Ancora nessuna squadra. Aggiungile dalla scheda «Squadre».|No teams yet. Add them in the “Teams” tab.|Todavía no hay equipos. Añádelos en la pestaña «Equipos».|Ainda não há times. Adicione na aba “Times”.
+Aggiungi almeno 2 squadre per creare il calendario.|Add at least 2 teams to create the schedule.|Añade al menos 2 equipos para crear el calendario.|Adicione pelo menos 2 times para criar o calendário.
+Aggiungi una partita (per esempio la finale)|Add a match (for example the final)|Añadir un partido (por ejemplo, la final)|Adicionar uma partida (por exemplo, a final)
+Crea il calendario|Create the schedule|Crear el calendario|Criar o calendário
+Genera calendario|Generate schedule|Generar calendario|Gerar calendário
+Formula|Format|Formato|Formato
+Solo andata|Single round|Solo ida|Só ida
+Andata e ritorno|Home and away|Ida y vuelta|Ida e volta
+Giornata|Round|Jornada|Rodada
+Storia eliminata|Story deleted|Historia eliminada|Story excluído
+Storia non disponibile|Story unavailable|Historia no disponible|Story indisponível
+Storia pubblicata: sarà visibile per 24 ore|Story published: visible for 24 hours|Historia publicada: visible durante 24 horas|Story publicado: visível por 24 horas
+Storie|Stories|Historias|Stories
+Storie Live|Stories|Historias|Stories
+Storie • 24 ore|Stories • 24 hours|Historias • 24 horas|Stories • 24 horas
+24 ore|24 hours|24 horas|24 horas
+Te ne resta 1|You have 1 left|Te queda 1|Resta 1
+Termini di utilizzo|Terms of use|Términos de uso|Termos de uso
+Testo copiato. Gli allegati vanno condivisi separatamente.|Text copied. Share attachments separately.|Texto copiado. Los adjuntos se comparten aparte.|Texto copiado. Compartilhe os anexos separadamente.
+Testo da condividere|Text to share|Texto para compartir|Texto para compartilhar
+Tifoso|Fan|Aficionado|Torcedor
+Titolo|Title|Título|Título
+Torna alle conversazioni|Back to conversations|Volver a las conversaciones|Voltar às conversas
+Tornei|Tournaments|Torneos|Torneios
+Torneo aggiornato|Tournament updated|Torneo actualizado|Torneio atualizado
+Torneo creato: aggiungi le squadre|Tournament created: add the teams|Torneo creado: añade los equipos|Torneio criado: adicione os times
+Torneo eliminato|Tournament deleted|Torneo eliminado|Torneio excluído
+Torneo non trovato|Tournament not found|Torneo no encontrado|Torneio não encontrado
+Trofeo di esempio|Example trophy|Trofeo de ejemplo|Troféu de exemplo
+Trofeo e 200 €|Trophy and €200|Trofeo y 200 €|Troféu e 200 €
+Troppe email inviate. Attendi qualche minuto e riprova.|Too many emails sent. Wait a few minutes and try again.|Demasiados correos enviados. Espera unos minutos e inténtalo de nuevo.|E-mails demais enviados. Espere alguns minutos e tente de novo.
+Troppe pubblicazioni in poco tempo. Riprova più tardi.|Too many posts in a short time. Try again later.|Demasiadas publicaciones en poco tiempo. Inténtalo más tarde.|Publicações demais em pouco tempo. Tente mais tarde.
+Troppi messaggi in poco tempo. Attendi un minuto.|Too many messages in a short time. Wait a minute.|Demasiados mensajes en poco tiempo. Espera un minuto.|Mensagens demais em pouco tempo. Espere um minuto.
+Troppi tentativi. Attendi qualche minuto e riprova.|Too many attempts. Wait a few minutes and try again.|Demasiados intentos. Espera unos minutos e inténtalo de nuevo.|Tentativas demais. Espere alguns minutos e tente de novo.
+Truffa, spam o profilo falso|Scam, spam or fake profile|Estafa, spam o perfil falso|Golpe, spam ou perfil falso
+Tutti|All|Todos|Todos
+Tutti i tornei|All tournaments|Todos los torneos|Todos os torneios
+Un tuo contenuto è stato rimosso perché viola le regole.|One of your posts was removed because it breaks the rules.|Se eliminó un contenido tuyo porque incumple las normas.|Um conteúdo seu foi removido por violar as regras.
+Abbiamo controllato la tua segnalazione e preso provvedimenti. Grazie.|We reviewed your report and took action. Thank you.|Revisamos tu denuncia y tomamos medidas. Gracias.|Analisamos sua denúncia e tomamos providências. Obrigado.
+Abbiamo controllato la tua segnalazione: il contenuto non viola le regole.|We reviewed your report: the content does not break the rules.|Revisamos tu denuncia: el contenido no incumple las normas.|Analisamos sua denúncia: o conteúdo não viola as regras.
+Un utente|A user|Un usuario|Um usuário
+Usa in un post|Use in a post|Usar en publicación|Usar em um post
+Uscire da tutti i telefoni e computer, compreso questo?|Log out of all phones and computers, including this one?|¿Cerrar sesión en todos los teléfonos y ordenadores, incluido este?|Sair de todos os celulares e computadores, inclusive deste?
+Uscire dalla squadra? Verranno tolti anche i tuoi voti.|Leave the team? Your votes will be removed too.|¿Salir del equipo? También se quitarán tus votos.|Sair do time? Seus votos também serão removidos.
+Username|Username|Usuario|Nome de usuário
+Username già in uso. Scegline un altro.|Username already taken. Choose another.|Ese usuario ya existe. Elige otro.|Nome de usuário já em uso. Escolha outro.
+Username non valido|Invalid username|Usuario no válido|Nome de usuário inválido
+Utente bloccato|User blocked|Usuario bloqueado|Usuário bloqueado
+Utente sbloccato|User unblocked|Usuario desbloqueado|Usuário desbloqueado
+Utente con profilo privato|User with a private profile|Usuario con perfil privado|Usuário com perfil privado
+Utente privato|Private user|Usuario privado|Usuário privado
+Utenti|Users|Usuarios|Usuários
+Utenti bloccati|Blocked users|Usuarios bloqueados|Usuários bloqueados
+Vai in diretta|Go live|Emitir en directo|Entrar ao vivo
+Valori non accettati. Controlla i dati (massimo 32 squadre).|Values not accepted. Check the details (up to 32 teams).|Valores no aceptados. Revisa los datos (máximo 32 equipos).|Valores não aceitos. Verifique os dados (máximo 32 times).
+Vedi profilo|View profile|Ver perfil|Ver perfil
+Vengono eliminati per sempre profilo, post, storie, messaggi, coppe e i tornei che hai creato, anche per chi vi partecipa.|Your profile, posts, stories, messages, cups and the tournaments you created are deleted forever, also for their participants.|Se eliminan para siempre perfil, publicaciones, historias, mensajes, copas y los torneos que creaste, también para quienes participan.|São excluídos para sempre perfil, posts, stories, mensagens, taças e os torneios que você criou, também para quem participa.
+Violazione di diritti d’autore|Copyright infringement|Infracción de derechos de autor|Violação de direitos autorais
+Violenza o minacce|Violence or threats|Violencia o amenazas|Violência ou ameaças
+Voto registrato|Vote saved|Voto guardado|Voto registrado
+Vuoi aggiungere qualcosa? (facoltativo)|Anything to add? (optional)|¿Quieres añadir algo? (opcional)|Quer acrescentar algo? (opcional)
+WhatsApp (solo testo)|WhatsApp (text only)|WhatsApp (solo texto)|WhatsApp (só texto)
+ha commentato il tuo post|commented on your post|comentó tu publicación|comentou seu post
+ha dato una coppa 🏆 a un tuo post|gave a cup 🏆 to your post|dio una copa 🏆 a tu publicación|deu uma taça 🏆 ao seu post
+ha dato una coppa 🏆 a te|gave you a cup 🏆|te dio una copa 🏆|deu uma taça 🏆 para você
+ha iniziato a seguirti|started following you|empezó a seguirte|começou a seguir você
+ha messo Mi piace al tuo post|liked your post|le gustó tu publicación|curtiu seu post
+ha pubblicato il risultato della tua partita|published your match result|publicó el resultado de tu partido|publicou o resultado da sua partida
+letto|read|leído|lido
+https://youtube.com/live/… oppure https://twitch.tv/…|https://youtube.com/live/… or https://twitch.tv/…|https://youtube.com/live/… o https://twitch.tv/…|https://youtube.com/live/… ou https://twitch.tv/…
+È già la tua email.|That is already your email.|Ya es tu correo.|Já é o seu e-mail.
+Stai modificando il tuo post: cambia il testo qui sotto e premi «Salva modifiche».|You are editing your post: change the text below and tap “Save changes”.|Estás editando tu publicación: cambia el texto y pulsa «Guardar cambios».|Você está editando seu post: altere o texto abaixo e toque em “Salvar alterações”.
+Questo è un esempio: squadre, giocatori e risultati sono inventati. Serve a far vedere come apparirà un torneo vero.|This is an example: teams, players and results are made up. It shows what a real tournament will look like.|Esto es un ejemplo: equipos, jugadores y resultados son inventados. Muestra cómo se verá un torneo real.|Este é um exemplo: times, jogadores e resultados são inventados. Mostra como será um torneio real.`;
+  globalThis.STADIUM_TEXTS = Object.fromEntries(texts.trim().split('\n').map(line => { const [key, ...rest] = line.split('|'); return [key, rest]; }));
+
+  globalThis.STADIUM_PATTERNS = `
+Per usare STADIUM devi avere almeno {0} anni|You must be at least {0} to use STADIUM|Debes tener al menos {0} años para usar STADIUM|Você precisa ter pelo menos {0} anos para usar o STADIUM
+In questo Paese devi avere almeno {0} anni|In this country you must be at least {0}|En este país debes tener al menos {0} años|Neste país você precisa ter pelo menos {0} anos
+Coppa assegnata! Te ne resta 1 per oggi|Cup given! You have 1 left today|¡Copa entregada! Te queda 1 hoy|Taça entregue! Resta 1 hoje
+Coppa assegnata! Te ne restano {0} per oggi|Cup given! You have {0} left today|¡Copa entregada! Te quedan {0} hoy|Taça entregue! Restam {0} hoje
+Oggi te ne resta 1|You have 1 left today|Hoy te queda 1|Hoje resta 1
+Oggi te ne restano {0}|You have {0} left today|Hoy te quedan {0}|Hoje restam {0}
+Dai una coppa ({0})|Give a cup ({0})|Dar una copa ({0})|Dar uma taça ({0})
+{0} • premiato oggi|{0} • given today|{0} • premiado hoy|{0} • premiado hoje
+Dai una coppa. Ricevute: {0}|Give a cup. Received: {0}|Dar una copa. Recibidas: {0}|Dar uma taça. Recebidas: {0}
+Coppe ricevute: {0}|Cups received: {0}|Copas recibidas: {0}|Taças recebidas: {0}
+Commenta ({0})|Comment ({0})|Comentar ({0})|Comentar ({0})
+Post ({0})|Posts ({0})|Publicaciones ({0})|Posts ({0})
+Fino al {0}|Until {0}|Hasta el {0}|Até {0}
+Giornata {0}|Round {0}|Jornada {0}|Rodada {0}
+{0} squadre • {1} giocatori|{0} teams • {1} players|{0} equipos • {1} jugadores|{0} times • {1} jogadores
+{0} squadre • {1} giocatori • 🏆 {2}|{0} teams • {1} players • 🏆 {2}|{0} equipos • {1} jugadores • 🏆 {2}|{0} times • {1} jogadores • 🏆 {2}
+{0} giocatori|{0} players|{0} jugadores|{0} jogadores
+Formazione dei {0}|{0} line-up|Alineación de {0}|Escalação dos {0}
+Migliore in campo: {0} (1 voto)|Best player: {0} (1 vote)|Mejor jugador: {0} (1 voto)|Melhor em campo: {0} (1 voto)
+Migliore in campo: {0} ({1} voti)|Best player: {0} ({1} votes)|Mejor jugador: {0} ({1} votos)|Melhor em campo: {0} ({1} votos)
+Vittoria {0} punti, pareggio {1}. A pari punti contano la differenza e poi i punti segnati.|Win {0} points, draw {1}. Ties are decided by difference, then points scored.|Victoria {0} puntos, empate {1}. En caso de igualdad cuenta la diferencia y luego los tantos marcados.|Vitória {0} pontos, empate {1}. Em caso de igualdade valem o saldo e depois os pontos marcados.
+Guarda la diretta (carica contenuti di {0})|Watch live (loads content from {0})|Ver el directo (carga contenido de {0})|Assistir ao vivo (carrega conteúdo de {0})
+Apri su {0}|Open on {0}|Abrir en {0}|Abrir em {0}
+su {0} • dalle {1}|on {0} • since {1}|en {0} • desde las {1}|no {0} • desde {1}
+Diretta di {0}|{0}’s live stream|Directo de {0}|Transmissão de {0}
+Storia di {0}|{0}’s story|Historia de {0}|Story de {0}
+Tu: {0}|You: {0}|Tú: {0}|Você: {0}
+Cerca Installa {0}|Look for Install {0}|Busca Instalar {0}|Procure Instalar {0}
+Eliminare la squadra {0}?|Delete team {0}?|¿Eliminar el equipo {0}?|Excluir o time {0}?
+Eliminare «{0}» con squadre, partite e risultati? Non si può annullare.|Delete “{0}” with its teams, matches and results? This cannot be undone.|¿Eliminar «{0}» con equipos, partidos y resultados? No se puede deshacer.|Excluir “{0}” com times, partidas e resultados? Não é possível desfazer.
+Controlla la posta di {0} e apri il link di conferma per attivare l’account. Se eri già registrato, accedi con la tua password.|Check the inbox of {0} and open the confirmation link to activate your account. If you already had an account, sign in with your password.|Revisa el correo de {0} y abre el enlace de confirmación para activar la cuenta. Si ya estabas registrado, inicia sesión con tu contraseña.|Verifique o e-mail {0} e abra o link de confirmação para ativar a conta. Se já tinha cadastro, entre com sua senha.
+{0} • Campo di esempio|{0} • Example venue|{0} • Campo de ejemplo|{0} • Campo de exemplo
+Impossibile {0}|Something went wrong. Try again.|Algo salió mal. Inténtalo de nuevo.|Algo deu errado. Tente de novo.
+{0} non riuscit{1}|That did not work. Try again.|No se pudo completar. Inténtalo de nuevo.|Não foi possível concluir. Tente de novo.
+{0} non {1}. Riprova.|That did not work. Try again.|No se pudo completar. Inténtalo de nuevo.|Não foi possível concluir. Tente de novo.`
+    .trim().split('\n').map(line => line.split('|'));
+})();

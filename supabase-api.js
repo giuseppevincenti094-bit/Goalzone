@@ -21,7 +21,9 @@ globalThis.createStadiumApi = function(client){
     PGRST202:'Servizio non ancora configurato: mancano le migrazioni del database.',
     PGRST205:'Servizio non ancora configurato: mancano le migrazioni del database.',
     '23505':'Username già in uso. Scegline un altro.',
-    '42501':'Operazione non consentita.'
+    '42501':'Operazione non consentita.',
+    '54000':'Troppe pubblicazioni in poco tempo. Riprova più tardi.',
+    P0403:'Il tuo account è sospeso: non puoi pubblicare.'
   };
 
   function fail(error, fallback){
@@ -457,7 +459,7 @@ globalThis.createStadiumApi = function(client){
         type:item.type, name:item.name, path:item.path, url:urls[item.path] || ''
       })),
       comments:post.comments.map(comment => ({
-        authorId:comment.author?.id, author:comment.author ? '@' + comment.author.username : 'Utente privato',
+        id:comment.id, own:comment.author?.id === id, authorId:comment.author?.id, author:comment.author ? '@' + comment.author.username : 'Utente privato',
         text:comment.text, createdAt:comment.created_at
       }))
     }));
@@ -583,10 +585,10 @@ globalThis.createStadiumApi = function(client){
 
   async function listNotifications(){
     const rows = await run(client.from('notifications')
-      .select(`id,kind,post_id,actor_id,created_at,read_at,actor:profiles!notifications_actor_id_fkey${AUTHOR},match:tournament_matches(tournament_id)`)
+      .select(`id,kind,detail,post_id,actor_id,created_at,read_at,actor:profiles!notifications_actor_id_fkey${AUTHOR},match:tournament_matches(tournament_id)`)
       .order('created_at', {ascending:false}).limit(50), 'Impossibile caricare le notifiche.');
     const urls = await signPaths(rows.map(row => row.actor?.avatar_path));
-    return rows.map(row => ({id:row.id, kind:row.kind, postId:row.post_id, tournamentId:row.match?.tournament_id, createdAt:row.created_at,
+    return rows.map(row => ({id:row.id, kind:row.kind, detail:row.detail, postId:row.post_id, tournamentId:row.match?.tournament_id, createdAt:row.created_at,
       unread:!row.read_at, actor:withAvatar(row.actor, urls)}));
   }
   const readNotifications = () => run(client.from('notifications').update({read_at:new Date().toISOString()}).is('read_at', null),
@@ -604,6 +606,23 @@ globalThis.createStadiumApi = function(client){
     '23505':'Questo campo c’è già.', P0001:'Puoi aggiungere al massimo 5 campi al giorno.', '23514':'Controlla i dati del campo.'});
   const deleteVenue = id => run(client.rpc('delete_venue', {p_venue:id}), 'Campo non eliminato.');
 
+  // ---- Sicurezza ----
+
+  // Eccezioni a età minima (16) e iscrizioni aperte, per Paese.
+  const countryRules = () => run(client.from('country_rules').select('code,minimum_age,is_open'), 'Regole dei Paesi non caricate.');
+  const reportContent = async (kind, target, reason, note) => {
+    const {error} = await client.rpc('report_content', {p_kind:kind, p_target:target, p_reason:reason, p_note:note});
+    if(error?.code === '42501') throw new Error('Questo contenuto non c’è più.', {cause:error});
+    if(error?.code === '54000') throw new Error('Hai inviato molte segnalazioni oggi. Per le urgenze scrivi a info@thestadium.live.', {cause:error});
+    if(error) fail(error, 'Segnalazione non inviata. Riprova.');
+  };
+  const listReports = () => run(client.rpc('list_reports'), 'Impossibile caricare le segnalazioni.');
+  const resolveReport = (kind, target, action, reason, days) => runCup(client.rpc('resolve_report',
+    {p_kind:kind, p_target:target, p_action:action, p_reason:reason, p_days:days}), 'Decisione non salvata.', {'22023':'Questa segnalazione è già chiusa o l’utente non si può sospendere.'});
+  const listSuspended = () => run(client.rpc('list_suspended'), 'Impossibile caricare gli account sospesi.');
+  const liftSuspension = user => run(client.rpc('lift_suspension', {p_user:user}), 'Account non riattivato.');
+  const mySuspension = async () => run(client.from('suspensions').select('reason,until').maybeSingle(), 'Stato dell’account non caricato.');
+
   // ---- Numeri del sito ----
 
   const recordVisit = () => run(client.rpc('record_visit'), 'Visita non registrata.');
@@ -613,6 +632,7 @@ globalThis.createStadiumApi = function(client){
   return {
     listTournaments, getTournament, saveTournament, deleteTournament, addTeams, deleteTeam, joinTeam, removePlayer, addMatches, updateMatch, deleteMatch, voteMvp,
     setTimeZone, cupsLeft, cupTotals, giveCup, listVenues, addVenue, deleteVenue,
+    countryRules, reportContent, listReports, resolveReport, listSuspended, liftSuspension, mySuspension,
     listNotifications, readNotifications, recordVisit, isAdmin, siteStats,
     signOutEverywhere, changePassword, changeEmail, deleteAccount, exportData, setMutedNotifications, listBlocked,
     client, signUp, signIn, signOut, resendConfirmation, requestPasswordReset, setPassword, loadAccount, updateAccount,

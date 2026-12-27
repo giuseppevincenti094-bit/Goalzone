@@ -19,7 +19,7 @@ const signUp = (id, username, isPublic, extra = {}) => db.query(
   'insert into auth.users (id, email, raw_user_meta_data) values ($1, $2, $3)',
   [id, `${id}@example.test`, JSON.stringify({
     username, first_name: 'Nome', last_name: 'Cognome', sport: 'calcio', role: 'Atleta',
-    city: 'Milano', country: 'Italia', birth_date: '1990-01-02',
+    city: 'Milano', country: 'IT', birth_date: '1990-01-02',
     is_public: isPublic, terms_accepted: true, ...extra
   })]);
 
@@ -227,10 +227,10 @@ test('storie: visibili 24 ore, solo di profili pubblici, senza scritture altrui'
   assert.equal((await as(ANNA, 'delete from stories')).affectedRows, 1);
 });
 
-test('età minima: sotto i 14 anni registrazione e modifica respinte', async () => {
+test('età minima: sotto i 16 anni registrazione e modifica respinte', async () => {
   const id = '00000000-0000-4000-8000-0000000000e1';
   const { rows: [d] } = await db.query(
-    "select (current_date - interval '14 years')::date::text as ok, (current_date - interval '14 years' + interval '1 day')::date::text as young");
+    "select (current_date - interval '16 years')::date::text as ok, (current_date - interval '16 years' + interval '1 day')::date::text as young");
   await denied(signUp(id, 'giovane', true, { birth_date: d.young }), '23514');
   await denied(as(CARLA, 'update profile_private set birth_date = $2 where id = $1', [CARLA, d.ok]));
   await signUp(id, 'giovane', true, { birth_date: d.ok });
@@ -245,7 +245,7 @@ test('visibilità: gli altri leggono solo i dati che l’utente ha scelto', asyn
   assert.deepEqual(await seen(), { first_name: '', last_name: '', sport: 'calcio', role: '', location: '' });
   await as(id, 'update profile_private set show_sport = false, show_name = true, show_location = true');
   assert.deepEqual(await seen(),
-    { first_name: 'Nome', last_name: 'Cognome', sport: null, role: '', location: 'Milano, Italia' });
+    { first_name: 'Nome', last_name: 'Cognome', sport: null, role: '', location: 'Milano, IT' });
   const { rows: [own] } = await as(id, 'select sport, role from profile_private');
   assert.deepEqual(own, { sport: 'calcio', role: 'Atleta' }, 'i dati nascosti restano al proprietario');
   assert.equal((await as(CARLA, 'select 1 from profile_private where id = $1', [id])).rows.length, 0);
@@ -540,4 +540,83 @@ test('impostazioni: avvisi disattivati, copia dei dati e cancellazione dell’ac
   assert.equal(await count('posts where author_id = $1'), 0);
   assert.equal(await count('cups where giver_id = $1'), 0);
   assert.equal((await db.query('select count(*)::int as n from profiles where id = $1', [CARLA])).rows[0].n, 1);
+});
+
+test('Paesi: 18 anni in India, Paese obbligatorio, iscrizioni chiudibili, posizione dei minorenni nascosta', async () => {
+  const id = n => `00000000-0000-4000-8000-0000000001${n}`;
+  const { rows: [d] } = await db.query("select (current_date - interval '17 years')::date::text as teen, (current_date - interval '18 years')::date::text as adult");
+  await denied(signUp(id('01'), 'india17', true, { country: 'IN', birth_date: d.teen }), '23514');
+  await signUp(id('01'), 'india18', true, { country: 'IN', birth_date: d.adult });
+  await denied(signUp(id('02'), 'senza_paese', true, { country: '' }), '23514');
+  await denied(signUp(id('02'), 'nome_paese', true, { country: 'Italia' }), '23514');
+  await db.query("insert into country_rules (code, is_open) values ('ZZ', false)");
+  await denied(signUp(id('02'), 'chiuso', true, { country: 'ZZ' }), '23514');
+  await signUp(id('02'), 'teen', true, { birth_date: d.teen, show_location: true });
+  assert.equal((await as(ANNA, 'select location from profiles where id = $1', [id('02')])).rows[0].location, '');
+  await denied(as(id('02'), "update profile_private set country = 'IN' where id = $1", [id('02')]), '23514');
+  await as(id('02'), "update profile_private set country = 'IT', city = 'Roma', birth_date = $2 where id = $1", [id('02'), d.teen]);
+  assert.equal((await as(null, "select minimum_age from country_rules where code = 'IN'")).rows[0].minimum_age, 18);
+  await denied(as(ANNA, "update country_rules set minimum_age = 16"));
+});
+
+test('segnalazioni: nascondere, rimuovere, sospendere, avvisare', async () => {
+  const id = n => `00000000-0000-4000-8000-0000000002${n}`;
+  const [EVA, FEDE, GAIA, HUGO] = ['01', '02', '03', '04'].map(id);
+  for (const [user, name] of [[EVA, 'eva'], [FEDE, 'fede'], [GAIA, 'gaia'], [HUGO, 'hugo']]) await signUp(user, name, true, { allow_messages: true });
+  await db.query("update profiles set created_at = now() - interval '10 days' where username in ('eva', 'fede', 'gaia')");
+  await savePost(HUGO, post(9), 'Post offensivo');
+  const report = (user, kind, target, reason = 'hate') => as(user, 'select report_content($1, $2, $3, $4)', [kind, target, reason, 'nota']);
+  const sees = async user => (await as(user, 'select 1 from posts where id = $1', [post(9)])).rows.length;
+  await denied(report(HUGO, 'post', post(9)));
+  await denied(report(null, 'post', post(9)));
+  await denied(as(EVA, 'select 1 from reports'));
+  await denied(as(EVA, 'select list_reports()'));
+  await denied(as(EVA, "select resolve_report('post', $1, 'remove', 'x', null)", [post(9)]));
+  await denied(as(EVA, 'select lift_suspension($1)', [HUGO]));
+  await report(EVA, 'post', post(9));
+  await report(EVA, 'post', post(9));
+  await report(FEDE, 'post', post(9));
+  assert.equal(await sees(CARLA), 1, 'due segnalazioni non bastano');
+  await report(GAIA, 'post', post(9));
+  assert.equal(await sees(CARLA), 0, 'nascosto dopo tre persone');
+  assert.equal(await sees(HUGO), 1, 'l’autore lo vede');
+  assert.equal(await sees(ANNA), 1, 'l’amministratore lo vede');
+  const { rows: [item] } = await as(ANNA, 'select kind, username, people::int, is_hidden from list_reports()');
+  assert.deepEqual(item, { kind: 'post', username: 'hugo', people: 3, is_hidden: true });
+
+  await as(ANNA, "select resolve_report('post', $1, 'reject', '', null)", [post(9)]);
+  assert.equal(await sees(CARLA), 1, 'di nuovo visibile');
+  assert.equal((await as(EVA, "select detail from notifications where kind = 'report_closed'")).rows[0].detail, 'reject');
+
+  await report(EVA, 'post', post(9), 'minors');
+  assert.equal(await sees(CARLA), 0, 'i casi sui minori si nascondono subito');
+  await denied(as(ANNA, "select resolve_report('post', $1, 'suspend', '', 7)", [post(9)]), '22023');
+  await as(ANNA, "select resolve_report('post', $1, 'suspend', 'Contenuto vietato', 7)", [post(9)]);
+  assert.equal((await db.query('select 1 from posts where id = $1', [post(9)])).rows.length, 0);
+  assert.equal((await as(HUGO, 'select reason from suspensions')).rows[0].reason, 'Contenuto vietato');
+  assert.equal((await as(EVA, 'select 1 from suspensions')).rows.length, 0);
+  assert.equal((await as(HUGO, "select detail from notifications where kind = 'suspended'")).rows[0].detail, 'Contenuto vietato');
+  assert.equal((await as(EVA, 'select 1 from profiles where id = $1', [HUGO])).rows.length, 0, 'profilo sospeso nascosto');
+  await denied(savePost(HUGO, '10000000-0000-4000-8000-000000000099', 'ancora'), 'P0403');
+  await denied(as(HUGO, 'insert into post_comments (post_id, text) values ($1, $2)', [post(1), 'x']), 'P0403');
+  await denied(as(HUGO, "select give_cup('user', $1)", [EVA]), 'P0403');
+  await as(ANNA, 'select lift_suspension($1)', [HUGO]);
+  await savePost(HUGO, '10000000-0000-4000-8000-000000000099', 'sono tornato');
+
+  // Un messaggio può segnalarlo solo chi l'ha ricevuto; un amministratore non è sospendibile.
+  await as(HUGO, 'insert into messages (recipient_id, text) values ($1, $2)', [EVA, 'messaggio']);
+  const { rows: [message] } = await db.query('select id from messages where sender_id = $1', [HUGO]);
+  await denied(report(FEDE, 'message', message.id));
+  await report(EVA, 'message', message.id, 'harassment');
+  await as(ANNA, "select resolve_report('message', $1, 'remove', 'Molestie', null)", [message.id]);
+  await report(EVA, 'user', ANNA, 'other');
+  await denied(as(ANNA, "select resolve_report('user', $1, 'suspend', 'x', 1)", [ANNA]), '22023');
+
+  // Chi è bloccato e chi blocca non vedono più i contenuti l'uno dell'altro.
+  await as(EVA, 'insert into user_blocks (blocked_id) values ($1)', [HUGO]);
+  const count = async (user, author) => (await as(user, 'select 1 from posts where author_id = $1', [author])).rows.length;
+  assert.equal(await count(EVA, HUGO), 0);
+  assert.equal(await count(FEDE, HUGO), 1);
+
+  await denied(as(GAIA, "insert into post_comments (post_id, text) select $1, 'x' from generate_series(1, 61)", [post(1)]), '54000');
 });
