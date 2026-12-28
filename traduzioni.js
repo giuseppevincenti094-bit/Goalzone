@@ -2,6 +2,43 @@
 // Le frasi mancanti restano in italiano. Il pannello degli amministratori è solo in italiano.
 (() => {
   const texts = `
+Benvenuto in The Stadium|Welcome to The Stadium|Bienvenido a The Stadium|Bem-vindo ao The Stadium
+Qui trovi tornei, atleti e una community di sportivi. Ti mostriamo come funziona in pochi passi.|Here you’ll find tournaments, athletes and a sports community. We’ll show you how it works in a few steps.|Aquí encuentras torneos, atletas y una comunidad de deportistas. Te mostramos cómo funciona en pocos pasos.|Aqui você encontra torneios, atletas e uma comunidade esportiva. Mostramos como funciona em poucos passos.
+La tua pagina|Your page|Tu página|Sua página
+Nel tuo profilo pubblichi quello che vuoi: nella Bacheca pensieri, foto e video; nella Galleria foto e video con descrizione, luogo e link.|Post whatever you like on your profile: thoughts, photos and videos on your Wall; photos and videos with a description, place and link in your Gallery.|En tu perfil publicas lo que quieras: en el Muro, ideas, fotos y vídeos; en la Galería, fotos y vídeos con descripción, lugar y enlace.|No seu perfil você publica o que quiser: no Mural, ideias, fotos e vídeos; na Galeria, fotos e vídeos com descrição, local e link.
+Le coppe|Cups|Las copas|As taças
+Ogni giorno hai 3 coppe per premiare post, utenti, campi e tornei che ti piacciono. A mezzanotte scadono e ne ricevi altre 3: usale tutte!|Every day you get 3 cups to reward the posts, users, venues and tournaments you like. They expire at midnight and you get 3 more: use them all!|Cada día tienes 3 copas para premiar las publicaciones, usuarios, campos y torneos que te gustan. A medianoche caducan y recibes otras 3: ¡úsalas todas!|Todo dia você tem 3 taças para premiar publicações, usuários, campos e torneios de que gosta. À meia-noite elas expiram e você recebe mais 3: use todas!
+Le partite in diretta|Live matches|Partidos en directo|Partidas ao vivo
+Nei tornei le partite si possono trasmettere in diretta con YouTube o Twitch. Possono farlo gli amministratori del torneo e le persone scelte da loro, dai 18 anni.|Tournament matches can be streamed live with YouTube or Twitch. Tournament admins and the people they choose can do it, from age 18.|Los partidos de los torneos se pueden transmitir en directo con YouTube o Twitch. Pueden hacerlo los administradores del torneo y las personas que elijan, desde los 18 años.|As partidas dos torneios podem ser transmitidas ao vivo pelo YouTube ou Twitch. Podem fazer isso os administradores do torneio e as pessoas escolhidas por eles, a partir de 18 anos.
+I regali|Gifts|Los regalos|Os presentes
+Mentre guardi una partita in diretta puoi fare un regalo al torneo: uno per ogni diretta. Coppe e regali sono gratuiti e senza valore in denaro.|While watching a live match you can give the tournament a gift: one per live. Cups and gifts are free and have no cash value.|Mientras ves un partido en directo puedes hacer un regalo al torneo: uno por directo. Copas y regalos son gratuitos y sin valor en dinero.|Enquanto assiste a uma partida ao vivo você pode dar um presente ao torneio: um por live. Taças e presentes são gratuitos e sem valor em dinheiro.
+Salta|Skip|Saltar|Pular
+Avanti|Next|Siguiente|Avançar
+Inizia|Start|Empezar|Começar
+Come funziona The Stadium|How The Stadium works|Cómo funciona The Stadium|Como funciona o The Stadium
+Descrizione|Description|Descripción|Descrição
+Rimuovi allegato|Remove attachment|Quitar adjunto|Remover anexo
+Bacheca|Wall|Muro|Mural
+Galleria|Gallery|Galería|Galeria
+＋ Aggiungi|＋ Add|＋ Añadir|＋ Adicionar
+＋ Foto o video|＋ Photo or video|＋ Foto o vídeo|＋ Foto ou vídeo
+Aggiungi alla Galleria|Add to Gallery|Añadir a la Galería|Adicionar à Galeria
+Modifica la pubblicazione|Edit post|Editar la publicación|Editar publicação
+Da 1 a 10 foto o video. La prima è la copertina.|1 to 10 photos or videos. The first one is the cover.|De 1 a 10 fotos o vídeos. La primera es la portada.|De 1 a 10 fotos ou vídeos. A primeira é a capa.
+Scrivi quello che vuoi…|Write whatever you like…|Escribe lo que quieras…|Escreva o que quiser…
+Luogo (facoltativo)|Place (optional)|Lugar (opcional)|Local (opcional)
+Link (facoltativo)|Link (optional)|Enlace (opcional)|Link (opcional)
+Es. Stadio San Siro, Milano|E.g. San Siro Stadium, Milan|Ej. Estadio San Siro, Milán|Ex.: Estádio San Siro, Milão
+www.esempio.it|www.example.com|www.ejemplo.com|www.exemplo.com
+Non indicare casa tua o la tua scuola: il luogo lo vede chiunque veda il post.|Don’t enter your home or school: anyone who sees the post sees the place.|No indiques tu casa ni tu escuela: quien ve la publicación ve el lugar.|Não indique sua casa nem sua escola: quem vê a publicação vê o local.
+La tua Galleria è vuota: aggiungi la prima foto o il primo video.|Your Gallery is empty: add your first photo or video.|Tu Galería está vacía: añade tu primera foto o vídeo.|Sua Galeria está vazia: adicione a primeira foto ou vídeo.
+Non ha ancora aggiunto foto o video.|No photos or videos yet.|Aún no ha añadido fotos ni vídeos.|Ainda não adicionou fotos nem vídeos.
+Apri il post|Open post|Abrir la publicación|Abrir publicação
+Chiudere senza pubblicare?|Close without posting?|¿Cerrar sin publicar?|Fechar sem publicar?
+Puoi aggiungere al massimo 10 foto o video|You can add up to 10 photos or videos|Puedes añadir como máximo 10 fotos o vídeos|Você pode adicionar no máximo 10 fotos ou vídeos
+Aggiungi almeno una foto o un video|Add at least one photo or video|Añade al menos una foto o un vídeo|Adicione pelo menos uma foto ou vídeo
+Il link non è valido: controlla l’indirizzo.|The link is not valid: check the address.|El enlace no es válido: revisa la dirección.|O link não é válido: verifique o endereço.
+Pubblicato nella Galleria|Posted to Gallery|Publicado en la Galería|Publicado na Galeria
 ⚙️ Gestione|⚙️ Manage|⚙️ Gestión|⚙️ Gestão
 Playoff|Playoffs|Playoffs|Playoffs
 Albo d’oro|Hall of fame|Palmarés|Galeria de campeões

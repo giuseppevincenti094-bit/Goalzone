@@ -406,7 +406,7 @@ globalThis.createStadiumApi = function(client){
 
   // ---- Post ----
 
-  const POST_COLUMNS = `id,text,created_at,author_id,
+  const POST_COLUMNS = `id,text,page,place,link,created_at,author_id,
     author:profiles!posts_author_id_fkey${AUTHOR},
     attachments:post_attachments(path,type,name,position),
     likes:post_likes(user_id),
@@ -434,9 +434,12 @@ globalThis.createStadiumApi = function(client){
     return (await toPosts(rows, id)).map(post => ({...post, followed:following.has(post.author?.id)}));
   }
 
-  async function listPostsBy(authorId){
+  // Una pagina del profilo: 'wall' (Bacheca) o 'gallery' (Galleria). before: data dell'ultimo post già caricato.
+  async function listPostsBy(authorId, page, {before, limit}){
     const id = await currentUserId();
-    return toPosts(await run(postsQuery().eq('author_id', authorId), 'Impossibile caricare i post.'), id);
+    let query = postsQuery().eq('author_id', authorId).eq('page', page).limit(limit);
+    if(before) query = query.lt('created_at', before);
+    return toPosts(await run(query, 'Impossibile caricare i post.'), id);
   }
 
   // Cerca per nome, cognome o username. La RLS restituisce solo i profili pubblici e il proprio.
@@ -454,7 +457,7 @@ globalThis.createStadiumApi = function(client){
   async function toPosts(rows, id){
     const urls = await signPaths(rows.flatMap(post => [post.author?.avatar_path, ...post.attachments.map(item => item.path)]));
     return rows.map(post => ({
-      id:post.id, text:post.text, createdAt:post.created_at, own:post.author_id === id,
+      id:post.id, text:post.text, page:post.page, place:post.place, link:post.link, createdAt:post.created_at, own:post.author_id === id,
       author:withAvatar(post.author, urls),
       likes:post.likes.length, liked:post.likes.some(like => like.user_id === id),
       attachments:post.attachments.map(item => ({
@@ -482,7 +485,7 @@ globalThis.createStadiumApi = function(client){
 
   // attachments: elementi nuovi {type,name,file} oppure già salvati {type,name,path}.
   // previous: il post prima della modifica, se esiste.
-  async function savePost({id, text, attachments, lang}, previous){
+  async function savePost({id, text, attachments, lang, page = 'wall', place = '', link = ''}, previous){
     const userId = await currentUserId();
     const uploaded = [];
     try {
@@ -497,7 +500,7 @@ globalThis.createStadiumApi = function(client){
         }
         rows.push({path, type:item.type, name:item.name.slice(0, 255)});
       }
-      await run(client.rpc('save_post', {p_id:id, p_text:text, p_attachments:rows, p_lang:lang || ''}), 'Impossibile salvare il post.');
+      await run(client.rpc('save_post', {p_id:id, p_text:text, p_attachments:rows, p_lang:lang || '', p_page:page, p_place:place, p_link:link}), 'Impossibile salvare il post.');
     } catch(error) {
       await removeFiles(uploaded);
       throw error;

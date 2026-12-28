@@ -1480,6 +1480,36 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
 .cup-player .cup-actions{margin:0;justify-content:flex-end}.cup-player select{max-width:150px;padding:7px;font:inherit;font-size:13px;border:1px solid var(--border);border-radius:10px;background:var(--surface-2);color:var(--text)}[data-team][hidden]{display:none}
 .demo-tag{display:inline-block;padding:3px 8px;border-radius:6px;background:var(--gold-soft);color:var(--gold-deep);font-size:11px;font-weight:900}
 .demo-sports{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.demo-sports button{width:40px;height:40px;border:1px solid var(--border);border-radius:11px;background:var(--surface-2);font-size:19px;cursor:pointer}.demo-sports button.on{border-color:var(--gold);background:var(--gold-soft)}
+/* Benvenuto */
+.welcome-box{position:relative;width:100%;max-width:380px;padding:30px 22px 20px;text-align:center}
+.welcome-close{position:absolute;top:12px;right:12px;padding:6px 11px}
+.welcome-icon{display:grid;place-items:center;width:84px;height:84px;margin:4px auto 16px;border-radius:26px;background:var(--gold-soft);border:1px solid var(--border-gold);font-size:42px}
+.welcome-box h2{margin:0 0 10px;font-size:21px;line-height:1.25}
+.welcome-box p{min-height:112px;margin:0;font-size:15px;line-height:1.55;color:var(--muted)}
+.welcome-dots{display:flex;justify-content:center;gap:7px;margin:14px 0 18px}
+.welcome-dots i{width:8px;height:8px;border-radius:99px;background:var(--border)}
+.welcome-dots i.on{width:22px;background:var(--gold)}
+.welcome-actions{display:flex;gap:10px}
+.welcome-actions button{flex:1;justify-content:center;min-height:44px;font-size:14px}
+/* Pagine del profilo: Bacheca e Galleria */
+.profile-tabs .search-tab{font-size:13px;padding:11px 8px}
+.gallery-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
+.gallery-tile{position:relative;aspect-ratio:1;padding:0;border:0;overflow:hidden;background:var(--surface-2);color:var(--muted);cursor:pointer}
+.gallery-tile img,.gallery-tile video{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.gallery-tile:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
+.gallery-kind{position:absolute;top:6px;right:6px;padding:3px 6px;border-radius:7px;background:rgba(0,0,0,.62);color:#fff;font-size:11px;line-height:1.2}
+.gallery-add{display:grid;place-items:center;font-size:12px;font-weight:800;border:1px dashed var(--border-gold)}
+.gallery-remove{position:absolute;top:4px;right:4px;width:32px;height:32px;border:0;border-radius:50%;background:rgba(0,0,0,.72);color:#fff;font-size:17px}
+.gallery-form,.gallery-open{width:100%;max-width:560px;max-height:90vh;max-height:90dvh;overflow:auto;padding:16px}
+.gallery-form .signup-field{display:block;margin-top:10px}
+.gallery-error{min-height:18px;margin:8px 0;font-size:12px;color:var(--live)}
+.gallery-open .post-feed-card{padding:0;border:0;box-shadow:none;background:none}
+.post-place,.post-link{font-size:12px;font-weight:700;color:var(--gold-deep);text-decoration:none;overflow-wrap:anywhere}
+.post-place{display:inline-block;margin-top:3px}
+.post-link{display:block;margin-top:8px}
+.post-feed-media.strip{display:flex;overflow-x:auto;scroll-snap-type:x mandatory}
+.post-feed-media.strip>*{flex:0 0 100%;scroll-snap-align:center;max-height:70vh;object-fit:contain;background:#000}
+.post-feed-card [data-raw] a{color:var(--gold-deep)}
 .create{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:59;display:flex;flex-direction:column;align-items:flex-end;gap:10px;pointer-events:none}
 .create button{pointer-events:auto;cursor:pointer}
 .create-button{width:56px;height:56px;border:none;border-radius:50%;background:linear-gradient(135deg,#f0d99a,#c49c4a);color:#17140f;font-size:28px;line-height:1;box-shadow:0 10px 24px -8px rgba(0,0,0,.8);transition:transform .15s}
@@ -1784,8 +1814,7 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
       </div>
 
       <div style="margin-top:16px">
-        <div class="sec-head"><div class="sec-title">I miei post</div></div>
-        <div id="profilePosts"></div>
+        <div id="ownPages"></div>
       </div>
 
       <div data-demo class="card" style="padding:14px;margin-top:12px">
@@ -1849,6 +1878,7 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
         <details><summary>Elimina account</summary><form data-form="remove" novalidate><p class="set-note">Vengono eliminati per sempre profilo, post, storie, messaggi, coppe e i tornei che hai creato, anche per chi vi partecipa. I tornei con un altro amministratore passano a lui.</p><label class="signup-field">Password attuale<input name="password" type="password" autocomplete="current-password"></label><div class="set-error" role="status"></div><button type="submit" class="btn-soft set-danger">Elimina per sempre</button></form></details>
       </div>
       <div class="card set-card"><div class="rail-title">Aiuto e informazioni</div>
+        <button class="set-link" onclick="openWelcome()"><span>Come funziona The Stadium</span><span>›</span></button>
         <a class="set-link" href="mailto:info@thestadium.live"><span>Contattaci o segnala un problema</span><span>›</span></a>
         <a class="set-link" href="privacy.html" target="_blank" rel="noopener"><span>Informativa privacy</span><span>›</span></a>
         <a class="set-link" href="termini.html" target="_blank" rel="noopener"><span>Termini di utilizzo</span><span>›</span></a>
@@ -1900,7 +1930,7 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
       <div class="quick-actions">
         <button class="btn-soft" onclick="openStoriesDrawer()">Guarda le storie</button>
       </div>
-      <div class="card post-composer" id="postComposer">
+      <div id="homeComposerSlot"><div class="card post-composer" id="postComposer">
         <div class="post-composer-row">
           <div class="post-avatar" id="composerAvatar"></div>
           <div class="post-composer-main">
@@ -1925,7 +1955,7 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
             <input id="postVideoInput" type="file" accept="video/*" multiple hidden onchange="handlePostAttachments(event,'video')">
           </div>
         </div>
-      </div>
+      </div></div>
       <div id="matchLives"></div>
       <div id="liveStreams"></div>
       <div class="search-tabs" style="max-width:320px">
@@ -2121,7 +2151,7 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
 </div>
 
 <!-- COMMENTS MODAL -->
-<div id="commentsModal" class="modal">
+<div id="commentsModal" class="modal" style="z-index:86">
   <div class="card" style="width:100%;max-width:480px;overflow:hidden;display:flex;flex-direction:column;max-height:80vh">
     <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--border)">
       <div id="commentsTitle" style="font-size:13px;font-weight:900;text-transform:uppercase;letter-spacing:.06em">Discussioni Clip</div>
@@ -2137,7 +2167,7 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
 </div>
 
 <!-- POST SHARE MODAL -->
-<div id="postShareModal" class="modal">
+<div id="postShareModal" class="modal" style="z-index:86">
   <div class="card" style="width:100%;max-width:480px;padding:16px">
     <div class="post-feed-head">
       <strong>Condividi post</strong>
@@ -2175,6 +2205,43 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
     <div id="newPasswordError" role="alert" style="min-height:18px;margin:8px 0;font-size:12px;color:var(--live)"></div>
     <button id="newPasswordSubmit" class="btn-gold" style="width:100%">Salva password</button>
   </form>
+</div>
+
+<!-- BENVENUTO -->
+<div id="welcomeModal" class="modal" style="z-index:150" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle" aria-describedby="welcomeText">
+  <div class="card welcome-box">
+    <button class="btn-soft welcome-close" onclick="closeWelcome()" aria-label="Chiudi">✕</button>
+    <div id="welcomeIcon" class="welcome-icon" aria-hidden="true" data-raw></div>
+    <h2 id="welcomeTitle"></h2>
+    <p id="welcomeText"></p>
+    <div id="welcomeDots" class="welcome-dots" aria-hidden="true"></div>
+    <div class="welcome-actions"><button id="welcomeBack" class="btn-soft"></button><button id="welcomeNext" class="btn-gold"></button></div>
+  </div>
+</div>
+
+<!-- GALLERIA: NUOVA PUBBLICAZIONE -->
+<div id="galleryModal" class="modal" style="z-index:85">
+  <form class="card gallery-form" onsubmit="event.preventDefault();publishGalleryPost()">
+    <div class="post-feed-head"><strong id="galleryFormTitle">Aggiungi alla Galleria</strong>
+      <button type="button" class="btn-soft" onclick="closeGalleryForm()" aria-label="Chiudi">✕</button></div>
+    <input id="galleryFiles" type="file" accept="image/*,video/*" multiple hidden onchange="addGalleryFiles(event)">
+    <div id="galleryDraft" class="gallery-grid"></div>
+    <p class="cup-note">Da 1 a 10 foto o video. La prima è la copertina.</p>
+    <label class="signup-field">Descrizione<textarea id="galleryText" class="post-input" maxlength="5000" placeholder="Scrivi quello che vuoi…"></textarea></label>
+    <label class="signup-field">Luogo (facoltativo)<input id="galleryPlace" maxlength="120" placeholder="Es. Stadio San Siro, Milano"></label>
+    <p class="cup-note">Non indicare casa tua o la tua scuola: il luogo lo vede chiunque veda il post.</p>
+    <label class="signup-field">Link (facoltativo)<input id="galleryLink" maxlength="500" inputmode="url" autocapitalize="off" placeholder="www.esempio.it"></label>
+    <div id="galleryError" role="alert" class="gallery-error"></div>
+    <button id="gallerySubmit" class="btn-gold" style="width:100%">Pubblica</button>
+  </form>
+</div>
+
+<!-- GALLERIA: POST APERTO -->
+<div id="galleryPostModal" class="modal" style="z-index:82" onclick="if(event.target===this)closeGalleryPost()">
+  <div class="card gallery-open">
+    <div style="display:flex;justify-content:flex-end"><button class="btn-soft" style="padding:5px 10px" onclick="closeGalleryPost()" aria-label="Chiudi">✕</button></div>
+    <div id="galleryPost"></div>
+  </div>
 </div>
 
 <!-- PROFILO DI UN ALTRO UTENTE -->
@@ -2665,6 +2732,7 @@ function enterAccount(){
       const cup = new URLSearchParams(location.search).get('torneo');
       goTab(cup ? 'my-tournaments' : 'home');
       if(/^[0-9a-f-]{36}$/i.test(cup || '')) openTournaments(cup);
+      welcomeNewUser();
     } finally {
       enteringAccount = null;
     }
@@ -2680,6 +2748,8 @@ function leaveAccount(){
   closePostShare();
   closeStory();
   closePerson();
+  clearProfilePages();
+  closeWelcome(false);
   adsAccountId = null;
   hideGoogleAds();
   closeSponsorBreak();
@@ -3247,7 +3317,7 @@ function availableSponsors(){
 // Chiamata solo ai cambi di schermata: non interrompe chi sta scrivendo o caricando.
 function maybeSponsorBreak(){
   if(!currentAccount || secondsSinceSponsor < SPONSOR_INTERVAL || savingPost || publishingStory || savingAvatar) return;
-  if($('#postText').value.trim() || $('#chatInput').value.trim()) return;
+  if($('#postText').value.trim() || $('#chatInput').value.trim() || $('#welcomeModal').classList.contains('open')) return;
   showSponsorBreak();
 }
 
@@ -3700,6 +3770,7 @@ async function refreshOwnFollows(){
 }
 
 async function openFollowList(kind){
+  closeProfilePages('person');
   const token = openedPerson = {};
   const title = kind === 'followers' ? 'I tuoi follower' : 'Persone che segui';
   const show = content => $('#personContent').innerHTML = `<div class="sec-title" style="margin-bottom:12px">${title}</div>${content}`;
@@ -3755,21 +3826,24 @@ function watchPersonStory(){
 
 async function openPerson(id){
   if(!id || !currentAccount) return;
+  closeGalleryPost();
   closeStory();
   closeStoriesDrawer();
   closeComments();
   closeGlobalSearch();
   if(id === currentAccount.id){
+    closePerson();
     goTab('profile');
     return;
   }
+  closeProfilePages('person');
   const token = openedPerson = {id};
   const message = text => `<div style="padding:24px;text-align:center;color:var(--muted);font-size:13px">${escapePostHtml(text)}</div>`;
   $('#personContent').innerHTML = message('Caricamento del profilo…');
   $('#personModal').classList.add('open');
   try {
-    const [person, posts, allowed, blocked, follow] = await Promise.all([
-      stadiumApi.getProfile(id), stadiumApi.listPostsBy(id), stadiumApi.canMessage(id), stadiumApi.isBlocked(id), stadiumApi.followInfo(id)]);
+    const [person, allowed, blocked, follow] = await Promise.all([
+      stadiumApi.getProfile(id), stadiumApi.canMessage(id), stadiumApi.isBlocked(id), stadiumApi.followInfo(id)]);
     if(token !== openedPerson) return;
     if(!person){
       $('#personContent').innerHTML = message('Questo profilo è privato o non esiste più.');
@@ -3796,17 +3870,10 @@ async function openPerson(id){
         ${reportButton('user', id)}
       </div>
       ${allowed || blocked ? '' : '<div style="font-size:12px;color:var(--muted);margin-bottom:10px">Questo utente non accetta messaggi.</div>'}
-      <div class="sec-title" style="margin:6px 0 8px">Post (${posts.length})</div>` + (posts.map(post => `
-      <article class="card feed-card">
-        <div style="font-size:10px;color:var(--muted)">${escapePostHtml(formatPostTime(post.createdAt))}</div>
-        ${post.text ? `<div data-raw style="font-size:12px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:5px">${escapePostHtml(post.text)}</div>` : ''}
-        ${post.attachments.length ? `<div class="post-feed-media ${post.attachments.length > 1 ? 'two' : 'one'}">${post.attachments.map(item => item.type === 'video'
-          ? `<video src="${escapePostHtml(item.url)}" controls></video>`
-          : `<img src="${escapePostHtml(item.url)}" alt="${escapePostHtml(item.name)}">`).join('')}</div>` : ''}
-        <div class="cup-actions" style="align-items:center;font-size:12px;color:var(--muted)">${blocked ? '' : cupButton('post', post.id, false, 'btn-soft')}<span>🤝 ${post.likes} • 💬 ${post.comments.length}</span>${reportButton('post', post.id)}</div>
-      </article>`).join('') || message('Non ha ancora pubblicato post.'));
+      <div id="personPages"></div>`;
     showFollow();
-    loadCupTotals(posts.map(post => post.id), [id]);
+    loadCupTotals([], [id]);
+    if(!blocked) openProfilePages('person', $('#personPages'), id);
   } catch(error) {
     if(token !== openedPerson) return;
     console.error('Impossibile aprire il profilo:', error.cause || error);
@@ -3816,6 +3883,7 @@ async function openPerson(id){
 
 function closePerson(){
   openedPerson = null;
+  closeProfilePages('person');
   $('#personModal').classList.remove('open');
   $('#personContent').innerHTML = '';
 }
@@ -4080,6 +4148,7 @@ function clearUserPosts(){
 // Rilegge i post da Supabase. Se arrivano risposte fuori ordine vale l'ultima richiesta.
 async function refreshUserPosts(){
   if(!currentAccount) return;
+  const pages = reloadProfilePages();
   const request = ++userPostsRequest;
   try {
     const posts = await stadiumApi.listPosts(await loadFeedOrder());
@@ -4094,6 +4163,7 @@ async function refreshUserPosts(){
     toast(error.message);
     if(!userPostsAvailable) renderPublishedPosts('Impossibile caricare i post. Ricarica la pagina e riprova.');
   }
+  await pages;
 }
 
 function handlePostAttachments(event,type){
@@ -4152,7 +4222,7 @@ async function publishUserPost(){
     return;
   }
   const isEditing = editingPostId !== null;
-  const previous = publishedUserPosts.find(post => post.id === editingPostId && post.own);
+  const previous = findPost(editingPostId, true);
   if(isEditing && !previous){
     toast('Il post non è più disponibile.');
     return;
@@ -4181,25 +4251,21 @@ async function publishUserPost(){
   }
 }
 
-function renderPublishedPosts(status = ''){
-  if(!userPostsAvailable){
-    const message = `<div class="card feed-card">${status}</div>`;
-    $('#publishedPosts').innerHTML = message;
-    $('#profilePosts').innerHTML = message;
-    return;
-  }
-  const markup = posts => posts.map(post => `
+// Elenco di post, uguale nella Home e nei profili.
+function postsHtml(posts){
+  return posts.map(post => `
     <article class="card post-feed-card feed-card" data-post="${post.id}" ${post.own ? 'data-own-post' : ''}>
       <div class="post-feed-head">
         <div class="post-feed-author" ${post.author ? `role="button" tabindex="0" style="cursor:pointer" onclick="openPerson('${post.author.id}')"` : ''}>
           <div class="post-avatar${post.author?.avatarUrl ? ' has-photo' : ''}">${avatarContent(personName(post.author), post.author?.avatarUrl)}</div>
-          <div><div style="font-size:11px;font-weight:900">${escapePostHtml(personName(post.author))}</div><div style="font-size:8.5px;color:var(--muted);margin-top:2px">${escapePostHtml(formatPostTime(post.createdAt))}</div></div>
+          <div><div style="font-size:11px;font-weight:900">${escapePostHtml(personName(post.author))}</div><div style="font-size:8.5px;color:var(--muted);margin-top:2px">${escapePostHtml(formatPostTime(post.createdAt))}</div>${placeHtml(post.place)}</div>
         </div>
         ${post.own ? `<div><button class="post-tool" onclick="editUserPost('${post.id}')">Modifica</button> <button class="post-tool" onclick="deleteUserPost('${post.id}')">Elimina</button></div>` : reportButton('post', post.id, 'post-tool')}
       </div>
-      ${post.text ? `<div data-raw style="font-size:12px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere">${escapePostHtml(post.text)}</div>` : ''}
+      ${post.text ? `<div data-raw style="font-size:12px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere">${linkedText(post.text)}</div>` : ''}
+      ${linkHtml(post.link)}
       ${post.attachments.length ? `
-        <div class="post-feed-media ${post.attachments.length > 1 ? 'two' : 'one'}">
+        <div class="post-feed-media ${post.page === 'gallery' ? 'strip' : post.attachments.length > 1 ? 'two' : 'one'}">
           ${post.attachments.map(item => item.type === 'video'
             ? `<video src="${escapePostHtml(item.url)}" controls></video>`
             : `<img src="${escapePostHtml(item.url)}" alt="${escapePostHtml(item.name)}">`).join('')}
@@ -4211,12 +4277,21 @@ function renderPublishedPosts(status = ''){
         <button class="f-act" onclick="openPostShare('${post.id}')">↗ Condividi</button>
       </div>
     </article>`).join('');
+}
+
+function renderPublishedPosts(status = ''){
+  if(!userPostsAvailable){
+    const message = `<div class="card feed-card">${status}</div>`;
+    $('#publishedPosts').innerHTML = message;
+    return;
+  }
+  const markup = postsHtml;
   $('#publishedPosts').innerHTML = feedFilter === 'followed'
     ? markup(publishedUserPosts.filter(post => post.followed)) || '<div class="card feed-card">Nessun post dalle persone che segui.</div>'
     : feedFilter === 'foryou' ? forYouHtml(publishedUserPosts, markup)
     : markup(publishedUserPosts);
   watchFeed();
-  $('#profilePosts').innerHTML = markup(publishedUserPosts.filter(post => post.own)) || '<div class="card feed-card">Non hai ancora pubblicato post.</div>';
+  renderProfilePages();
 }
 
 function setFeedFilter(filter){
@@ -4228,15 +4303,15 @@ function setFeedFilter(filter){
 }
 
 async function likeUserPost(id){
-  const post = publishedUserPosts.find(item => item.id === id);
+  const post = findPost(id);
   if(!post || pendingLikes.has(id)) return;
   const setLiked = liked => {
-    const current = publishedUserPosts.find(item => item.id === id);
-    if(current && current.liked !== liked){
+    for(const current of postCopies(id)){
+      if(current.liked === liked) continue;
       current.liked = liked;
       current.likes += liked ? 1 : -1;
-      renderPublishedPosts();
     }
+    if(userPostsAvailable) renderPublishedPosts();
   };
   const liked = !post.liked;
   pendingLikes.add(id);
@@ -4253,8 +4328,9 @@ async function likeUserPost(id){
 }
 
 function editUserPost(id){
-  const post = publishedUserPosts.find(item => item.id === id && item.own);
+  const post = findPost(id, true);
   if(!post || savingPost) return;
+  if(post.page === 'gallery') return openGalleryForm(post);
   if(($('#postText').value.trim() || userPostAttachments.length) &&
      !confirm('Sostituire la bozza corrente?')) return;
   resetPostDraft();
@@ -4275,11 +4351,12 @@ function cancelPostEdit(){
 }
 
 async function deleteUserPost(id){
-  const post = publishedUserPosts.find(item => item.id === id && item.own);
+  const post = findPost(id, true);
   if(!post || savingPost || !confirm('Eliminare questo post?')) return;
   try {
     await stadiumApi.deletePost(post);
     if(editingPostId === id) resetPostDraft();
+    if(post.page === 'gallery') closeGalleryPost();
     toast('Post eliminato');
   } catch(error) {
     console.error('Post non eliminato:', error.cause || error);
@@ -4300,18 +4377,18 @@ async function downloadAttachment(item){
 }
 
 function openPostShare(id){
-  const post = publishedUserPosts.find(item => item.id === id);
+  const post = findPost(id);
   if(!post) return;
   sharingPostId = id;
   sharingFiles = navigator.share ? Promise.all(post.attachments.map(downloadAttachment)) : null;
   sharingFiles?.catch(() => {}); // L'errore è gestito alla condivisione.
-  $('#postShareText').value = post.text;
+  $('#postShareText').value = shareText(post);
   $('#postShareAttachments').innerHTML = post.attachments.map(item =>
     `<a class="post-tool" href="${escapePostHtml(item.url + '&download=' + encodeURIComponent(item.name))}" download="${escapePostHtml(item.name)}">Scarica ${escapePostHtml(item.name)}</a>`
   ).join('');
   const whatsapp = $('#postShareWhatsapp');
-  whatsapp.style.display = post.text ? '' : 'none';
-  whatsapp.href = 'https://wa.me/?text=' + encodeURIComponent(post.text);
+  whatsapp.style.display = shareText(post) ? '' : 'none';
+  whatsapp.href = 'https://wa.me/?text=' + encodeURIComponent(shareText(post));
   $('#postShareStatus').textContent = post.attachments.length
     ? 'Se la condivisione degli allegati non è supportata, scaricali e aggiungili sul sito scelto.'
     : '';
@@ -4346,7 +4423,7 @@ async function copyUserPostText(){
 }
 
 async function shareUserPostNative(){
-  const post = publishedUserPosts.find(item => item.id === sharingPostId);
+  const post = findPost(sharingPostId);
   if(!post){
     $('#postShareStatus').textContent = 'Il post non è più disponibile.';
     return;
@@ -4356,7 +4433,7 @@ async function shareUserPostNative(){
     return;
   }
   let data = {title:'Post STADIUM'};
-  if(post.text) data.text = post.text;
+  if(shareText(post)) data.text = shareText(post);
   if(post.attachments.length){
     try {
       data.files = await sharingFiles;
@@ -4386,7 +4463,7 @@ async function shareUserPostNative(){
 let commentsPostId = null;
 
 function openComments(id = null){
-  if(id !== null && !publishedUserPosts.some(post => post.id === id)) return;
+  if(id !== null && !findPost(id)) return;
   commentsPostId = id;
   $('#commentsTitle').textContent = id === null ? 'Discussioni Clip' : 'Commenti al post';
   $('#commentInput').value = '';
@@ -4397,7 +4474,7 @@ function openComments(id = null){
 function closeComments(){ closeEmoji(); $('#commentsModal').classList.remove('open'); }
 
 function renderComments(){
-  const post = commentsPostId === null ? null : publishedUserPosts.find(item => item.id === commentsPostId);
+  const post = commentsPostId === null ? null : findPost(commentsPostId);
   const comments = commentsPostId === null ? state.comments : (post?.comments || []);
   $('#commentsBox').innerHTML = comments.map(c => `
     <div style="padding:11px 12px;border-radius:14px;background:var(--surface-2);border:1px solid var(--border)">
@@ -4450,6 +4527,8 @@ async function postComment(){
 function goTab(tab){
   closeEmoji();
   document.body.classList.toggle('in-messages', tab === 'messages');
+  closeGalleryPost();
+  showOwnPages(tab === 'profile');
   stopLivePlayer();
   maybeSponsorBreak();
   document.querySelectorAll('.bnav').forEach(b => b.classList.remove('on'));
@@ -4519,6 +4598,8 @@ renderConversations();
 </script>
 <script src="sicurezza.js"></script>
 <script src="perte.js"></script>
+<script src="pagine.js"></script>
+<script src="benvenuto.js"></script>
 <script src="formazione.js"></script>
 <script src="dirette.js"></script>
 <script src="tornei.js"></script>
@@ -4537,4 +4618,4 @@ document.querySelectorAll('[data-language]').forEach(select => select.value = st
 initAccount();
 </script>
 </body>
-</html>
+</html>

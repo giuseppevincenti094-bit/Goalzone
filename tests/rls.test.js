@@ -937,3 +937,23 @@ test('«Per te»: gusti ricavati da soli, varietà, post visti, minorenni', asyn
   await denied(as(null, "select for_you('it')"));
   await denied(as(IO, 'select liked_sports()'));
 });
+
+test('pagine del profilo: Bacheca e Galleria', async () => {
+  const id = '10000000-0000-4000-8000-0000000000aa';
+  const photo = { path: `${ANNA}/${id}/a.jpg`, type: 'image', name: 'a.jpg' };
+  const save = (user, page, files, place = '', link = '') => as(user,
+    "select public.save_post($1, 'Foto', $2, 'it', $3, $4, $5)", [id, JSON.stringify(files), page, place, link]);
+  const read = async user => (await as(user, 'select page, place, link from posts where id = $1', [id])).rows;
+  await denied(save(ANNA, 'gallery', []), '22023');                               // serve almeno un file
+  await denied(save(ANNA, 'altro', [photo]), '23514');
+  await denied(save(ANNA, 'gallery', [photo], '', 'javascript:alert(1)'), '23514');
+  await denied(save(ANNA, 'gallery', [photo], 'x'.repeat(121)), '23514');
+  await denied(save(null, 'gallery', [photo]));
+  await save(ANNA, 'gallery', [photo], ' San Siro ', 'https://esempio.it/x');
+  assert.deepEqual(await read(CARLA), [{ page: 'gallery', place: 'San Siro', link: 'https://esempio.it/x' }]);
+  await save(ANNA, 'wall', [photo], 'Roma');                                      // la pagina non cambia
+  assert.deepEqual(await read(ANNA), [{ page: 'gallery', place: 'Roma', link: '' }]);
+  await denied(as(ANNA, "update posts set page = 'wall' where id = $1", [id]));
+  assert.equal((await as(ANNA, 'select page from posts where id = $1', [post(1)])).rows[0].page, 'wall');
+  await as(ANNA, 'delete from posts where id = $1', [id]);
+});

@@ -1,0 +1,278 @@
+// Pagine del profilo: «Bacheca» (post uno sotto l'altro) e «Galleria» (griglia di 3 foto o video).
+// Usa le funzioni comuni di index.html ($, toast, setBusy, escapePostHtml, postsHtml, preparePhoto).
+(() => {
+  const esc = escapePostHtml;
+  const LIMITS = {wall:12, gallery:24};
+  const MAX_FILES = 10;
+  const views = new Map(); // 'own' e 'person': profilo proprio e profilo aperto di un altro utente
+  let openPostId = null;
+  let draft = [];
+  let editing = null;
+  let saving = false;
+
+  // ---- Post caricati: gli stessi possono stare nella Home e in un profilo ----
+
+  globalThis.postCopies = id => [publishedUserPosts, ...[...views.values()].flatMap(view => [view.pages.wall.posts, view.pages.gallery.posts])]
+    .flatMap(posts => posts.filter(post => post.id === id));
+  globalThis.findPost = (id, own = false) => postCopies(id).find(post => !own || post.own);
+
+  // ---- Testo, luogo e link ----
+
+  // Trasforma in link gli indirizzi scritti nel testo.
+  globalThis.linkedText = text => text.split(/(https?:\/\/[^\s<>"']+)/i).map((part, index) => {
+    if(index % 2 === 0) return esc(part);
+    const url = part.replace(/[.,;:!?)\]]+$/, '');
+    return anchor(url, url) + esc(part.slice(url.length));
+  }).join('');
+  const anchor = (url, label, style = '') =>
+    `<a ${style} href="${esc(url)}" target="_blank" rel="noopener noreferrer nofollow ugc">${esc(label)}</a>`;
+  globalThis.placeHtml = place => place
+    ? anchor('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(place), '📍 ' + place, 'class="post-place" data-raw onclick="event.stopPropagation()"') : '';
+  globalThis.linkHtml = link => /^https?:\/\//i.test(link || '')
+    ? anchor(link, '🔗 ' + link.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, ''), 'class="post-link" data-raw') : '';
+  globalThis.shareText = post => [post.text, post.place && '📍 ' + post.place, post.link].filter(Boolean).join('\n');
+
+  // Restituisce l'indirizzo completo, '' se vuoto, null se non valido.
+  function cleanLink(value){
+    const text = value.trim();
+    if(!text) return '';
+    try {
+      const url = new URL(/^[a-z][a-z0-9+.-]*:/i.test(text) ? text : 'https://' + text);
+      return /^https?:$/.test(url.protocol) && url.hostname.includes('.') && !url.username && url.href.length <= 500 ? url.href : null;
+    } catch { return null; }
+  }
+
+  // ---- Le due pagine ----
+
+  const emptyPage = () => ({posts:[], loaded:false, more:false, error:'', request:0});
+
+  globalThis.openProfilePages = function(name, root, userId){
+    const view = {name, root, userId, page:'wall', pages:{wall:emptyPage(), gallery:emptyPage()}};
+    views.set(name, view);
+    root.innerHTML = `<div class="search-tabs profile-tabs" role="tablist">
+        <button class="search-tab" role="tab" data-profile-page="wall">📰 Bacheca</button>
+        <button class="search-tab" role="tab" data-profile-page="gallery">🖼️ Galleria</button></div>
+      <div data-composer></div><div data-pages></div>`;
+    root.onclick = event => {
+      const target = event.target.closest('[data-profile-page],[data-page-more],[data-open-post],[data-gallery-new]');
+      if(!target) return;
+      const data = target.dataset;
+      if(data.profilePage) showPage(view, data.profilePage);
+      else if('pageMore' in data) loadPage(view, view.page, true);
+      else if(data.openPost) openGalleryPost(data.openPost);
+      else openGalleryForm();
+    };
+    showPage(view, 'wall');
+  };
+  globalThis.closeProfilePages = name => {
+    if(!views.delete(name)) return;
+    if(openPostId && !findPost(openPostId)) closeGalleryPost();
+  };
+
+  function showPage(view, page){
+    view.page = page;
+    view.root.querySelectorAll('[data-profile-page]').forEach(button => {
+      const on = button.dataset.profilePage === page;
+      button.classList.toggle('on', on);
+      button.setAttribute('aria-selected', on);
+    });
+    if(view.name === 'own'){
+      view.root.querySelector('[data-composer]').append($('#postComposer'));
+      $('#postComposer').hidden = page !== 'wall';
+    }
+    render(view);
+    if(!view.pages[page].loaded) loadPage(view, page);
+  }
+
+  async function loadPage(view, name, append = false){
+    const page = view.pages[name];
+    const request = ++page.request;
+    // Quando si aggiorna restano caricati tutti i post già mostrati.
+    const limit = append ? LIMITS[name] : Math.min(200, Math.max(LIMITS[name], page.posts.length));
+    try {
+      const posts = await stadiumApi.listPostsBy(view.userId, name, {limit, before:append ? page.posts.at(-1)?.createdAt : null});
+      if(request !== page.request || views.get(view.name) !== view) return;
+      page.posts = append ? [...page.posts, ...posts] : posts;
+      page.more = posts.length === limit;
+      page.loaded = true;
+      page.error = '';
+      render(view);
+      if(posts.length) loadCupTotals(posts.map(post => post.id));
+    } catch(error) {
+      if(request !== page.request || views.get(view.name) !== view) return;
+      console.error('Pagina del profilo non caricata:', error.cause || error);
+      page.error = error.message;
+      if(page.loaded) toast(error.message);
+      render(view);
+    }
+  }
+
+  function tileHtml(post){
+    const [cover] = post.attachments;
+    if(!cover) return '';
+    const kind = post.attachments.length > 1 ? `⧉ ${post.attachments.length}` : cover.type === 'video' ? '▶' : '';
+    return `<button class="gallery-tile" data-open-post="${post.id}" aria-label="Apri il post">
+      ${mediaHtml(cover)}${kind ? `<span class="gallery-kind" data-raw>${kind}</span>` : ''}</button>`;
+  }
+  const mediaHtml = item => item.type === 'video'
+    ? `<video src="${esc(item.url)}#t=0.1" preload="metadata" muted playsinline></video>`
+    : `<img src="${esc(item.url)}" alt="" loading="lazy">`;
+
+  function render(view){
+    const {posts, loaded, more, error} = view.pages[view.page];
+    const own = view.name === 'own';
+    const box = view.root.querySelector('[data-pages]');
+    const note = text => `<div class="card feed-card">${esc(text)}</div>`;
+    if(!loaded){
+      box.innerHTML = note(error || 'Caricamento dei post…');
+      return;
+    }
+    let html = '';
+    if(view.page === 'gallery'){
+      const add = own ? '<button class="gallery-tile gallery-add" data-gallery-new>＋ Aggiungi</button>' : '';
+      html = add || posts.length ? `<div class="gallery-grid">${add}${posts.map(tileHtml).join('')}</div>` : '';
+      if(!posts.length) html += `<p class="cup-note" style="padding:14px 2px">${own ? 'La tua Galleria è vuota: aggiungi la prima foto o il primo video.' : 'Non ha ancora aggiunto foto o video.'}</p>`;
+    } else html = postsHtml(posts) || note(own ? 'Non hai ancora pubblicato post.' : 'Non ha ancora pubblicato post.');
+    box.innerHTML = html + (more ? '<button class="btn-soft" data-page-more style="width:100%;margin-top:10px">Mostra altri</button>' : '');
+  }
+
+  globalThis.renderProfilePages = function(){
+    views.forEach(render);
+    renderOpenPost();
+  };
+  globalThis.reloadProfilePages = async function(){
+    await Promise.all([...views.values()].filter(view => view.root.offsetParent).flatMap(view => ['wall', 'gallery']
+      .filter(name => view.pages[name].loaded || view.pages[name].error).map(name => loadPage(view, name))));
+    renderOpenPost();
+    if(commentsPostId !== null && $('#commentsModal').classList.contains('open')) renderComments();
+  };
+  // Il riquadro per scrivere è uno solo: sta nella Home oppure in cima alla propria Bacheca.
+  globalThis.showOwnPages = function(visible){
+    if(visible && currentAccount){
+      if(!views.has('own')) openProfilePages('own', $('#ownPages'), currentAccount.id);
+      else showPage(views.get('own'), views.get('own').page);
+    } else {
+      $('#homeComposerSlot').append($('#postComposer'));
+      $('#postComposer').hidden = false;
+    }
+  };
+  globalThis.clearProfilePages = function(){
+    showOwnPages(false);
+    views.clear();
+    $('#ownPages').replaceChildren();
+    closeGalleryPost();
+    resetForm();
+  };
+
+  // ---- Post della Galleria aperto ----
+
+  function openGalleryPost(id){
+    openPostId = id;
+    renderOpenPost();
+    $('#galleryPostModal').classList.add('open');
+  }
+  function renderOpenPost(){
+    if(!openPostId) return;
+    const post = findPost(openPostId);
+    if(!post) return closeGalleryPost();
+    const position = $('#galleryPost .strip')?.scrollLeft || 0;
+    $('#galleryPost').innerHTML = postsHtml([post]);
+    const strip = $('#galleryPost .strip');
+    if(strip) strip.scrollLeft = position;
+    loadCupTotals([post.id]);
+  }
+  globalThis.closeGalleryPost = function(){
+    openPostId = null;
+    $('#galleryPostModal').classList.remove('open');
+    $('#galleryPost').replaceChildren();
+  };
+
+  // ---- Nuova pubblicazione o modifica ----
+
+  function resetForm(){
+    draft.forEach(releaseAttachmentPreview);
+    draft = [];
+    editing = null;
+    for(const id of ['Text', 'Place', 'Link']) $('#gallery' + id).value = '';
+    $('#galleryError').textContent = '';
+    $('#galleryModal').classList.remove('open');
+  }
+  globalThis.openGalleryForm = function(post = null){
+    if(saving) return;
+    resetForm();
+    editing = post;
+    draft = (post?.attachments || []).map(item => ({...item}));
+    $('#galleryText').value = post?.text || '';
+    $('#galleryPlace').value = post?.place || '';
+    $('#galleryLink').value = post?.link || '';
+    $('#galleryFormTitle').textContent = post ? 'Modifica la pubblicazione' : 'Aggiungi alla Galleria';
+    $('#gallerySubmit').textContent = post ? 'Salva modifiche' : 'Pubblica';
+    renderDraft();
+    $('#galleryModal').classList.add('open');
+  };
+  globalThis.closeGalleryForm = function(){
+    if(saving) return;
+    const written = ['Text', 'Place', 'Link'].some(id => $('#gallery' + id).value.trim());
+    if(!editing && (draft.length || written) && !confirm('Chiudere senza pubblicare?')) return;
+    resetForm();
+  };
+  function renderDraft(){
+    $('#galleryDraft').innerHTML = draft.map((item, index) => `<div class="gallery-tile">${mediaHtml(item)}
+      <button type="button" class="gallery-remove" data-remove="${index}" aria-label="Rimuovi allegato">×</button></div>`).join('')
+      + (draft.length < MAX_FILES ? '<button type="button" class="gallery-tile gallery-add" data-add>＋ Foto o video</button>' : '');
+  }
+  $('#galleryDraft').addEventListener('click', event => {
+    if(saving) return;
+    const target = event.target.closest('[data-remove],[data-add]');
+    if(!target) return;
+    if('add' in target.dataset) return $('#galleryFiles').click();
+    draft.splice(+target.dataset.remove, 1).forEach(releaseAttachmentPreview);
+    renderDraft();
+  });
+  globalThis.addGalleryFiles = function(event){
+    for(const file of event.target.files){
+      if(draft.length >= MAX_FILES){
+        toast('Puoi aggiungere al massimo 10 foto o video');
+        break;
+      }
+      const problem = stadiumApi.checkFile(file);
+      if(problem) toast(problem);
+      else draft.push({type:file.type.split('/')[0], name:file.name, file, url:URL.createObjectURL(file)});
+    }
+    event.target.value = '';
+    renderDraft();
+  };
+
+  globalThis.publishGalleryPost = async function(){
+    if(saving || !currentAccount) return;
+    const link = cleanLink($('#galleryLink').value);
+    const problem = !draft.length ? 'Aggiungi almeno una foto o un video'
+      : link === null ? 'Il link non è valido: controlla l’indirizzo.' : '';
+    $('#galleryError').textContent = problem;
+    if(problem) return;
+    const account = currentAccount.id;
+    const previous = editing;
+    saving = true;
+    setBusy($('#gallerySubmit'), true);
+    try {
+      // Le foto vengono ricreate: spariscono la posizione GPS e gli altri dati nascosti.
+      const attachments = [];
+      for(const item of draft){
+        attachments.push(item.file && item.type === 'image' && item.file.type !== 'image/gif'
+          ? {...item, file:await preparePhoto(item.file, 2048)} : item);
+      }
+      await stadiumApi.savePost({id:previous?.id || crypto.randomUUID(), page:'gallery', text:$('#galleryText').value.trim(),
+        place:$('#galleryPlace').value.trim(), link, attachments, lang:stadiumLang()}, previous);
+      if(currentAccount?.id !== account) return;
+      resetForm();
+      toast(previous ? 'Post aggiornato' : 'Pubblicato nella Galleria');
+      await refreshUserPosts();
+    } catch(error) {
+      console.error('Impossibile salvare in Galleria:', error.cause || error);
+      $('#galleryError').textContent = error.message;
+    } finally {
+      saving = false;
+      setBusy($('#gallerySubmit'), false);
+    }
+  };
+})();
