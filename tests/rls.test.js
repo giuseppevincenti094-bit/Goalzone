@@ -474,15 +474,16 @@ test('tornei: 3 amministratori, playoff, coppe, rinnovo', async () => {
   await denied(finish(EVA, teams[6]));
   await denied(finish(CARLA, teams[0]), '22023'); // ha perso la finale
 
-  // Coppe: agli amministratori no, agli altri sì; restano dopo il rinnovo.
+  // Coppe: una al giorno a testa, anche dagli amministratori; restano dopo il rinnovo.
   const give = user => as(user, "select give_cup('tournament', $1)", [cup]);
   const total = async user => (await as(user, "select total::int, given from cup_totals('{}', '{}', $1::uuid[])", [`{${cup}}`])).rows[0];
-  await denied(give(ANNA));
-  await denied(give(CARLA));
+  await give(ANNA);
+  await denied(give(ANNA), '23505');
+  await give(CARLA);
   await give(EVA);
   await denied(give(EVA), '23505');
-  assert.deepEqual(await total(EVA), { total: 1, given: true });
-  assert.equal((await as(ANNA, "select 1 from notifications where kind = 'cup' and tournament_id = $1", [cup])).rows.length, 1);
+  assert.deepEqual(await total(EVA), { total: 3, given: true });
+  assert.equal((await as(ANNA, "select 1 from notifications where kind = 'cup' and tournament_id = $1", [cup])).rows.length, 2); // non per la propria coppa
 
   const renew = user => as(user, "select renew_tournament($1, '2027-09-01')", [cup]);
   await denied(renew(ANNA), '22023');
@@ -502,7 +503,7 @@ test('tornei: 3 amministratori, playoff, coppe, rinnovo', async () => {
   await denied(as(ANNA, 'delete from tournament_seasons'));
   assert.equal((await bracket()).length, 0);
   assert.equal((await as(EVA, 'select 1 from tournament_teams where tournament_id = $1', [cup])).rows.length, 9);
-  assert.equal((await total(ANNA)).total, 1);
+  assert.equal((await total(ANNA)).total, 3);
 
   // Un amministratore può rinunciare; chi elimina l'account lascia il torneo all'altro.
   await as(CARLA, 'delete from tournament_admins where tournament_id = $1 and user_id = $2', [cup, CARLA]);
@@ -704,6 +705,7 @@ test('coppe: 3 al giorno, non cumulabili, mai a sé stessi', async () => {
   const left = async user => (await as(user, 'select cups_left() as n')).rows[0].n;
   const minor = '00000000-0000-4000-8000-0000000000e3';
   await db.query('delete from notifications');
+  await db.query('delete from cups');
   await as(CARLA, "insert into venues (name, sport, city, country) values ('Campo Centrale', 'calcio', 'Milano', 'Italia')");
   await denied(as(ANNA, "insert into venues (name, sport, city, country) values (' campo centrale', 'calcio', 'milano', 'Italia')"), '23505');
   await denied(as(null, "select * from list_venues('')"));

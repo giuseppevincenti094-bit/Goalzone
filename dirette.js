@@ -28,8 +28,8 @@
 
   // «🎁 Premi»: un solo pulsante che apre coppe e regali del torneo.
   // gift: contenuto della riga dei regali; hint: c'è un regalo da fare.
-  globalThis.awardsHtml = ({tournamentId, manager, gifts, gift = '', hint = false, open = false}) => `<details class="awards" ${open ? 'open' : ''}><summary class="btn-soft">🎁 <span>Premi</span>${hint ? '<span class="cup-badge">1</span>' : ''}</summary>
-    <div class="award-row"><i>🏆</i><div><b>Coppe</b><span class="award-count" data-cup="${tournamentId}" data-kind="post" data-own><span>0</span></span></div>${manager ? '' : cupButton('tournament', tournamentId, false, 'btn-soft')}</div>
+  globalThis.awardsHtml = ({tournamentId, gifts, gift = '', hint = false, open = false}) => `<details class="awards" ${open ? 'open' : ''}><summary class="btn-soft">🎁 <span>Premi</span>${hint ? '<span class="cup-badge">1</span>' : ''}</summary>
+    <div class="award-row"><i>🏆</i><div><b>Coppe</b><span class="award-count" data-cup="${tournamentId}" data-kind="post" data-own><span>0</span></span></div>${cupButton('tournament', tournamentId, false, 'btn-soft')}</div>
     <div class="award-row"><i>🎁</i><div><b>Regali</b><span class="award-count">${gifts ?? '…'}</span></div>${gift}</div>
     <p class="cup-note">I regali si ricevono durante le dirette: ogni spettatore può farne uno per ogni diretta. Sono gratuiti e senza valore in denaro.</p></details>`;
 
@@ -72,7 +72,7 @@
     const {tournamentId, state, manager, gifted, gifts} = shown;
     const free = state === 'live' && !manager && gifted === false;
     const open = $('#matchLiveGift .awards')?.open;
-    $('#matchLiveGift').innerHTML = awardsHtml({tournamentId, manager, gifts, open, hint:free,
+    $('#matchLiveGift').innerHTML = awardsHtml({tournamentId, gifts, open, hint:free,
       gift:free ? '<button class="btn-gold" data-live="gift">Fai un regalo</button>' : gifted && !manager ? '<span class="cup-note">Regalo inviato ✓</span>' : ''});
     loadCupTotals([], [], [tournamentId]);
   }

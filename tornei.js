@@ -189,7 +189,7 @@ if(globalThis.document) (() => {
       </div>
       ${cup.finished_at ? `<div class="card cup-champion"><span>🏆 Vincitore</span><b data-raw>${esc(cup.champion)}</b></div>` : ''}
       ${cup.demo ? '<p class="cup-note"><span class="demo-tag">ESEMPIO</span> Squadre, giocatori e risultati sono inventati.</p>' : `<div class="quick-actions"><button class="btn-soft" data-do="share">↗ Condividi</button>${isManager() ? '' : reportButton('tournament', cup.id)}</div>
-      ${awardsHtml({tournamentId:cup.id, manager:isManager(), gifts:cup.gifts, open:awards})}`}
+      ${awardsHtml({tournamentId:cup.id, gifts:cup.gifts, open:awards})}`}
       <div class="tournament-tabs">${Object.entries(TABS).filter(([key]) => shown[key] ?? true).map(([key, label]) => `<button class="tournament-tab ${key === tab ? 'on' : ''}" data-do="tab" data-id="${key}"><span>${label}</span>${key === 'manage' && cup.requests.length ? `<span class="cup-badge">${cup.requests.length}</span>` : ''}</button>`).join('')}</div>
       ${{standings, calendar, playoff, lineup, teams, info, seasons, manage}[tab]()}`;
   }
