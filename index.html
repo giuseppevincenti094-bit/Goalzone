@@ -1550,6 +1550,9 @@ body.in-messages{overflow:hidden}
 .shop-box.first{border-color:var(--gold);background:var(--gold-soft);cursor:pointer}.shop-box.empty{border-style:dashed}.shop-box.empty .shop-icon{opacity:.45}
 #shopContent input,#shopContent textarea{font-weight:400}
 .work-box{padding:34px 18px;text-align:center;font-size:18px}
+/* Controllo anti-robot */
+.captcha-box{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:400}
+.captcha-box.open{padding:12px;border-radius:14px;background:var(--surface);box-shadow:0 0 0 100vmax rgba(0,0,0,.55)}
 /* Benvenuto */
 .welcome-box{position:relative;width:100%;max-width:380px;padding:30px 22px 20px;text-align:center}
 .welcome-close{position:absolute;top:12px;inset-inline-end:12px;padding:6px 11px}
@@ -1600,6 +1603,7 @@ body.in-messages{overflow:hidden}
 <script src="./i18n.js"></script>
 <script src="./paesi.js"></script>
 <script src="./supabase-config.js"></script>
+<script src="./verifica.js"></script>
 <script src="./supabase-api.js"></script>
 </head>
 <body>

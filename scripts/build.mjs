@@ -4,16 +4,20 @@
 import { copyFileSync, cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 
 export function configSource(env) {
+  const captchaKey = env.TURNSTILE_SITE_KEY?.trim();
   const url = env.SUPABASE_URL?.trim();
   const key = env.SUPABASE_PUBLISHABLE_KEY?.trim();
-  if (!url && !key) return null;
+  if (!url && !key) {
+    if (captchaKey) throw new Error('TURNSTILE_SITE_KEY richiede anche SUPABASE_URL e SUPABASE_PUBLISHABLE_KEY.');
+    return null;
+  }
   if (!url || !key) throw new Error('Imposta sia SUPABASE_URL sia SUPABASE_PUBLISHABLE_KEY, oppure nessuna delle due.');
   if (new URL(url).protocol !== 'https:') throw new Error('SUPABASE_URL deve iniziare con https://');
   // Il file generato è pubblico: accetta solo chiavi pubblicabili (o la vecchia chiave anon).
   if (!key.startsWith('sb_publishable_') && jwtRole(key) !== 'anon') {
     throw new Error('SUPABASE_PUBLISHABLE_KEY non è una chiave pubblicabile: non usare chiavi segrete nel frontend.');
   }
-  return `window.STADIUM_SUPABASE = ${JSON.stringify({ url, publishableKey: key })};\n`;
+  return `window.STADIUM_SUPABASE = ${JSON.stringify({ url, publishableKey: key, ...(captchaKey && { captchaKey }) })};\n`;
 }
 
 // Impedisce di pubblicare in produzione informativa e termini incompleti.
@@ -37,7 +41,7 @@ if (import.meta.main ?? process.argv[1]?.endsWith('build.mjs')) {
   for (const file of legal) checkLegal(readFileSync(file, 'utf8'), file, process.env);
   rmSync('dist', { recursive: true, force: true });
   mkdirSync('dist');
-  for (const file of ['index.html', 'supabase-api.js', 'supabase-config.js', 'campi.html', 'tornei.js', 'dirette.js', 'coppe.js', 'emoji.js', 'fotocamera.js', 'impostazioni.js', 'formazione.js', 'paesi.js', 'i18n.js', 'traduzioni.js', 'sicurezza.js', 'amici.js', 'pagine.js', 'benvenuto.js', 'negozio.js', 'legale.js', 'app.js', 'schermo.js', 'sw.js', 'manifest.webmanifest', ...legal]) copyFileSync(file, `dist/${file}`);
+  for (const file of ['index.html', 'supabase-api.js', 'verifica.js', 'supabase-config.js', 'campi.html', 'tornei.js', 'dirette.js', 'coppe.js', 'emoji.js', 'fotocamera.js', 'impostazioni.js', 'formazione.js', 'paesi.js', 'i18n.js', 'traduzioni.js', 'sicurezza.js', 'amici.js', 'pagine.js', 'benvenuto.js', 'negozio.js', 'legale.js', 'app.js', 'schermo.js', 'sw.js', 'manifest.webmanifest', ...legal]) copyFileSync(file, `dist/${file}`);
   cpSync('icons', 'dist/icons', { recursive: true });
   if (config) writeFileSync('dist/supabase-config.js', config);
   console.log(config ? 'dist/ creata con la configurazione delle variabili d’ambiente' : 'dist/ creata con supabase-config.js del repository');

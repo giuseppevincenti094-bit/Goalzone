@@ -17,6 +17,7 @@ globalThis.createStadiumApi = function(client){
     email_address_invalid:'Indirizzo email non accettato.',
     weak_password:'Password troppo debole: scegline una più lunga o complessa.',
     same_password:'La nuova password deve essere diversa da quella attuale.',
+    captcha_failed:'Controllo anti-robot non riuscito. Ricarica la pagina e riprova.',
     signup_disabled:'Le registrazioni sono temporaneamente chiuse.',
     PGRST202:'Servizio non ancora configurato: mancano le migrazioni del database.',
     PGRST205:'Servizio non ancora configurato: mancano le migrazioni del database.',
@@ -47,13 +48,16 @@ globalThis.createStadiumApi = function(client){
 
   // ---- Autenticazione ----
 
+  // Gettone anti-robot: serve a ogni richiesta con password o invio di email (vedi verifica.js).
+  const captcha = async () => globalThis.stadiumCaptcha?.();
+
   async function signUp(account, password, emailRedirectTo){
     const available = await run(
       client.rpc('username_available', {p_username:account.username}), 'Impossibile verificare lo username.');
     if(!available) fail({code:'23505'});
     const {data, error} = await client.auth.signUp({
       email:account.email, password,
-      options:{emailRedirectTo, data:{
+      options:{emailRedirectTo, captchaToken:await captcha(), data:{
         username:plainUsername(account.username),
         first_name:account.firstName, last_name:account.lastName, birth_date:account.birthDate,
         sport:account.sport, country:account.country, city:account.city, role:account.role,
@@ -66,12 +70,12 @@ globalThis.createStadiumApi = function(client){
     return {needsConfirmation:!data.session};
   }
 
-  const signIn = (email, password) =>
-    run(client.auth.signInWithPassword({email, password}), 'Accesso non riuscito. Riprova.');
-  const resendConfirmation = (email, emailRedirectTo) =>
-    run(client.auth.resend({type:'signup', email, options:{emailRedirectTo}}), 'Invio non riuscito. Riprova.');
-  const requestPasswordReset = (email, redirectTo) =>
-    run(client.auth.resetPasswordForEmail(email, {redirectTo}), 'Invio non riuscito. Riprova.');
+  const signIn = async (email, password) =>
+    run(client.auth.signInWithPassword({email, password, options:{captchaToken:await captcha()}}), 'Accesso non riuscito. Riprova.');
+  const resendConfirmation = async (email, emailRedirectTo) =>
+    run(client.auth.resend({type:'signup', email, options:{emailRedirectTo, captchaToken:await captcha()}}), 'Invio non riuscito. Riprova.');
+  const requestPasswordReset = async (email, redirectTo) =>
+    run(client.auth.resetPasswordForEmail(email, {redirectTo, captchaToken:await captcha()}), 'Invio non riuscito. Riprova.');
   const setPassword = password =>
     run(client.auth.updateUser({password}), 'Impossibile salvare la password. Richiedi un nuovo link e riprova.');
   // Solo questo dispositivo: le altre sessioni dell'utente restano attive.
@@ -83,7 +87,7 @@ globalThis.createStadiumApi = function(client){
   async function confirmPassword(password){
     const {data:{session}} = await client.auth.getSession();
     if(!session) throw new Error('Sessione scaduta: accedi di nuovo.');
-    const {error} = await client.auth.signInWithPassword({email:session.user.email, password});
+    const {error} = await client.auth.signInWithPassword({email:session.user.email, password, options:{captchaToken:await captcha()}});
     if(error?.code === 'invalid_credentials') throw new Error('La password attuale non è corretta.', {cause:error});
     if(error) fail(error, 'Verifica della password non riuscita. Riprova.');
   }

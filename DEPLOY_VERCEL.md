@@ -28,3 +28,17 @@ Copia il dominio assegnato da Vercel e impostalo in Supabase come Site URL e red
 ## 4. Verifica
 
 Con un account di prova, sull'ambiente Preview: registrazione, email di conferma, accesso, pubblicazione di un post con foto, uscita. `test-supabase.html` non viene pubblicata.
+
+## Controllo anti-robot (Cloudflare Turnstile)
+
+Spento finché manca la chiave. L'ordine conta: attivandolo prima in Supabase nessuno riuscirebbe più ad accedere.
+
+1. Su Cloudflare crea un widget Turnstile in modalità *Managed* per `thestadium.live`.
+2. In Vercel imposta `TURNSTILE_SITE_KEY` (chiave pubblica) e pubblica di nuovo il sito.
+3. In Supabase, **Authentication > Attack Protection**, attiva il CAPTCHA, scegli Turnstile e incolla la chiave segreta. Non metterla mai in Vercel o nel repository.
+
+Prima di attivarlo aggiungi Cloudflare ai fornitori in `privacy.html`.
+
+## Regole di sicurezza del browser
+
+Sono in `vercel.json` (`headers`). Un nuovo servizio esterno, come AdSense, va aggiunto alla `Content-Security-Policy`, altrimenti viene bloccato.

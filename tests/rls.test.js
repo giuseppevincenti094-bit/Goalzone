@@ -1214,3 +1214,13 @@ test('negozio: la richiesta la leggono solo chi la invia e chi gestisce il sito'
   await db.query('delete from suspensions where user_id = $1', [CARLA]);
   await db.query('delete from app_admins');
 });
+
+test('segnalazioni chiuse da oltre 12 mesi: cancellate alla prima visita', async () => {
+  const add = (status, age) => db.query(`insert into reports (kind, target, reason, content, status, decided_at)
+    values ('post', gen_random_uuid(), 'other', '{"text":"vecchia"}', $1, now() - $2::interval)`, [status, age]);
+  await add('removed', '13 months'); await add('rejected', '11 months'); await add('open', '13 months');
+  await db.query('delete from activity_days where user_id = $1', [ANNA]);
+  await as(ANNA, 'select record_visit()');
+  const { rows } = await db.query("select status from reports where content->>'text' = 'vecchia' order by status");
+  assert.deepEqual(rows.map(row => row.status), ['open', 'rejected']);
+});

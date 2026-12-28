@@ -74,3 +74,17 @@ end;
 $$;
 revoke all on function public.send_shop_request(text, text, text, text), public.list_shop_requests(), public.close_shop_request(uuid) from public, anon, authenticated;
 grant execute on function public.send_shop_request(text, text, text, text), public.list_shop_requests(), public.close_shop_request(uuid) to authenticated;
+
+-- Segnalazioni chiuse da oltre 12 mesi: cancellate da sole, come promette l'informativa. Parte con le visite al sito.
+create function public.purge_closed_reports()
+returns trigger language plpgsql security definer set search_path = ''
+as $$
+begin
+  delete from public.reports r where r.status <> 'open' and r.decided_at < now() - interval '12 months';
+  delete from public.result_reports r where r.status <> 'open' and r.decided_at < now() - interval '12 months';
+  return null;
+end;
+$$;
+revoke all on function public.purge_closed_reports() from public, anon, authenticated;
+create trigger activity_days_purge_reports after insert on public.activity_days
+  for each statement execute function public.purge_closed_reports();
