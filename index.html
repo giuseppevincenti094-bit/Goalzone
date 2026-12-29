@@ -1450,6 +1450,18 @@ body.in-messages{overflow:hidden}
 .in-messages .messages-layout{flex:1;min-height:0;height:auto;border-width:1px 0 0;border-radius:0;box-shadow:none;background:var(--bg)}
 @media(min-width:700px){.in-messages .messages-layout{grid-template-columns:320px minmax(0,1fr)}}
 @media(max-width:600px){.in-messages #messagesSection:has(.chat-open) .sec-head{display:none}}
+/* Diretta Twitch: sui telefoni stretti il lettore è girato in orizzontale, così resta sopra i 400x300 richiesti. */
+.modal.wide-live{z-index:95;background:#000}
+.wide-live-box{position:absolute;inset:0;display:flex;flex-direction:column;background:#000;color:#fff;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.wide-live-bar{flex:none;display:flex;align-items:center;gap:10px;height:44px;padding:0 10px;font-size:13px}
+.wide-live-bar button{padding:6px 11px}.wide-live-bar b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wide-live-hint{display:none;font-size:12px;opacity:.85}
+#wideLivePlayer{flex:1;min-height:0;display:flex;align-items:center}
+#wideLivePlayer iframe{display:block;width:100%;height:max(300px,min(56.25vw,100%));border:0;background:#000}
+@media(max-width:399px) and (orientation:portrait){
+  .wide-live-box{inset:auto;top:50%;left:50%;width:100vh;width:100dvh;height:100vw;padding:0 env(safe-area-inset-bottom) 0 env(safe-area-inset-top);transform:translate(-50%,-50%) rotate(90deg)}
+  .wide-live-hint{display:block}#wideLivePlayer iframe{height:100%}
+}
 /* Opzioni di un profilo: blocca e segnala */
 .person-menu{position:relative;margin-left:auto;align-self:flex-start;flex:none}
 .person-menu summary{display:grid;place-items:center;width:42px;height:42px;border:1px solid var(--border);border-radius:12px;background:var(--surface);font-size:19px;list-style:none;cursor:pointer}
@@ -2308,6 +2320,14 @@ body.in-messages{overflow:hidden}
     <div id="liveError" role="alert" style="min-height:18px;margin:8px 0;font-size:12px;color:var(--live)"></div>
     <button id="liveSubmit" class="btn-gold" style="width:100%">Pubblica la diretta</button>
   </form>
+</div>
+
+<!-- DIRETTA TWITCH A TUTTO SCHERMO SUI TELEFONI -->
+<div id="wideLiveModal" class="modal full wide-live">
+  <div class="wide-live-box">
+    <div class="wide-live-bar"><button class="btn-soft" onclick="closeWideLive()">✕ Chiudi</button><b id="wideLiveTitle" data-raw></b><span class="wide-live-hint">🔄 Gira il telefono</span></div>
+    <div id="wideLivePlayer"></div>
+  </div>
 </div>
 
 <!-- DIRETTA DI UNA PARTITA E GUIDA -->
@@ -3712,7 +3732,7 @@ function renderLives(){
         ${live.own ? '<button class="btn-gold" onclick="endLive()">Termina diretta</button>' : reportButton('live', live.id)}
       </div>`;
     const player = card.querySelector('.live-player');
-    // Twitch richiede almeno 400x300: sugli schermi più stretti si apre il suo sito.
+    // Twitch richiede almeno 400x300: sugli schermi più stretti si apre a tutto schermo (openWideLive).
     const fits = live.provider === 'youtube' || $('#homeFeedSection').clientWidth >= 440;
     if(playingLive === live.id && fits){
       const frame = document.createElement('iframe');
@@ -3725,12 +3745,12 @@ function renderLives(){
       frame.referrerPolicy = 'strict-origin-when-cross-origin';
       frame.style.cssText = `display:block;width:100%;aspect-ratio:16/9;min-height:${live.provider === 'twitch' ? 300 : 200}px;border:0;border-radius:12px;background:#000`;
       player.append(frame);
-    } else if(fits){
+    } else if(fits || canWideLive()){
       const button = document.createElement('button');
       button.className = 'btn-gold';
       button.style.cssText = 'width:100%;padding:22px;font-size:14px';
       button.textContent = `▶ Guarda la diretta (carica contenuti di ${site})`;
-      button.onclick = () => { playingLive = live.id; renderLives(); };
+      button.onclick = () => { if(!fits) return openWideLive(live.ref, live.title); playingLive = live.id; renderLives(); };
       player.append(button);
     }
     return card;
@@ -3738,6 +3758,7 @@ function renderLives(){
 }
 
 function stopLivePlayer(){
+  closeWideLive();
   if(!playingLive) return;
   playingLive = null;
   renderLives();

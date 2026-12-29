@@ -26,6 +26,25 @@
     return label ? `<div class="cup-actions"><button class="${liveState(match) === 'live' ? 'btn-gold' : 'btn-soft'}" data-do="watch" data-id="${match.id}">${label}</button></div>` : '';
   };
 
+  // Diretta Twitch sui telefoni: a tutto schermo, in orizzontale se lo schermo è stretto.
+  // Sotto i 344 punti non ci sarebbero i 300 di altezza richiesti da Twitch: resta il link.
+  globalThis.canWideLive = () => Math.min(screen.width, innerWidth) >= 344;
+  globalThis.openWideLive = function(ref, title){
+    const frame = document.createElement('iframe');
+    frame.src = `https://player.twitch.tv/?channel=${ref}&parent=${location.hostname}`;
+    frame.title = title;
+    frame.allow = 'autoplay; fullscreen; encrypted-media; picture-in-picture';
+    frame.allowFullscreen = true;
+    frame.referrerPolicy = 'strict-origin-when-cross-origin';
+    $('#wideLiveTitle').textContent = title;
+    $('#wideLivePlayer').replaceChildren(frame);
+    $('#wideLiveModal').classList.add('open');
+  };
+  globalThis.closeWideLive = function(){
+    $('#wideLiveModal').classList.remove('open');
+    $('#wideLivePlayer').replaceChildren(); // Ferma il video.
+  };
+
   // «🎁 Premi»: un solo pulsante che apre coppe e regali del torneo.
   // gift: contenuto della riga dei regali; hint: c'è un regalo da fare.
   globalThis.awardsHtml = ({tournamentId, gifts, gift = '', hint = false, open = false}) => `<details class="awards" ${open ? 'open' : ''}><summary class="btn-soft">🎁 <span>Premi</span>${hint ? '<span class="cup-badge">1</span>' : ''}</summary>
@@ -37,12 +56,12 @@
   globalThis.openMatchLive = async function(item){
     shown = item;
     const {live} = item;
-    // Twitch richiede almeno 400x300: sugli schermi più stretti si apre il suo sito.
+    // Twitch richiede almeno 400x300: sugli schermi più stretti si apre a tutto schermo.
     const fits = live.provider === 'youtube' || innerWidth >= 480;
     $('#matchLiveContent').innerHTML = `<div class="live-head"><div><b data-raw>${esc(item.tournament)}</b><span data-raw>${esc(item.home || '…')} – ${esc(item.away || '…')}</span></div>
         <button class="btn-soft" data-live="close" aria-label="Chiudi">✕</button></div>
       <div id="matchLivePlayer"></div>
-      ${fits ? '' : '<p class="cup-note">Su questo schermo la diretta si apre direttamente su Twitch. Poi torna qui per il tuo regalo.</p>'}
+      ${fits ? '' : canWideLive() ? '<button class="btn-gold" data-live="wide" style="width:100%;padding:22px;font-size:14px">▶ Guarda la diretta (carica contenuti di Twitch)</button>' : '<p class="cup-note">Su questo schermo la diretta si apre direttamente su Twitch. Poi torna qui per il tuo regalo.</p>'}
       <div class="quick-actions"><a class="btn-soft" href="${esc(address(live))}" target="_blank" rel="noopener noreferrer">Apri su ${site(live)}</a>
         ${item.manager ? '' : reportButton('tournament', item.tournamentId)}</div>
       <div id="matchLiveGift"></div>`;
@@ -106,6 +125,7 @@
     const button = event.target.closest('[data-live]');
     if(button?.dataset.live === 'close') close();
     else if(button?.dataset.live === 'gift') gift(button);
+    else if(button?.dataset.live === 'wide') openWideLive(shown.live.ref, shown.tournament);
   });
 
   // ---- Partite in diretta nella pagina iniziale ----
