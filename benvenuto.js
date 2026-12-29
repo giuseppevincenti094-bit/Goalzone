@@ -1,7 +1,16 @@
 // Pop-up di benvenuto: spiegano il sito in pochi passi alla prima entrata. Si rivedono dalle Impostazioni.
 // Usa le funzioni comuni di index.html ($, goTab, openChampionFeed).
+// Regole dei tornei sponsorizzati: primo pop-up e inizio della pagina Tornei (tornei.js).
+globalThis.SPONSOR_TEXT = [
+  'The Stadium sponsorizza alcuni tornei. Valutiamo l’organizzazione, il numero di squadre, il regolamento e la cura della pagina del torneo.',
+  'Il premio va al torneo: sarà poi l’organizzatore a decidere come suddividerlo.',
+  'L’organizzatore deve indicare la suddivisione del premio nel regolamento, prima dell’inizio.',
+  'La sponsorizzazione verrà indicata solo nella fase finale del torneo, dalle semifinali in poi. Valuteremo le coppe ricevute, le dirette, la qualità del torneo e soprattutto la sportività.',
+  'Creare un torneo o essere attivi sul sito non dà diritto alla sponsorizzazione.'
+];
 (() => {
   const STEPS = [
+    ['🏅', 'Tornei sponsorizzati da The Stadium', ...SPONSOR_TEXT],
     ['👋', 'Benvenuto in The Stadium', 'Qui trovi tornei, atleti e una community di sportivi. Ti mostriamo come funziona in pochi passi.'],
     ['🖼️', 'La tua pagina', 'Nel tuo profilo pubblichi quello che vuoi: nella Bacheca pensieri, foto e video; nella Galleria foto e video con descrizione, luogo e link.'],
     ['🏆', 'Le coppe', 'Ogni giorno hai 3 coppe per premiare post, utenti, campi e tornei che ti piacciono. A mezzanotte scadono e ne ricevi altre 3: usale tutte!'],
@@ -18,11 +27,13 @@
 
   function show(next){
     step = next;
-    const [icon, title, text] = STEPS[step];
+    const [icon, title, ...texts] = STEPS[step];
     const last = step === STEPS.length - 1;
     $('#welcomeIcon').textContent = icon;
     $('#welcomeTitle').textContent = title;
-    $('#welcomeText').textContent = text;
+    $('#welcomeText').innerHTML = texts.map(text => `<p>${text}</p>`).join('');
+    modal.firstElementChild.classList.toggle('long', texts.length > 1);
+    modal.firstElementChild.scrollTop = 0;
     $('#welcomeDots').innerHTML = STEPS.map((item, index) => `<i${index === step ? ' class="on"' : ''}></i>`).join('');
     $('#welcomeBack').textContent = step ? 'Indietro' : 'Salta';
     $('#welcomeNext').textContent = last ? 'Inizia' : 'Avanti';

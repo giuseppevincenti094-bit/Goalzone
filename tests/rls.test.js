@@ -1176,3 +1176,41 @@ test('sponsorizzazione: solo chi gestisce il sito, una sola edizione', async () 
   assert.equal(await prize(), null, 'la nuova edizione riparte senza');
   await db.query('delete from app_admins');
 });
+
+test('negozio: la richiesta la leggono solo chi la invia e chi gestisce il sito', async () => {
+  const send = (user, name = 'Bottega Sport', link = '', contact = 'anna@example.test', text = 'Vendo maglie e scarpe') =>
+    as(user, 'select send_shop_request($1, $2, $3, $4)', [name, link, contact, text]);
+  const read = async user => (await as(user, 'select id, shop_name from shop_requests')).rows;
+  await db.query('delete from app_admins');
+  await db.query('insert into app_admins values ($1)', [BRUNO]);
+  await send(ANNA, ' Bottega Sport ', 'https://www.esempio.it/');
+  assert.deepEqual((await read(ANNA)).map(row => row.shop_name), ['Bottega Sport']);
+  assert.equal((await read(CARLA)).length, 0);
+  await denied(read(null));
+  await denied(send(null));
+  await denied(as(CARLA, "insert into shop_requests (user_id, shop_name, contact, message) values ($1, 'Finto', 'x@x.it', 'testo lungo abbastanza')", [ANNA]));
+  await denied(as(ANNA, "update shop_requests set shop_name = 'Altro'"));
+  await denied(send(ANNA, 'Negozio', 'javascript:alert(1)'), '23514');
+  await denied(send(ANNA, 'Negozio', '', 'x'), '23514');
+  await denied(send(ANNA, 'Negozio', '', 'a@b.it', 'corto'), '23514');
+  await send(ANNA); await send(ANNA);
+  await denied(send(ANNA), '54000');
+  assert.equal((await as(BRUNO, "select 1 from notifications where kind = 'shop_request'")).rows.length, 1);
+  await denied(as(ANNA, 'select * from list_shop_requests()'));
+  const { rows: list } = await as(BRUNO, 'select * from list_shop_requests()');
+  assert.equal(list.length, 3);
+  assert.equal(list[0].username, 'anna');
+  await denied(as(ANNA, 'select close_shop_request($1)', [list[0].id]));
+  await as(CARLA, 'delete from shop_requests');
+  assert.equal((await read(ANNA)).length, 3);
+  await as(BRUNO, 'select close_shop_request($1)', [list[0].id]);
+  await as(ANNA, 'delete from shop_requests where id = $1', [list[1].id]);
+  assert.equal((await read(ANNA)).length, 1);
+  const TEEN = '00000000-0000-4000-8000-0000005009e1';
+  await signUp(TEEN, 'teenshop', true, {birth_date:`${new Date().getFullYear() - 17}-01-02`});
+  await denied(send(TEEN));
+  await db.query("insert into suspensions (user_id, reason) values ($1, 'prova')", [CARLA]);
+  await denied(send(CARLA), 'P0403');
+  await db.query('delete from suspensions where user_id = $1', [CARLA]);
+  await db.query('delete from app_admins');
+});

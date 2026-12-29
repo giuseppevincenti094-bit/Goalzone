@@ -131,13 +131,13 @@ globalThis.createStadiumApi = function(client){
     };
     const mine = (table, column, columns = '*', order = 'created_at') => all(table, columns, query => query.eq(column, id).order(order));
     const {email, username, privacy, muted, registeredAt, firstName, lastName, birthDate, sport, role, city, country} = await loadAccount();
-    const [posts, comments, likes, messages, following, followers, blocked, stories, lives, tournaments, teams, votes, notices, seen, other, files] = await Promise.all([
+    const [posts, comments, likes, messages, following, followers, blocked, stories, lives, tournaments, teams, votes, notices, seen, shops, other, files] = await Promise.all([
       mine('posts', 'author_id', '*,post_attachments(path,type,name)'), mine('post_comments', 'author_id'), mine('post_likes', 'user_id', '*', 'post_id'),
       all('messages', '*', query => query.or(`sender_id.eq.${id},recipient_id.eq.${id}`).order('created_at')),
       mine('follows', 'follower_id'), mine('follows', 'followed_id'), mine('user_blocks', 'blocker_id', '*', 'blocked_id'),
       mine('stories', 'author_id'), mine('live_streams', 'author_id', '*', 'started_at'), mine('tournaments', 'owner_id', '*', 'id'),
       mine('tournament_players', 'user_id'), mine('match_votes', 'voter_id', '*', 'match_id'), mine('notifications', 'user_id'),
-      mine('post_views', 'user_id', '*', 'seen_at'),
+      mine('post_views', 'user_id', '*', 'seen_at'), mine('shop_requests', 'user_id'),
       run(client.rpc('my_other_data'), 'Copia dei dati non riuscita. Riprova.'), listOwnFiles(id)
     ]);
     const links = {};
@@ -145,7 +145,7 @@ globalThis.createStadiumApi = function(client){
     return {creato_il:new Date().toISOString(),
       account:{email, username, nome:firstName, cognome:lastName, data_di_nascita:birthDate, sport, ruolo:role, citta:city, paese:country, iscritto_dal:registeredAt, privacy, avvisi_disattivati:muted},
       post:posts, commenti:comments, mi_piace:likes, messaggi:messages, seguiti:following, follower:followers, bloccati:blocked, storie:stories, dirette:lives,
-      tornei_creati:tournaments, iscrizioni_ai_tornei:teams, voti:votes, notifiche:notices, post_visti:seen, ...other, file_link_validi_un_ora:links};
+      tornei_creati:tournaments, iscrizioni_ai_tornei:teams, voti:votes, notifiche:notices, post_visti:seen, richieste_negozio:shops, ...other, file_link_validi_un_ora:links};
   }
 
   // ---- Profilo ----
@@ -725,6 +725,12 @@ globalThis.createStadiumApi = function(client){
   const recordVisit = () => run(client.rpc('record_visit'), 'Visita non registrata.');
   // Premio in euro pagato da The Stadium; null toglie la sponsorizzazione.
   const setSponsorship = (tournament, euro) => runCup(client.rpc('set_sponsorship', {p_tournament:tournament, p_euro:euro}), 'Sponsorizzazione non salvata.');
+  const sendShopRequest = (name, link, contact, message) => runCup(client.rpc('send_shop_request', {p_name:name, p_link:link, p_contact:contact, p_message:message}),
+    'Richiesta non inviata. Riprova.', {'23514':'Valori non accettati. Controlla i dati.', '54000':'Hai già 3 richieste in attesa: ritirane una per inviarne un’altra.'});
+  const myShopRequests = async () => run(client.from('shop_requests').select('*').eq('user_id', await currentUserId()).order('created_at'), 'Impossibile caricare le richieste.');
+  const withdrawShopRequest = id => run(client.from('shop_requests').delete().eq('id', id), 'Richiesta non ritirata.');
+  const listShopRequests = () => run(client.rpc('list_shop_requests'), 'Impossibile caricare le richieste.');
+  const closeShopRequest = id => run(client.rpc('close_shop_request', {p_request:id}), 'Richiesta non eliminata.');
   const isAdmin = () => run(client.rpc('is_admin'), 'Impossibile controllare i permessi.');
   const siteStats = () => run(client.rpc('site_stats'), 'Impossibile caricare i numeri del sito.');
 
@@ -736,6 +742,7 @@ globalThis.createStadiumApi = function(client){
     follow, unfollow, removeFollower, withdrawFollow, answerFollow, listFollowRequests, newPeople,
     countryRules, reportContent, listReports, resolveReport, listSuspended, liftSuspension, mySuspension,
     listNotifications, readNotifications, recordVisit, isAdmin, setSponsorship, siteStats,
+    sendShopRequest, myShopRequests, withdrawShopRequest, listShopRequests, closeShopRequest,
     signOutEverywhere, changePassword, changeEmail, deleteAccount, exportData, setMutedNotifications, listBlocked,
     client, signUp, signIn, signOut, resendConfirmation, requestPasswordReset, setPassword, loadAccount, updateAccount,
     listPosts, listPostsBy, searchProfiles, checkFile, savePost, deletePost, setLike, addComment,

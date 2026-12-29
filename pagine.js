@@ -35,6 +35,7 @@
   globalThis.shareText = post => [post.text, post.place && '📍 ' + post.place, post.link].filter(Boolean).join('\n');
 
   // Restituisce l'indirizzo completo, '' se vuoto, null se non valido.
+  globalThis.cleanLink = cleanLink;
   function cleanLink(value){
     const text = value.trim();
     if(!text) return '';

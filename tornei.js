@@ -197,15 +197,10 @@ if(globalThis.document) (() => {
     const others = list.filter(item => !item.mine);
     return `<div class="sec-head"><div class="sec-title">Tornei</div>
         ${isAdult(currentAccount.birthDate) ? '<button class="btn-gold" data-do="new">➕ Crea torneo</button>' : ''}</div>
+      <div class="card feed-card"><b>🏅 <span>Tornei sponsorizzati da The Stadium</span></b>${SPONSOR_TEXT.map(text => `<p class="cup-note">${text}</p>`).join('')}</div>
       ${mine.length ? `<h3 class="cup-title">I miei tornei</h3>${mine.map(card).join('')}` : ''}
       <h3 class="cup-title">${mine.length ? 'Altri tornei' : 'Tutti i tornei'}</h3>
       ${others.map(card).join('') || '<div class="card feed-card">Ancora nessun torneo. Il primo può essere il tuo.</div>'}
-      <div class="card feed-card"><b>🏅 <span>Tornei sponsorizzati da The Stadium</span></b>
-        <p class="cup-note">The Stadium sponsorizza alcuni tornei. Valutiamo l’organizzazione, il numero di squadre, il regolamento e la cura della pagina del torneo.</p>
-        <p class="cup-note">Il premio va al torneo: sarà poi l’organizzatore a decidere come suddividerlo.</p>
-        <p class="cup-note">L’organizzatore deve indicare la suddivisione del premio nel regolamento, prima dell’inizio.</p>
-        <p class="cup-note">La sponsorizzazione verrà indicata solo nella fase finale del torneo, dalle semifinali in poi. Valuteremo le coppe ricevute, le dirette, la qualità del torneo e soprattutto la sportività.</p>
-        <p class="cup-note">Creare un torneo o essere attivi sul sito non dà diritto alla sponsorizzazione.</p></div>
       ${preview()}`;
   }
 

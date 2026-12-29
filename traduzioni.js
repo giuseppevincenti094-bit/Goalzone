@@ -2,6 +2,32 @@
 // Le frasi mancanti restano in italiano. Il pannello degli amministratori è solo in italiano.
 (() => {
   const texts = `
+Negozio|Shop|Tienda|Loja|Boutique|المتجر
+Il tuo allenamento|Your training|Tu entrenamiento|Seu treino|Ton entraînement|تدريبك
+Pagina in fase di lavorazione|This page is being built|Página en construcción|Página em construção|Page en cours de préparation|هذه الصفحة قيد الإعداد
+Stiamo preparando questa sezione. Torna presto!|We are preparing this section. Come back soon!|Estamos preparando esta sección. ¡Vuelve pronto!|Estamos preparando esta seção. Volte em breve!|Nous préparons cette section. Reviens bientôt !|نحن نجهّز هذا القسم. عد قريبًا!
+Spazio disponibile|Space available|Espacio disponible|Espaço disponível|Espace disponible|مساحة متاحة
+Presto qui un negozio|A shop is coming here soon|Pronto habrá una tienda aquí|Em breve uma loja aqui|Bientôt une boutique ici|متجر هنا قريبًا
+Qui troverai i negozi degli sportivi. Stiamo raccogliendo le prime richieste.|Here you will find shops for sports people. We are collecting the first requests.|Aquí encontrarás tiendas para deportistas. Estamos recogiendo las primeras solicitudes.|Aqui você encontrará lojas para esportistas. Estamos recebendo os primeiros pedidos.|Tu trouveras ici des boutiques pour les sportifs. Nous recevons les premières demandes.|ستجد هنا متاجر للرياضيين. نحن نجمع الطلبات الأولى.
+Vuoi vendere i tuoi prodotti?|Want to sell your products?|¿Quieres vender tus productos?|Quer vender seus produtos?|Tu veux vendre tes produits ?|هل تريد بيع منتجاتك؟
+Invia una richiesta a The Stadium|Send a request to The Stadium|Envía una solicitud a The Stadium|Envie um pedido ao The Stadium|Envoie une demande à The Stadium|أرسل طلبًا إلى The Stadium
+Invia una richiesta a The Stadium per inserire il tuo e-commerce nella piattaforma|Send The Stadium a request to add your online shop to the platform|Envía una solicitud a The Stadium para añadir tu tienda online a la plataforma|Envie um pedido ao The Stadium para incluir sua loja online na plataforma|Envoie une demande à The Stadium pour ajouter ta boutique en ligne à la plateforme|أرسل طلبًا إلى The Stadium لإضافة متجرك الإلكتروني إلى المنصة
+Le tue richieste|Your requests|Tus solicitudes|Seus pedidos|Tes demandes|طلباتك
+Per vendere sulla piattaforma devi avere almeno 18 anni.|You must be at least 18 to sell on the platform.|Debes tener al menos 18 años para vender en la plataforma.|Você precisa ter pelo menos 18 anos para vender na plataforma.|Tu dois avoir au moins 18 ans pour vendre sur la plateforme.|يجب ألا يقل عمرك عن 18 عامًا للبيع على المنصة.
+Nome del negozio|Shop name|Nombre de la tienda|Nome da loja|Nom de la boutique|اسم المتجر
+Sito del negozio (facoltativo)|Shop website (optional)|Web de la tienda (opcional)|Site da loja (opcional)|Site de la boutique (facultatif)|موقع المتجر (اختياري)
+I tuoi contatti (email o telefono)|Your contact details (email or phone)|Tus datos de contacto (correo o teléfono)|Seus contatos (e-mail ou telefone)|Tes coordonnées (e-mail ou téléphone)|بيانات الاتصال (بريد إلكتروني أو هاتف)
+Il tuo messaggio|Your message|Tu mensaje|Sua mensagem|Ton message|رسالتك
+Scrivi cosa vendi e in quali Paesi spedisci|Write what you sell and which countries you ship to|Escribe qué vendes y a qué países envías|Escreva o que você vende e para quais países envia|Écris ce que tu vends et vers quels pays tu livres|اكتب ماذا تبيع وإلى أي بلدان تشحن
+Contatti e messaggio li legge solo chi gestisce The Stadium, per risponderti. Puoi ritirare la richiesta quando vuoi: verrà cancellata.|Only the people who run The Stadium read your contact details and message, to reply to you. You can withdraw the request at any time: it will be deleted.|Solo quien gestiona The Stadium lee tus datos de contacto y tu mensaje, para responderte. Puedes retirar la solicitud cuando quieras: se eliminará.|Só quem administra o The Stadium lê seus contatos e sua mensagem, para responder. Você pode retirar o pedido quando quiser: ele será apagado.|Seuls les responsables de The Stadium lisent tes coordonnées et ton message, pour te répondre. Tu peux retirer la demande à tout moment : elle sera supprimée.|لا يقرأ بيانات الاتصال والرسالة إلا من يدير The Stadium للرد عليك. يمكنك سحب الطلب متى شئت: وسيُحذف.
+Inviare la richiesta non garantisce l’inserimento del negozio.|Sending a request does not guarantee that the shop will be added.|Enviar la solicitud no garantiza que se añada la tienda.|Enviar o pedido não garante a inclusão da loja.|L’envoi de la demande ne garantit pas l’ajout de la boutique.|إرسال الطلب لا يضمن إضافة المتجر.
+Invia la richiesta|Send the request|Enviar la solicitud|Enviar o pedido|Envoyer la demande|إرسال الطلب
+Richiesta inviata a The Stadium|Request sent to The Stadium|Solicitud enviada a The Stadium|Pedido enviado ao The Stadium|Demande envoyée à The Stadium|تم إرسال الطلب إلى The Stadium
+Scrivi il nome del negozio.|Enter the shop name.|Escribe el nombre de la tienda.|Escreva o nome da loja.|Écris le nom de la boutique.|اكتب اسم المتجر.
+Scrivi un’email o un numero di telefono valido.|Enter a valid email or phone number.|Escribe un correo o un teléfono válido.|Escreva um e-mail ou telefone válido.|Écris un e-mail ou un numéro de téléphone valide.|اكتب بريدًا إلكترونيًا أو رقم هاتف صالحًا.
+Scrivi un messaggio di almeno 10 caratteri.|Write a message of at least 10 characters.|Escribe un mensaje de al menos 10 caracteres.|Escreva uma mensagem de pelo menos 10 caracteres.|Écris un message d’au moins 10 caractères.|اكتب رسالة من 10 أحرف على الأقل.
+Valori non accettati. Controlla i dati.|Values not accepted. Check the details.|Valores no aceptados. Revisa los datos.|Valores não aceitos. Verifique os dados.|Valeurs non acceptées. Vérifie les données.|القيم غير مقبولة. تحقق من البيانات.
+Hai già 3 richieste in attesa: ritirane una per inviarne un’altra.|You already have 3 pending requests: withdraw one to send another.|Ya tienes 3 solicitudes pendientes: retira una para enviar otra.|Você já tem 3 pedidos em espera: retire um para enviar outro.|Tu as déjà 3 demandes en attente : retires-en une pour en envoyer une autre.|لديك 3 طلبات معلّقة بالفعل: اسحب أحدها لإرسال طلب آخر.
 Nuovi amici|New friends|Nuevos amigos|Novos amigos|Nouveaux amis|أصدقاء جدد
 👥 Nuovi amici|👥 New friends|👥 Nuevos amigos|👥 Novos amigos|👥 Nouveaux amis|👥 أصدقاء جدد
 ← Torna ai post|← Back to posts|← Volver a las publicaciones|← Voltar às publicações|← Retour aux publications|→ العودة إلى المنشورات

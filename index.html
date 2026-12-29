@@ -1536,11 +1536,19 @@ body.in-messages{overflow:hidden}
 [dir="rtl"] body,[dir="rtl"] body *{letter-spacing:0!important}
 [dir="rtl"] .set-switch:checked::after{transform:translateX(-18px)}
 [dir="rtl"] .stadium-ticker-window,[dir="rtl"] .formation-layout,[dir="rtl"] .sport-mark,[dir="rtl"] #cupsHeader{direction:ltr}
+/* Negozio e allenamento */
+.shop-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:14px 0}
+.shop-box{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:150px;padding:14px;border:1px solid var(--border);border-radius:18px;background:var(--surface);color:var(--text);font:inherit;font-size:14px;text-align:center}
+.shop-box small{color:var(--muted);font-size:12px}.shop-icon{font-size:30px}
+.shop-box.first{border-color:var(--gold);background:var(--gold-soft);cursor:pointer}.shop-box.empty{border-style:dashed}.shop-box.empty .shop-icon{opacity:.45}
+#shopContent input,#shopContent textarea{font-weight:400}
+.work-box{padding:34px 18px;text-align:center;font-size:18px}
 /* Benvenuto */
 .welcome-box{position:relative;width:100%;max-width:380px;padding:30px 22px 20px;text-align:center}
 .welcome-close{position:absolute;top:12px;inset-inline-end:12px;padding:6px 11px}
 .welcome-icon{display:grid;place-items:center;width:84px;height:84px;margin:4px auto 16px;border-radius:26px;background:var(--gold-soft);border:1px solid var(--border-gold);font-size:42px}
 .welcome-box h2{margin:0 0 10px;font-size:21px;line-height:1.25}
+.welcome-box.long{max-height:calc(100dvh - 32px);overflow-y:auto}.welcome-box.long p{min-height:0;margin-bottom:9px;font-size:13.5px;text-align:start}.welcome-box.long .welcome-icon{width:60px;height:60px;font-size:30px;margin-bottom:10px}
 .welcome-box p{min-height:112px;margin:0;font-size:15px;line-height:1.55;color:var(--muted)}
 .welcome-dots{display:flex;justify-content:center;gap:7px;margin:14px 0 18px}
 .welcome-dots i{width:8px;height:8px;border-radius:99px;background:var(--border)}
@@ -2004,6 +2012,8 @@ body.in-messages{overflow:hidden}
       </div>
       <div class="quick-actions">
         <button class="btn-soft" onclick="openStoriesDrawer()">Guarda le storie</button>
+        <button class="btn-soft" onclick="openShop()">🛍️ Negozio</button>
+        <button class="btn-soft" onclick="openTraining()">🏋️ Il tuo allenamento</button>
       </div>
       <div id="homeComposerSlot"><div class="card post-composer" id="postComposer">
         <div class="post-composer-row">
@@ -2173,6 +2183,20 @@ body.in-messages{overflow:hidden}
 </div>
 <datalist id="countryList"></datalist>
 
+<!-- NEGOZIO E ALLENAMENTO -->
+<div id="shopModal" class="modal full">
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="shopTitle">
+    <div class="sec-head"><button class="btn-soft" onclick="backShop()">‹ Indietro</button><b id="shopTitle" style="font-size:17px">Negozio</b></div>
+    <div id="shopContent"></div>
+  </div>
+</div>
+<div id="trainingModal" class="modal full">
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="trainingTitle">
+    <div class="sec-head"><button class="btn-soft" onclick="closeTraining()">‹ Indietro</button><b id="trainingTitle" style="font-size:17px">Il tuo allenamento</b></div>
+    <div class="card feed-card work-box"><span class="welcome-icon" aria-hidden="true">🏋️</span><b>Pagina in fase di lavorazione</b><p class="cup-note">Stiamo preparando questa sezione. Torna presto!</p></div>
+  </div>
+</div>
+
 <!-- INSTALLA APP -->
 <div id="appModal" class="modal" onclick="if(event.target===this)this.classList.remove('open')">
   <div class="card" style="width:100%;max-width:420px;padding:18px" role="dialog" aria-modal="true" aria-labelledby="appTitle">
@@ -2286,7 +2310,7 @@ body.in-messages{overflow:hidden}
     <button class="btn-soft welcome-close" onclick="closeWelcome()" aria-label="Chiudi">✕</button>
     <div id="welcomeIcon" class="welcome-icon" aria-hidden="true" data-raw></div>
     <h2 id="welcomeTitle"></h2>
-    <p id="welcomeText"></p>
+    <div id="welcomeText"></div>
     <div id="welcomeDots" class="welcome-dots" aria-hidden="true"></div>
     <div class="welcome-actions"><button id="welcomeBack" class="btn-soft"></button><button id="welcomeNext" class="btn-gold"></button></div>
   </div>
@@ -2864,6 +2888,7 @@ function leaveAccount(){
   clearCups();
   clearSafety();
   clearFriends();
+  clearShop();
   clearSettings();
   closeCamera();
   $('#cupsModal').classList.remove('open');
@@ -3547,7 +3572,7 @@ function renderNotifications(){
     tournament_follow:'ha iniziato a seguire il tuo torneo', join_request:'ha chiesto di giocare nel tuo torneo', join_accepted:'ha accettato la tua iscrizione al torneo',
     join_rejected:'non ha accettato la tua iscrizione al torneo', admin_added:'ti ha scelto come amministratore del suo torneo',
     streamer_added:'ti ha delegato a trasmettere le partite del torneo', result_report:'ha segnalato un risultato sbagliato nel tuo torneo',
-    result_review:'ha contestato un risultato: controlla la segnalazione'};
+    result_review:'ha contestato un risultato: controlla la segnalazione', shop_request:'vuole inserire il suo negozio nella piattaforma'};
   const site = {
     tournament_post:item => `<b data-raw>${escapePostHtml(item.detail)}</b> <span>Il torneo che segui ha pubblicato un nuovo post.</span>`,
     removed:item => `<b>The Stadium</b> <span>Un tuo contenuto è stato rimosso perché viola le regole.</span> <span data-raw>${escapePostHtml(item.detail)}</span>`,
@@ -3573,6 +3598,7 @@ function openNotification(id){
   markNotificationsRead();
   if(!item) return;
   if(item.kind === 'result_review') return openModeration();
+  if(item.kind === 'shop_request') return openShop();
   if(item.kind === 'follow_request'){
     goTab('home');
     return showFriends(true);
@@ -4766,6 +4792,7 @@ renderConversations();
 <script src="amici.js"></script>
 <script src="pagine.js"></script>
 <script src="benvenuto.js"></script>
+<script src="negozio.js"></script>
 <script src="formazione.js"></script>
 <script src="dirette.js"></script>
 <script src="tornei.js"></script>
