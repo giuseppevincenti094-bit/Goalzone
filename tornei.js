@@ -203,7 +203,7 @@ if(globalThis.document) (() => {
       <div class="card feed-card"><b>🏅 <span>Tornei sponsorizzati da The Stadium</span></b>
         <p class="cup-note">The Stadium sponsorizza alcuni tornei. Valutiamo l’organizzazione, il numero di squadre, il regolamento e la cura della pagina del torneo.</p>
         <p class="cup-note">Il premio va al torneo: sarà poi l’organizzatore a decidere come suddividerlo.</p>
-        <p class="cup-note">La sponsorizzazione verrà indicata solo nella fase finale del torneo, dalle semifinali in poi, valutando le coppe ricevute durante il torneo.</p>
+        <p class="cup-note">La sponsorizzazione verrà indicata solo nella fase finale del torneo, dalle semifinali in poi. Valuteremo le coppe ricevute, le dirette, la qualità del torneo e soprattutto la sportività.</p>
         <p class="cup-note">Creare un torneo o essere attivi sul sito non dà diritto alla sponsorizzazione.</p></div>
       ${preview()}`;
   }
