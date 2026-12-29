@@ -859,6 +859,10 @@ button{cursor:pointer}
 .notification-unread{width:7px;height:7px;border-radius:99px;background:var(--live);margin-top:5px;flex-shrink:0}
 .signup-screen{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:18px;background:radial-gradient(circle at 20% 10%,rgba(214,181,109,.12),transparent 32%),#090A0C}
 .signup-screen.hidden{display:none}
+/* Chi è già entrato vede il logo, non il modulo di accesso, finché si apre il suo account */
+.opening .signup-shell{display:none}
+.opening-logo{display:none;width:112px;height:112px;border-radius:26px}
+.opening .opening-logo{display:block}
 .signup-shell{width:min(860px,100%);max-height:calc(100vh - 36px);overflow:auto;border:1px solid rgba(214,181,109,.24);border-radius:22px;background:linear-gradient(145deg,#15171B,#101216);box-shadow:0 30px 80px -30px rgba(0,0,0,.92);display:grid;grid-template-columns:.72fr 1fr}
 .signup-brand{padding:32px;border-right:1px solid rgba(245,245,242,.07);background:radial-gradient(circle at 20% 10%,rgba(214,181,109,.16),transparent 44%)}
 .signup-brand-head{display:flex;align-items:center;gap:12px;margin-bottom:18px}
@@ -1585,6 +1589,15 @@ body.in-messages{overflow:hidden}
 </head>
 <body>
 <div id="signupScreen" class="signup-screen">
+  <script>
+    // Accesso già salvato da Supabase su questo dispositivo: mostra il logo mentre si apre l'account.
+    try {
+      if(Object.keys(localStorage).some(key => /^sb-.+-auth-token$/.test(key))) document.getElementById('signupScreen').classList.add('opening');
+    } catch { /* memoria non disponibile */ }
+    // Se la rete non risponde, dopo 8 secondi compare comunque il modulo.
+    setTimeout(() => document.getElementById('signupScreen').classList.remove('opening'), 8000);
+  </script>
+  <img class="opening-logo" src="./icons/icona-256.png" alt="">
   <div class="signup-shell">
     <aside class="signup-brand">
       <div class="signup-brand-head">
@@ -2810,6 +2823,7 @@ function enterAccount(){
       showAuthNotice('');
       $('#loginPassword').value = '';
       $('#signupScreen').classList.add('hidden');
+      $('#signupScreen').classList.remove('opening');
       applyRegisteredProfile(account);
       refreshNotifications();
       refreshCups();
@@ -2885,7 +2899,9 @@ async function logoutAccount(){
 }
 
 function initAccount(){
+  const showLogin = () => $('#signupScreen').classList.remove('opening');
   if(!window.stadiumApi){
+    showLogin();
     setLoginError('Servizio non raggiungibile. Controlla la rete e ricarica la pagina.');
     return;
   }
@@ -2900,6 +2916,7 @@ function initAccount(){
   stadiumApi.client.auth.onAuthStateChange((event, session) => setTimeout(async () => {
     if(!session){
       if(currentAccount) leaveAccount();
+      showLogin();
       return;
     }
     if(currentAccount?.id === session.user.id) return;
@@ -2914,6 +2931,7 @@ function initAccount(){
       if(redirect.get('type') === 'signup') toast('Email confermata: benvenuto in STADIUM');
     } catch(error) {
       console.error('Impossibile aprire l’account:', error.cause || error);
+      showLogin();
       setLoginError(error.message);
     }
   }));
