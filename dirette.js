@@ -48,8 +48,8 @@
   // «🎁 Premi»: un solo pulsante che apre coppe e regali del torneo.
   // gift: contenuto della riga dei regali; hint: c'è un regalo da fare.
   globalThis.awardsHtml = ({tournamentId, gifts, gift = '', hint = false, open = false}) => `<details class="awards" ${open ? 'open' : ''}><summary class="btn-soft">🎁 <span>Premi</span>${hint ? '<span class="cup-badge">1</span>' : ''}</summary>
-    <div class="award-row"><i>🏆</i><div><b>Coppe</b><span class="award-count" data-cup="${tournamentId}" data-kind="post" data-own><span>0</span></span></div>${cupButton('tournament', tournamentId, false, 'btn-soft')}</div>
-    <div class="award-row"><i>🎁</i><div><b>Regali</b><span class="award-count">${gifts ?? '…'}</span></div>${gift}</div>
+    <div class="award-row"><b>Coppe</b><span class="award-count" data-cup="${tournamentId}" data-kind="count" data-own><span>0</span></span>${cupButton('tournament', tournamentId, false, 'btn-soft')}</div>
+    <div class="award-row"><b>Regali</b><span class="award-count">${gifts ?? '…'}</span>${gift || '<span class="award-icon">🎁</span>'}</div>
     <p class="cup-note">I regali si ricevono durante le dirette: ogni spettatore può farne uno per ogni diretta. Sono gratuiti e senza valore in denaro.</p></details>`;
 
   // item: {matchId oppure liveId, tournamentId, tournament, home, away, title, live, state, manager, gifted, gifts}
@@ -106,7 +106,7 @@
     const free = state === 'live' && !manager && gifted === false;
     const open = $('#matchLiveGift .awards')?.open ?? true; // Regalo e coppa subito visibili.
     $('#matchLiveGift').innerHTML = awardsHtml({tournamentId, gifts, open, hint:free,
-      gift:free ? '<button class="btn-gold" data-live="gift">Fai un regalo</button>' : gifted && !manager ? '<span class="cup-note">Regalo inviato ✓</span>' : ''});
+      gift:free ? '<button class="btn-gold" data-live="gift" aria-label="Fai un regalo" title="Fai un regalo">🎁</button>' : gifted && !manager ? '<button class="btn-soft" disabled aria-label="Regalo inviato ✓" title="Regalo inviato ✓">🎁 ✓</button>' : ''});
     loadCupTotals([], [], [tournamentId]);
   }
 

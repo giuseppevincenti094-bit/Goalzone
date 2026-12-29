@@ -242,7 +242,7 @@ if(globalThis.document) (() => {
         <button class="btn-soft" data-do="share">↗ Condividi</button>${manager ? '' : reportButton('tournament', cup.id)}</div>
       ${awardsHtml({tournamentId:cup.id, gifts:cup.gifts, open:awards})}`}
       ${(cup.lives || []).map((live, i) => `<div class="card feed-card"><div class="live-head"><div><b data-raw>${esc(live.title)}</b></div><span class="badge-live"><span class="dot"></span>IN DIRETTA</span></div>
-        <button class="btn-gold" style="width:100%" data-do="watchLive" data-id="${i}">🔴 Guarda la diretta${manager ? '' : ' e fai un regalo'}</button></div>`).join('')}
+        <button class="btn-gold" style="width:100%" data-do="watchLive" data-id="${i}"><span>🔴 Guarda la diretta</span>${manager ? '' : ' 🎁'}</button></div>`).join('')}
       <div class="tournament-tabs">${Object.entries(TABS).filter(([key]) => shown[key] ?? true).map(([key, label]) => `<button class="tournament-tab ${key === tab ? 'on' : ''}" data-do="tab" data-id="${key}"><span>${label}</span>${key === 'manage' && cup.requests.length ? `<span class="cup-badge">${cup.requests.length}</span>` : ''}</button>`).join('')}</div>
       ${{posts:() => '<div data-cup-pages></div>', followers, standings, calendar, playoff, lineup, teams, info, seasons, manage}[tab]()}`;
   }

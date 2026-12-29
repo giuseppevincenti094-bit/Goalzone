@@ -540,7 +540,6 @@ ha iniziato a seguire il tuo torneo|started following your tournament|ha empezad
 Il torneo che segui ha pubblicato un nuovo post.|The tournament you follow published a new post.|El torneo que sigues ha publicado algo nuevo.|O torneio que você segue publicou algo novo.
 Opzioni|Options|Opciones|Opções
 Gira il telefono|Turn your phone|Gira el teléfono|Vire o celular
-Guarda la diretta e fai un regalo|Watch live and send a gift|Ver el directo y hacer un regalo|Assistir ao vivo e dar um presente
 Collega a un torneo (facoltativo)|Link to a tournament (optional)|Vincular a un torneo (opcional)|Vincular a um torneio (opcional)
 Nessun torneo|No tournament|Ningún torneo|Nenhum torneio
 La diretta comparirà nella pagina del torneo e ogni spettatore potrà fargli un regalo.|The live stream will appear on the tournament page and every viewer can send it a gift.|El directo aparecerá en la página del torneo y cada espectador podrá hacerle un regalo.|A transmissão aparecerá na página do torneio e cada espectador poderá dar um presente a ele.
