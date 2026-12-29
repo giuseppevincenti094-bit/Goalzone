@@ -2,6 +2,10 @@
 // Le frasi mancanti restano in italiano. Il pannello degli amministratori è solo in italiano.
 (() => {
   const texts = `
+Gestione|Manage|Gestión|Gestão|Gestion|الإدارة
+Scrivi|Message|Escribir|Escrever|Écrire|مراسلة
+Sponsorizza|Sponsor|Patrocinar|Patrocinar|Sponsoriser|رعاية
+Regali ricevuti|Gifts received|Regalos recibidos|Presentes recebidos|Cadeaux reçus|الهدايا المستلمة
 Allenamento|Training|Entreno|Treino|Training|تدريب
 Negozio|Shop|Tienda|Loja|Boutique|المتجر
 Il tuo allenamento|Your training|Tu entrenamiento|Seu treino|Ton entraînement|تدريبك

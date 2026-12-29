@@ -1536,6 +1536,19 @@ body.in-messages{overflow:hidden}
 [dir="rtl"] body,[dir="rtl"] body *{letter-spacing:0!important}
 [dir="rtl"] .set-switch:checked::after{transform:translateX(-18px)}
 [dir="rtl"] .stadium-ticker-window,[dir="rtl"] .formation-layout,[dir="rtl"] .sport-mark,[dir="rtl"] #cupsHeader{direction:ltr}
+/* Torneo: numeri accanto ai follower e comandi a pallini */
+.cup-banner{flex-wrap:wrap}.cup-banner .cup-main>b{padding-inline-end:46px}.cup-banner .cup-icon{flex:none}
+.cup-stats{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}.cup-main .cup-stats>span{margin:0}
+.cup-stat{display:inline-flex;align-items:center;gap:5px;min-height:32px;padding:4px 11px;border:1px solid var(--border);border-radius:99px;background:var(--surface-2);color:var(--text);font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+.cup-main .cup-stat span{display:inline;margin:0;color:inherit;font-size:inherit}.cup-stat.on{border-color:var(--gold)}.cup-stat:disabled{opacity:1;cursor:default}
+.cup-menu summary{position:absolute;top:12px;inset-inline-end:12px;display:grid;place-items:center;width:44px;height:44px;border:1px solid var(--border-gold);border-radius:50%;background:var(--gold-soft);font-size:20px;list-style:none;cursor:pointer}
+.cup-menu summary::-webkit-details-marker{display:none}.cup-menu[open] summary{background:var(--gold)}.cup-menu summary .cup-badge{position:absolute;top:-5px;inset-inline-end:-5px;margin:0}
+.cup-menu[open]{flex:1 0 100%}
+.round-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:14px 6px;padding-top:14px;border-top:1px solid var(--border)}
+.round-item{display:flex;flex-direction:column;align-items:center;gap:6px;padding:0;border:0;background:none;color:var(--text);font:inherit;cursor:pointer}
+.round{display:grid;place-items:center;width:58px;height:58px;border:1px solid var(--border-gold);border-radius:50%;background:var(--gold-soft);font-size:24px;transition:transform .15s}
+.round-item:active .round{transform:scale(.93)}.round-item small{font-size:11px;font-weight:700;line-height:1.2;text-align:center}
+.cup-menu summary:focus-visible,.round-item:focus-visible .round,.cup-stat:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 /* Negozio e allenamento */
 @media(max-width:480px){
   .bottom-nav{padding-left:6px;padding-right:6px;gap:0}

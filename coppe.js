@@ -31,10 +31,18 @@
       title="${own ? 'Coppe ricevute' : 'Dai una coppa'}" aria-label="${own ? 'Coppe ricevute' : 'Dai una coppa. Ricevute'}: ${total}">🏆 <span>${label}</span></button>`;
   };
 
+  // Coppe del torneo: il numero ricevuto; toccandolo si dà una coppa.
+  const chipLabel = ({total, given}) => given ? `${total} ✓` : `${total}`;
+  globalThis.cupChip = function(id){
+    const state = cupState('tournament', id);
+    return `<button class="cup-stat cup-button ${state.given ? 'on' : ''}" data-cup="${id}" data-kind="tournament" data-total ${state.given ? 'disabled' : ''}
+      title="Dai una coppa" aria-label="Dai una coppa. Ricevute: ${state.total}">🏆 <span>${chipLabel(state)}</span></button>`;
+  };
+
   function showCups(){
     for(const button of document.querySelectorAll('[data-cup]')){
       const {total, given, label} = cupState(button.dataset.kind, button.dataset.cup);
-      button.querySelector('span').textContent = label;
+      button.querySelector('span').textContent = 'total' in button.dataset ? chipLabel({total, given}) : label;
       button.classList.toggle('on', given);
       button.disabled = 'own' in button.dataset || given || pending.has(button.dataset.cup);
       button.setAttribute('aria-label', `${'own' in button.dataset ? 'Coppe ricevute' : 'Dai una coppa. Ricevute'}: ${total}`);

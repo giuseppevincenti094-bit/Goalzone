@@ -56,7 +56,6 @@ if(globalThis.document) (() => {
   let editing = false;
   let lineTeam = null;
   let demoSport = null;
-  let awards = false; // «Premi» aperto
   let request = 0;
 
   const localInput = value => {
@@ -131,7 +130,7 @@ if(globalThis.document) (() => {
       if(id && !data){ toast('Torneo non trovato'); return open(); }
       if(id){
         fans = null;
-        if(cup?.id !== id){ tab = 'posts'; editing = false; lineTeam = null; awards = false; }
+        if(cup?.id !== id){ tab = 'posts'; editing = false; lineTeam = null; }
         cup = data;
         if(wanted) tab = wanted;
       } else list = data;
@@ -225,6 +224,21 @@ if(globalThis.document) (() => {
     </form>`;
   }
 
+  // Pallino in alto a destra del riquadro: apre i comandi, uno per pallino.
+  function options(manager){
+    const round = (icon, label) => `<span class="round" aria-hidden="true">${icon}</span><small>${label}</small>`;
+    const item = (action, icon, label, id = '') => `<button class="round-item" data-do="${action}" data-id="${id}">${round(icon, label)}</button>`;
+    const waiting = manager ? cup.requests.length : 0;
+    return `<details class="cup-menu"><summary aria-label="Opzioni" title="Opzioni">⚙️${waiting ? `<span class="cup-badge">${waiting}</span>` : ''}</summary><div class="round-list">
+      ${manager ? item('edit', '✏️', 'Modifica') + item('photo', '📷', cup.avatarUrl ? 'Cambia foto' : 'Aggiungi foto') + (cup.avatarUrl ? item('removePhoto', '🗑️', 'Togli foto') : '')
+        + item('tab', '🛠️', 'Gestione', 'manage') : ''}
+      ${item('share', '🔗', 'Condividi')}
+      ${!manager && cup.owner ? item('write', '✉️', 'Scrivi') : ''}
+      ${siteAdmin && !cup.finished_at ? item('sponsor', '🏅', 'Sponsorizza') : ''}
+      ${manager ? '' : reportButton('tournament', cup.id, 'round-item', round('🚩', 'Segnala'))}</div>
+      ${manager ? '<input type="file" accept="image/*" data-photo hidden>' : ''}</details>`;
+  }
+
   function detail(){
     const shown = {posts:!cup.demo, followers:isManager(), seasons:cup.seasons.length, manage:isManager()};
     if(tab in shown && !shown[tab]) tab = cup.demo ? 'standings' : 'posts';
@@ -235,15 +249,14 @@ if(globalThis.document) (() => {
         <div class="cup-main"><b>${esc(cup.name)}</b><span>${esc([SPORT_LIST[cup.sport][1], place(cup), cup.starts_on ? 'dal ' + day(cup.starts_on) : ''].filter(Boolean).join(' • '))}</span>
         ${cup.season > 1 ? `<span>Edizione ${cup.season}</span>` : ''}
         ${cup.prize ? `<span>Premio: ${esc(cup.prize)}</span>` : ''}${cup.sponsor ? `<span class="cup-sponsor">SPONSOR • ${esc(cup.sponsor)}</span>` : ''}${sponsored(cup)}
-        ${cup.demo ? '' : `<span><b class="cup-fans">${cup.followers}</b> follower</span>`}
-        ${manager ? '<span class="cup-role"><span class="demo-tag">Sei amministratore</span></span>' : ''}</div>
+        ${manager ? '<span class="cup-role"><span class="demo-tag">Sei amministratore</span></span>' : ''}
+        ${cup.demo ? '' : `<div class="cup-stats"><span><b class="cup-fans">${cup.followers}</b> follower</span>${cupChip(cup.id)}
+          <button class="cup-stat" data-do="gifts" title="Regali ricevuti" aria-label="Regali ricevuti">🎁 <span>${cup.gifts ?? 0}</span></button></div>`}</div>
+        ${cup.demo ? '' : options(manager)}
       </div>
       ${cup.finished_at ? `<div class="card cup-champion"><span>🏆 Vincitore</span><b data-raw>${esc(cup.champion)}</b></div>` : ''}
-      ${cup.demo ? '<p class="cup-note"><span class="demo-tag">ESEMPIO</span> Squadre, giocatori e risultati sono inventati.</p>' : `<div class="quick-actions">${manager ? `<button class="btn-soft" data-do="photo">📷 ${cup.avatarUrl ? 'Cambia foto' : 'Aggiungi foto'}</button><input type="file" accept="image/*" data-photo hidden>
-        ${cup.avatarUrl ? '<button class="btn-soft" data-do="removePhoto">Togli foto</button>' : ''}<button class="btn-soft" data-do="edit">✏️ Modifica</button>`
-        : `<button class="${cup.following ? 'btn-soft' : 'btn-gold'}" data-do="follow">${cup.following ? '✓ Segui già' : '➕ Segui'}</button>${cup.owner ? '<button class="btn-soft" data-do="write">✉️ Scrivi all’organizzatore</button>' : ''}`}
-        <button class="btn-soft" data-do="share">↗ Condividi</button>${siteAdmin && !cup.finished_at ? '<button class="btn-soft" data-do="sponsor">🏅 Sponsorizza</button>' : ''}${manager ? '' : reportButton('tournament', cup.id)}</div>
-      ${awardsHtml({tournamentId:cup.id, gifts:cup.gifts, open:awards})}`}
+      ${cup.demo ? '<p class="cup-note"><span class="demo-tag">ESEMPIO</span> Squadre, giocatori e risultati sono inventati.</p>'
+        : manager ? '' : `<div class="quick-actions"><button class="${cup.following ? 'btn-soft' : 'btn-gold'}" data-do="follow">${cup.following ? '✓ Segui già' : '➕ Segui'}</button></div>`}
       ${(cup.lives || []).map((live, i) => `<div class="card feed-card"><div class="live-head"><div><b data-raw>${esc(live.title)}</b></div><span class="badge-live"><span class="dot"></span>IN DIRETTA</span></div>
         <button class="btn-gold" style="width:100%" data-do="watchLive" data-id="${i}"><span>🔴 Guarda la diretta</span>${manager ? '' : ' 🎁'}</button></div>`).join('')}
       <div class="tournament-tabs">${Object.entries(TABS).filter(([key]) => shown[key] ?? true).map(([key, label]) => `<button class="tournament-tab ${key === tab ? 'on' : ''}" data-do="tab" data-id="${key}"><span>${label}</span>${key === 'manage' && cup.requests.length ? `<span class="cup-badge">${cup.requests.length}</span>` : ''}</button>`).join('')}</div>
@@ -491,6 +504,7 @@ if(globalThis.document) (() => {
     tab(id){ tab = id; render(); },
     demoSport(id){ demoSport = id; render(); },
     person: id => openPerson(id),
+    gifts: () => toast('I regali si ricevono durante le dirette: ogni spettatore può farne uno per ogni diretta. Sono gratuiti e senza valore in denaro.'),
     photo: () => root.querySelector('[data-photo]').click(),
     removePhoto(id, button){
       if(confirm('Togliere la foto del torneo?')) return change(() => stadiumApi.setTournamentPhoto(cup.id, null, cup.avatar_path), 'Foto tolta', button);
@@ -650,7 +664,11 @@ if(globalThis.document) (() => {
     const button = event.target.closest('[data-do]');
     if(button) actions[button.dataset.do](button.dataset.id, button);
   });
-  root.addEventListener('toggle', event => { if(event.target.matches('.awards')) awards = event.target.open; }, true);
+  // I pallini si chiudono dopo la scelta o toccando fuori.
+  document.addEventListener('click', event => {
+    const menu = root.querySelector('.cup-menu[open]');
+    if(menu && !menu.querySelector('summary').contains(event.target) && !event.target.matches('[data-photo]')) menu.open = false;
+  });
   root.addEventListener('submit', event => {
     event.preventDefault();
     const element = event.target;
