@@ -538,6 +538,7 @@ Pubblichi come torneo:|Posting as tournament:|Publicas como torneo:|Você public
 Post pubblicato nella pagina del torneo|Posted on the tournament page|Publicado en la página del torneo|Publicado na página do torneio
 ha iniziato a seguire il tuo torneo|started following your tournament|ha empezado a seguir tu torneo|começou a seguir seu torneio
 Il torneo che segui ha pubblicato un nuovo post.|The tournament you follow published a new post.|El torneo que sigues ha publicado algo nuevo.|O torneio que você segue publicou algo novo.
+Opzioni|Options|Opciones|Opções
 Indietro|Back|Atrás|Voltar
 Indirizzo email non accettato.|Email address not accepted.|Dirección de correo no aceptada.|E-mail não aceito.
 Indirizzo o zona (facoltativo)|Address or area (optional)|Dirección o zona (opcional)|Endereço ou região (opcional)

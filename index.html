@@ -1450,6 +1450,12 @@ body.in-messages{overflow:hidden}
 .in-messages .messages-layout{flex:1;min-height:0;height:auto;border-width:1px 0 0;border-radius:0;box-shadow:none;background:var(--bg)}
 @media(min-width:700px){.in-messages .messages-layout{grid-template-columns:320px minmax(0,1fr)}}
 @media(max-width:600px){.in-messages #messagesSection:has(.chat-open) .sec-head{display:none}}
+/* Opzioni di un profilo: blocca e segnala */
+.person-menu{position:relative;margin-left:auto;align-self:flex-start;flex:none}
+.person-menu summary{display:grid;place-items:center;width:42px;height:42px;border:1px solid var(--border);border-radius:12px;background:var(--surface);font-size:19px;list-style:none;cursor:pointer}
+.person-menu summary::-webkit-details-marker{display:none}
+.modal .person-menu>.card{position:absolute;right:0;top:48px;z-index:4;display:grid;gap:8px;min-width:170px;padding:10px}
+.cup-button span:empty{display:none}
 /* Torneo come profilo */
 .cup-icon.has-photo{overflow:hidden;background:none}.cup-icon img{width:100%;height:100%;object-fit:cover}
 .cup-banner .cup-icon{width:72px;height:72px;border-radius:50%;font-size:34px}
@@ -3908,15 +3914,16 @@ async function openPerson(id){
         <div style="min-width:0"><div class="profile-name" style="overflow-wrap:anywhere">${escapePostHtml(name)}</div>
           <div class="profile-meta">@${escapePostHtml(person.username)}</div>
           ${details ? `<div class="profile-meta">${escapePostHtml(details)}</div>` : ''}
-          <div class="profile-meta" id="personCounts"></div></div>
+          <div class="profile-meta"><span id="personCounts"></span>${blocked || locked ? '' : ` • <span class="cup-count" data-cup="${id}" data-kind="count" data-own>🏆 <span>0</span></span>`}</div></div>
+        ${blocked ? '' : `<details class="person-menu"><summary aria-label="Opzioni" title="Opzioni">⚙️</summary><div class="card">
+          <button class="btn-soft" onclick="toggleBlock()">Blocca</button>${reportButton('user', id)}</div></details>`}
       </div>
       <div class="quick-actions">
         ${blocked ? '' : '<button id="followButton" class="btn-gold" onclick="toggleFollow()"></button>'}
         ${blocked || locked ? '' : cupButton('user', id, false, 'btn-soft')}
         ${allowed ? '<button class="btn-gold" onclick="messagePerson()">✉️ Invia messaggio</button>' : ''}
         ${storyGroups.some(group => group.author.id === id) ? '<button class="btn-soft" onclick="watchPersonStory()">Guarda storia</button>' : ''}
-        <button class="btn-soft" onclick="toggleBlock()">${blocked ? 'Sblocca' : 'Blocca'}</button>
-        ${reportButton('user', id)}
+        ${blocked ? `<button class="btn-soft" onclick="toggleBlock()">Sblocca</button>${reportButton('user', id)}` : ''}
       </div>
       ${allowed || blocked || locked ? '' : '<div style="font-size:12px;color:var(--muted);margin-bottom:10px">Questo utente non accetta messaggi.</div>'}
       <div id="personPages">${locked && !blocked ? `<div class="private-note">🔒 <b>Questo profilo è privato</b><br>${follow.requested ? 'Vedrai i suoi post quando accetterà la tua richiesta.' : 'Invia una richiesta: se ti accetta, vedrai i suoi post.'}</div>` : ''}</div>`;
@@ -3929,6 +3936,10 @@ async function openPerson(id){
     $('#personContent').innerHTML = message(error.message);
   }
 }
+
+document.addEventListener('click', event => {
+  document.querySelectorAll('.person-menu[open]').forEach(menu => { if(!menu.querySelector('summary').contains(event.target)) menu.open = false; });
+});
 
 function closePerson(){
   openedPerson = null;
