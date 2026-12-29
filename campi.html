@@ -29,7 +29,7 @@ footer a{color:inherit}
 </head>
 <body>
 <header><h1>THE STADIUM<small id="subtitle"></small></h1>
-<select id="language" aria-label="Lingua / Language"><option value="it">Italiano</option><option value="en">English</option><option value="es">Español</option><option value="fr">Français</option><option value="pt">Português</option></select></header>
+<select id="language" aria-label="Lingua / Language"><option value="it">Italiano</option><option value="en">English</option><option value="es">Español</option><option value="fr">Français</option><option value="pt">Português</option><option value="ar">العربية</option></select></header>
 <main id="log" aria-live="polite"></main>
 <form id="form"><input id="text" maxlength="300" autocomplete="off"><button class="main" id="send"></button></form>
 <footer><span id="note"></span> <a href="privacy.html">Privacy</a></footer>
@@ -104,7 +104,20 @@ pt:{subtitle:'Assistente automático para campos',send:'Enviar',placeholder:'Esc
  consent:'Você confirma que é maior de idade, que representa o campo e que quer ser contatado pela The Stadium sobre esta proposta? Pode mudar de ideia quando quiser.',yes:'Sim, confirmo',no:'Não, cancelar',
  cancelled:'Tudo bem, cancelei e apaguei as respostas.',done:'Aqui está o resumo. Toque num botão e envie a mensagem do seu telefone: sem esse envio não recebemos nada.',
  mail:'Enviar por e-mail',wa:'Enviar pelo WhatsApp',restart:'Recomeçar',subject:'Proposta de campo',agreed:'Consentimento para contato: sim',
- keys:{cost:'cust|pre[cç]|gr[aá]tis|pag',person:'pessoa|humano|atendente|mail|telef',join:'propo|inscr|regist|particip',why:'ganh|vantag|benef|por qu',what:'que|stadium|funciona'}}
+ keys:{cost:'cust|pre[cç]|gr[aá]tis|pag',person:'pessoa|humano|atendente|mail|telef',join:'propo|inscr|regist|particip',why:'ganh|vantag|benef|por qu',what:'que|stadium|funciona'}},
+ar:{subtitle:'مساعد آلي للملاعب',send:'إرسال',placeholder:'اكتب رسالة',note:'تبقى إجاباتك في هذه الصفحة حتى ترسلها بنفسك.',
+ hello:'مرحبًا! أنا المساعد الآلي لـThe Stadium، مجتمع كل من يعيش الرياضة. كيف يمكنني مساعدتك؟',
+ what:'ما هو The Stadium؟',whatA:'هو موقع ينشر فيه الرياضيون والفرق والمدربون والمشجعون الصور والفيديوهات والقصص، ويتابعون بعضهم ويتراسلون. نحن نستعد للإطلاق.',
+ cost:'كم يكلّف؟',costA:'إنشاء ملف شخصي مجاني. إذا توفرت خدمات مدفوعة مستقبلًا فستراها قبل أن تختار.',
+ why:'ماذا يستفيد ملعبي؟',whyA:'يمكنك إنشاء ملف باسم الملعب وعرض المباريات والفعاليات ليجدك من يمارسون الرياضة. لا يمكننا أن نعد بعدد معيّن من الزبائن.',
+ join:'اقترح ملعبك',person:'التحدث مع شخص',personA:'اكتب إلى '+EMAIL+' وسيرد عليك شخص.',
+ unknown:'ليس لدي جواب مؤكد. اختر موضوعًا أدناه أو اكتب إلى '+EMAIL+'.',
+ ask:['ما اسم الملعب؟','في أي بلد يقع؟','في أي مدينة؟','لأي رياضات؟','ما اسمك وما دورك؟','اترك بريدًا إلكترونيًا أو رقم WhatsApp مع رمز البلد (مثال ‎+971…).'],
+ labels:['الملعب','البلد','المدينة','الرياضات','المسؤول','جهة الاتصال'],bad:'يرجى التحقق: يلزم بريد إلكتروني صالح أو رقم مع رمز البلد، مثل ‎+971…',
+ consent:'هل تؤكد أنك بالغ وأنك تمثل الملعب وترغب في أن يتواصل معك The Stadium بخصوص هذا الاقتراح؟ يمكنك تغيير رأيك متى شئت.',yes:'نعم، أؤكد',no:'لا، إلغاء',
+ cancelled:'حسنًا، ألغيت الطلب وحذفت الإجابات.',done:'إليك الملخص. اضغط زرًا ثم أرسل الرسالة من هاتفك: لن يصلنا شيء دون هذا الإرسال.',
+ mail:'إرسال بالبريد الإلكتروني',wa:'إرسال عبر WhatsApp',restart:'البدء من جديد',subject:'اقتراح ملعب',agreed:'الموافقة على التواصل: نعم',
+ keys:{cost:'كلف|سعر|ثمن|مجان|دفع|كم',person:'شخص|موظف|بريد|هاتف|اتصال',join:'اقترح|تسجيل|انضم|اشتراك',why:'استفيد|يستفيد|فائدة|ميزة|لماذا',what:'ما|من|stadium|يعمل'}}
 };
 
 const $ = id => document.getElementById(id);
@@ -192,6 +205,7 @@ function finish(){
 function open(){
   const t = T[language];
   document.documentElement.lang = language;
+  document.documentElement.dir = language === 'ar' ? 'rtl' : 'ltr';
   $('language').value = language;
   $('subtitle').textContent = t.subtitle;
   $('send').textContent = t.send;

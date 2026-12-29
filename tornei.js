@@ -461,7 +461,7 @@ if(globalThis.document) (() => {
   }
 
   function info(){
-    return `<div class="card feed-card"><div class="cup-text" data-raw>${esc(cup.description) || 'L’organizzatore non ha ancora scritto il regolamento.'}</div>
+    return `<div class="card feed-card"><div class="cup-text" ${cup.demo || !cup.description ? "" : "data-raw"}>${esc(cup.description) || 'L’organizzatore non ha ancora scritto il regolamento.'}</div>
       <p class="cup-note">Vittoria ${cup.points_win} punti, pareggio ${cup.points_draw}. A pari punti contano la differenza e poi i punti segnati.</p>
       <p class="cup-note">Organizzatore: ${cup.demo ? 'The Stadium (esempio)' : cup.owner ? `<button class="cup-link" data-do="person" data-id="${cup.owner_id}">${esc(personName(cup.owner))}</button>` : 'profilo privato'}</p>
       ${cup.admins.length ? `<p class="cup-note">Altri amministratori: ${cup.admins.map(admin => personHtml(admin.user_id, admin.person, 'Profilo privato')).join(', ')}</p>` : ''}</div>`;

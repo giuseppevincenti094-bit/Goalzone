@@ -1,13 +1,16 @@
 // Traduzione dell'interfaccia. I testi del codice restano in italiano: traduzioni.js associa a ogni
 // frase le versioni nelle altre lingue. I contenuti degli utenti (data-raw) non vengono toccati.
 (() => {
-  const LANGS = ['en', 'es', 'pt', 'fr'];
+  const LANGS = ['en', 'es', 'pt', 'fr', 'ar'];
   const ATTRIBUTES = ['placeholder', 'title', 'aria-label', 'alt'];
-  const LOCALES = {it:'it-IT', en:'en-GB', es:'es', pt:'pt-BR', fr:'fr-FR'};
+  const LOCALES = {it:'it-IT', en:'en-GB', es:'es', pt:'pt-BR', fr:'fr-FR', ar:'ar-u-nu-latn'};
   const originals = new WeakMap(); // nodo o elemento -> testo italiano
   const read = () => { try { return localStorage.getItem('stadium_language'); } catch { return null; } };
   const browser = (navigator.languages || []).map(name => name.slice(0, 2)).find(name => name in LOCALES);
   let lang = read() in LOCALES ? read() : browser || (navigator.language?.startsWith('it') ? 'it' : 'en');
+
+  // L'arabo si legge da destra a sinistra: cambia anche il verso della pagina.
+  const setDocument = () => { document.documentElement.lang = lang; document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr'; };
 
   globalThis.stadiumLang = () => lang;
   globalThis.stadiumLocale = () => LOCALES[lang];
@@ -51,7 +54,9 @@
     const saved = originals.get(node);
     // Testo nuovo scritto dall'app: diventa il nuovo originale.
     const source = saved && saved.shown === node.data ? saved.source : node.data;
-    const shown = translateText(source);
+    let shown = translateText(source);
+    // Nomi, @username e numeri con segno restano leggibili nella pagina araba (segni invisibili di direzione).
+    if(lang === 'ar' && shown === source && /[A-Za-z]|^\s*[+−-]\d/.test(source)) shown = '\u200E' + source + '\u200E';
     originals.set(node, {source, shown});
     if(node.data !== shown) node.data = shown;
   }
@@ -93,10 +98,10 @@
     if(!(next in LOCALES)) return;
     lang = next;
     try { localStorage.setItem('stadium_language', next); } catch { /* memoria non disponibile */ }
-    document.documentElement.lang = next;
+    setDocument();
     if(document.body) walk(document.body);
     document.querySelectorAll('[data-language]').forEach(select => select.value = next);
     globalThis.onStadiumLang?.();
   };
-  document.documentElement.lang = lang;
+  setDocument();
 })();
