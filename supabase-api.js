@@ -220,8 +220,8 @@ globalThis.createStadiumApi = function(client){
     return Object.fromEntries(signed.filter(item => item.signedUrl).map(item => [item.path, item.signedUrl]));
   }
 
-  const PROFILE = 'id,username,first_name,last_name,sport,role,location,avatar_path';
-  // null se il profilo non esiste o è privato.
+  const PROFILE = 'id,username,first_name,last_name,sport,role,location,avatar_path,is_public';
+  // null se il profilo non esiste o non si può trovare. Di un profilo privato si legge solo la scheda.
   async function getProfile(id){
     const person = await run(client.from('profiles').select(PROFILE).eq('id', id).maybeSingle(), 'Impossibile aprire il profilo.');
     return withAvatar(person, await signPaths([person?.avatar_path]));
@@ -327,25 +327,41 @@ globalThis.createStadiumApi = function(client){
 
   async function followInfo(userId){
     const id = await currentUserId();
-    const [counts, mine] = await Promise.all([
-      run(client.rpc('follow_counts', {p_user:userId}), 'Impossibile caricare i follower.'),
-      run(client.from('follows').select('followed_id').eq('follower_id', id).eq('followed_id', userId), 'Impossibile caricare i follower.')
+    const message = 'Impossibile caricare i follower.';
+    const [counts, mine, asked] = await Promise.all([
+      run(client.rpc('follow_counts', {p_user:userId}), message),
+      run(client.from('follows').select('followed_id').eq('follower_id', id).eq('followed_id', userId), message),
+      run(client.from('follow_requests').select('target_id').eq('requester_id', id).eq('target_id', userId), message)
     ]);
-    return {followers:Number(counts[0]?.followers || 0), following:Number(counts[0]?.following || 0), followed:mine.length > 0};
+    return {followers:Number(counts[0]?.followers || 0), following:Number(counts[0]?.following || 0), followed:mine.length > 0, requested:asked.length > 0};
   }
 
-  async function setFollowing(userId, follow){
-    const id = await currentUserId();
-    if(!follow){
-      await run(client.from('follows').delete().eq('follower_id', id).eq('followed_id', userId), 'Operazione non riuscita. Riprova.');
-      return;
-    }
-    const {error} = await client.from('follows').insert({followed_id:userId});
-    if(error?.code === '42501') throw new Error('Non puoi seguire questo utente.', {cause:error});
-    if(error && error.code !== '23505') fail(error, 'Operazione non riuscita. Riprova.');
+  const FOLLOW_FAILED = 'Operazione non riuscita. Riprova.';
+  // true: lo segui già; false: il profilo è privato e la richiesta è stata inviata.
+  const follow = userId => runCup(client.rpc('request_follow', {p_user:userId}), FOLLOW_FAILED,
+    {'42501':'Non puoi seguire questo utente.', '54000':'Hai troppe richieste in attesa. Riprova più tardi.'});
+  const unfollow = async userId => run(client.from('follows').delete().eq('follower_id', await currentUserId()).eq('followed_id', userId), FOLLOW_FAILED);
+  const removeFollower = async userId => run(client.from('follows').delete().eq('follower_id', userId).eq('followed_id', await currentUserId()), FOLLOW_FAILED);
+  const withdrawFollow = async userId => run(client.from('follow_requests').delete().eq('requester_id', await currentUserId()).eq('target_id', userId), FOLLOW_FAILED);
+  const answerFollow = (userId, accept) => runCup(client.rpc('answer_follow', {p_user:userId, p_accept:accept}), FOLLOW_FAILED, {'22023':'La richiesta non c’è più.'});
+  async function listFollowRequests(){
+    const rows = await run(client.from('follow_requests').select(`person:profiles!follow_requests_requester_id_fkey(${PROFILE})`)
+      .eq('target_id', await currentUserId()).order('created_at', {ascending:false}).limit(100), 'Impossibile caricare le richieste.');
+    const people = rows.map(row => row.person).filter(Boolean);
+    const urls = await signPaths(people.map(person => person.avatar_path));
+    return people.map(person => withAvatar(person, urls));
+  }
+  // Iscritti non ancora seguiti, dai più recenti. requested: richiesta già inviata.
+  async function newPeople(){
+    const message = 'Impossibile caricare le persone.';
+    const rows = await run(client.rpc('new_people'), message);
+    if(!rows.length) return [];
+    const people = await run(client.from('profiles').select(PROFILE).in('id', rows.map(row => row.user_id)), message);
+    const urls = await signPaths(people.map(person => person.avatar_path));
+    return rows.map(row => ({...withAvatar(people.find(person => person.id === row.user_id), urls), requested:row.requested})).filter(person => person.id);
   }
 
-  // kind: 'followers' oppure 'following'. I profili diventati privati non compaiono.
+  // kind: 'followers' oppure 'following'.
   async function listFollows(kind){
     const id = await currentUserId();
     const [mine, other] = kind === 'followers' ? ['followed_id', 'follower_id'] : ['follower_id', 'followed_id'];
@@ -418,20 +434,18 @@ globalThis.createStadiumApi = function(client){
     .order('position', {referencedTable:'attachments'})
     .limit(50);
 
-  // Ultimi post della community, propri, delle persone seguite e consigliati (extra), dal più recente.
-  async function listPosts(extra){
+  // Ultimi post di tutti, propri e delle persone seguite, dal più recente. I privati li esclude il database.
+  async function listPosts(){
     const id = await currentUserId();
     const followed = await followedIds();
     const lists = await Promise.all([
       run(postsQuery(), 'Impossibile caricare i post.'),
       run(postsQuery().eq('author_id', id), 'Impossibile caricare i tuoi post.'),
-      followed.length ? run(postsQuery().in('author_id', followed), 'Impossibile caricare i post.') : [],
-      extra?.length ? run(postsQuery().in('id', extra).limit(60), 'Impossibile caricare i post.') : []
+      followed.length ? run(postsQuery().in('author_id', followed), 'Impossibile caricare i post.') : []
     ]);
     const rows = [...new Map(lists.flat().map(post => [post.id, post])).values()]
       .sort((a, b) => b.created_at.localeCompare(a.created_at));
-    const following = new Set(followed);
-    return (await toPosts(rows, id)).map(post => ({...post, followed:following.has(post.author?.id)}));
+    return toPosts(rows, id);
   }
 
   // Una pagina del profilo: 'wall' (Bacheca) o 'gallery' (Galleria). before: data dell'ultimo post già caricato.
@@ -654,18 +668,6 @@ globalThis.createStadiumApi = function(client){
     '23505':'Questo campo c’è già.', P0001:'Puoi aggiungere al massimo 5 campi al giorno.', '23514':'Controlla i dati del campo.'});
   const deleteVenue = id => run(client.rpc('delete_venue', {p_venue:id}), 'Campo non eliminato.');
 
-  // ---- Per te ----
-
-  const forYou = lang => run(client.rpc('for_you', {p_lang:lang}), 'Impossibile caricare i consigli.');
-  const markSeen = ids => run(client.rpc('mark_seen', {p_posts:ids}), 'Post visti non registrati.');
-  async function suggestPeople(){
-    const rows = await run(client.rpc('suggest_people'), 'Impossibile caricare i consigli.');
-    if(!rows.length) return [];
-    const people = await run(client.from('profiles').select(PROFILE).in('id', rows.map(row => row.user_id)), 'Impossibile caricare i consigli.');
-    const urls = await signPaths(people.map(person => person.avatar_path));
-    return rows.map(row => withAvatar(people.find(person => person.id === row.user_id), urls)).filter(Boolean);
-  }
-
   // ---- Sicurezza ----
 
   // Eccezioni a età minima (16) e iscrizioni aperte, per Paese.
@@ -693,13 +695,13 @@ globalThis.createStadiumApi = function(client){
     listTournaments, getTournament, saveTournament, deleteTournament, addTeams, deleteTeam, joinTeam, withdrawRequest, answerRequest, addTournamentAdmin, removeTournamentAdmin,
     setRole, setStreamer, reportResult, listResultReports, resolveResult, setMatchLive, giveGift, giftedMatches, tournamentGifts, liveMatches, managesTournament, createPlayoffs, deletePlayoffs, finishTournament, renewTournament, removePlayer, addMatches, updateMatch, deleteMatch, voteMvp,
     setTimeZone, cupsLeft, cupTotals, giveCup, listVenues, addVenue, deleteVenue,
-    forYou, markSeen, suggestPeople,
+    follow, unfollow, removeFollower, withdrawFollow, answerFollow, listFollowRequests, newPeople,
     countryRules, reportContent, listReports, resolveReport, listSuspended, liftSuspension, mySuspension,
     listNotifications, readNotifications, recordVisit, isAdmin, siteStats,
     signOutEverywhere, changePassword, changeEmail, deleteAccount, exportData, setMutedNotifications, listBlocked,
     client, signUp, signIn, signOut, resendConfirmation, requestPasswordReset, setPassword, loadAccount, updateAccount,
     listPosts, listPostsBy, searchProfiles, checkFile, savePost, deletePost, setLike, addComment,
-    parseLiveLink, listLives, startLive, endLives, getProfile, followInfo, setFollowing, listFollows, listConversations, listMessages, sendMessage, canMessage, isBlocked, setBlocked,
+    parseLiveLink, listLives, startLive, endLives, getProfile, followInfo, listFollows, listConversations, listMessages, sendMessage, canMessage, isBlocked, setBlocked,
     setAvatar, listStories, addStory, deleteStory, cleanExpiredStories
   };
 };

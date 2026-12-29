@@ -1435,10 +1435,13 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
 .camera:has(#cameraVideo.on) .camera-shot{background-color:#e5333d}.camera.recording .camera-shot{border-radius:22px}
 .camera-done{display:none;gap:8px}.camera-done button{flex:1}
 .camera.has-result .camera-done{display:flex}.camera.has-result :is(.camera-live,#cameraView){display:none}
-/* Per te */
+/* Nuovi amici */
+.friends-button{width:100%;justify-content:center;gap:8px;min-height:46px;margin-bottom:14px;font-size:14px}
+.friend-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)}.friend-row:last-child{border-bottom:0}
+.friend-open{flex:1;min-width:0;padding:0;border:0;background:none;color:var(--text);text-align:left;cursor:pointer}
+.friend-actions{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.private-note{padding:26px 14px;text-align:center;color:var(--muted);font-size:13px;line-height:1.5}
 .main-col,.main-col>section{min-width:0}
-.feed-end{text-align:center}
-.people-row{display:flex;gap:10px;overflow-x:auto;margin-top:12px;padding-bottom:4px;scrollbar-width:thin}.people-item{flex:0 0 128px;padding:12px 8px;border:1px solid var(--border);border-radius:14px;text-align:center}.people-open{display:block;width:100%;border:none;background:none;color:var(--text);cursor:pointer}.people-open .post-avatar{margin:0 auto 8px}.people-open b{display:block;margin-bottom:10px;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.people-open small{display:block;margin:3px 0 10px;font-size:11px;color:var(--muted)}
 /* Campo, pallino, app */
 .report-reason{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);font-size:14px;cursor:pointer}.report-reason input{width:20px;height:20px;flex:none;accent-color:var(--gold)}
 .report-link{border:none;background:none;padding:2px 0;color:inherit;font:inherit;text-decoration:underline;opacity:.8;cursor:pointer}
@@ -1615,16 +1618,16 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
         <p class="signup-step-sub">Decidi cosa può essere visibile agli altri utenti.</p>
         <label class="signup-field" style="margin-bottom:10px">Chi può vedere il tuo profilo?<select id="signupPrivacyProfile">
           <option value="">Scegli…</option>
-          <option value="public">Pubblico: gli utenti registrati</option>
-          <option value="private">Privato: solo io</option>
+          <option value="public">Pubblico: tutti gli iscritti vedono i tuoi post</option>
+          <option value="private">Privato: vede i tuoi post solo chi accetti</option>
         </select></label>
-        <p class="signup-step-sub">Se è pubblico si vedono username, foto, post e storie. Scegli cos’altro mostrare:</p>
+        <p class="signup-step-sub">Username e foto profilo si vedono sempre. Scegli cos’altro mostrare:</p>
         <label class="signup-consent"><input id="signupPrivacyName" type="checkbox"><div><b>Nome e cognome</b>Altrimenti si vede solo il tuo username.</div></label>
         <label class="signup-consent"><input id="signupPrivacySport" type="checkbox"><div><b>Sport preferito</b></div></label>
         <label class="signup-consent"><input id="signupPrivacyRole" type="checkbox"><div><b>Ruolo</b></div></label>
         <label class="signup-consent"><input id="signupPrivacyLocation" type="checkbox"><div><b>Città e paese</b></div></label>
         <p class="signup-step-sub">Email e data di nascita non sono mai visibili agli altri.</p>
-        <label class="signup-consent"><input id="signupPrivacyMessages" type="checkbox"><div><b>Messaggi diretti</b>Se il profilo è pubblico, gli utenti registrati possono scriverti.</div></label>
+        <label class="signup-consent"><input id="signupPrivacyMessages" type="checkbox"><div><b>Messaggi diretti</b>Gli iscritti possono scriverti. Con il profilo privato, solo chi ti segue.</div></label>
         <label id="signupTermsRow" class="signup-consent"><input id="signupPrivacyTerms" type="checkbox"><div><b>Accettazione obbligatoria</b>Accetto i <a href="termini.html" target="_blank" rel="noopener" style="text-decoration:underline">termini di utilizzo</a> e ho letto l’<a href="privacy.html" target="_blank" rel="noopener" style="text-decoration:underline">informativa privacy</a>.</div></label>
         <div class="signup-actions"><button class="btn-soft" onclick="nextSignupStep(2)">Indietro</button><button type="button" id="signupSubmit" class="btn-gold" onclick="completeSignup()">Crea account</button></div>
       </section>
@@ -1958,11 +1961,8 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
       </div></div>
       <div id="matchLives"></div>
       <div id="liveStreams"></div>
-      <div class="search-tabs" style="max-width:320px">
-        <button class="search-tab on" id="feedForYouTab" onclick="setFeedFilter('foryou')">Per te</button>
-        <button class="search-tab" id="feedAllTab" onclick="setFeedFilter('all')">Recenti</button>
-        <button class="search-tab" id="feedFollowedTab" onclick="setFeedFilter('followed')">Seguiti</button>
-      </div>
+      <button id="friendsButton" class="btn-soft friends-button" onclick="toggleFriends()" aria-controls="friendsPanel" aria-expanded="false"><span>👥 Nuovi amici</span></button>
+      <div id="friendsPanel" hidden></div>
       <div id="publishedPosts"></div>
     </section>
 
@@ -2760,7 +2760,7 @@ function leaveAccount(){
   clearTournaments();
   clearCups();
   clearSafety();
-  clearFeed();
+  clearFriends();
   clearSettings();
   closeCamera();
   $('#cupsModal').classList.remove('open');
@@ -3038,6 +3038,7 @@ function applyRegisteredProfile(account){
  refreshStories();
  refreshConversations();
  refreshOwnFollows();
+ refreshFriends();
  $('#goLiveButton').hidden = !isAdult(account.birthDate);
  refreshLives();
  if(account.id !== adsAccountId){ adsAccountId = account.id; showGoogleAds(account); }
@@ -3413,8 +3414,12 @@ async function refreshNotifications(){
   try {
     const items = await stadiumApi.listNotifications();
     if(request !== notificationsRequest || !currentAccount) return;
+    const known = new Set(notifications.map(item => item.id));
+    const fresh = items.filter(item => item.unread && !known.has(item.id)).map(item => item.kind);
     notifications = items;
     renderNotifications();
+    if(fresh.includes('follow_request')) refreshFriends();
+    if(fresh.includes('follow_accepted')) refreshUserPosts();
   } catch(error) {
     console.error('Impossibile caricare le notifiche:', error.cause || error);
   }
@@ -3431,7 +3436,7 @@ function closeNotifications(){
 }
 
 function renderNotifications(){
-  const texts = {follow:'ha iniziato a seguirti', like:'ha messo Mi piace al tuo post', comment:'ha commentato il tuo post', result:'ha pubblicato il risultato della tua partita',
+  const texts = {follow:'ha iniziato a seguirti', follow_request:'vuole seguirti: accetta o rifiuta', follow_accepted:'ha accettato la tua richiesta: ora vedi i suoi post', like:'ha messo Mi piace al tuo post', comment:'ha commentato il tuo post', result:'ha pubblicato il risultato della tua partita',
     join_request:'ha chiesto di giocare nel tuo torneo', join_accepted:'ha accettato la tua iscrizione al torneo',
     join_rejected:'non ha accettato la tua iscrizione al torneo', admin_added:'ti ha scelto come amministratore del suo torneo',
     streamer_added:'ti ha delegato a trasmettere le partite del torneo', result_report:'ha segnalato un risultato sbagliato nel tuo torneo',
@@ -3460,6 +3465,10 @@ function openNotification(id){
   markNotificationsRead();
   if(!item) return;
   if(item.kind === 'result_review') return openModeration();
+  if(item.kind === 'follow_request'){
+    goTab('home');
+    return showFriends(true);
+  }
   if(item.tournamentId){
     goTab('my-tournaments');
     openTournaments(item.tournamentId, item.kind === 'join_request' ? 'manage' : item.kind === 'join_accepted' ? 'teams' : ['streamer_added', 'result_report', 'result_report_closed', 'result_corrected'].includes(item.kind) ? 'calendar' : null);
@@ -3780,24 +3789,39 @@ async function openFollowList(kind){
   try {
     const people = await stadiumApi.listFollows(kind);
     if(token !== openedPerson) return;
-    show(`<div class="search-results">${people.map(person => `
-      <button class="search-result" onclick="openPerson('${person.id}')">${personRow(person)}<span style="color:var(--gold-deep)">›</span></button>`).join('')
+    show(`<div class="search-results">${people.map(person => `<div class="friend-row">
+      <button class="friend-open" onclick="openPerson('${person.id}')">${personRow(person)}</button>${kind === 'followers' ? `<button class="btn-soft" onclick="dropFollower('${person.id}')">Rimuovi</button>` : ''}</div>`).join('')
       || message(kind === 'followers' ? 'Non hai ancora follower.' : 'Non segui ancora nessuno.')}</div>`);
   } catch(error) {
     if(token === openedPerson) show(message(error.message));
   }
 }
 
+async function dropFollower(id){
+  if(!confirm('Rimuovere questa persona dai tuoi follower? Non riceverà un avviso.')) return;
+  try {
+    await stadiumApi.removeFollower(id);
+    toast('Follower rimosso');
+    refreshOwnFollows();
+    openFollowList('followers');
+  } catch(error) {
+    console.error('Follower non rimosso:', error.cause || error);
+    toast(error.message);
+  }
+}
+
 async function toggleFollow(){
   const token = openedPerson;
+  const {followed, requested} = token.follow;
+  if(followed && !token.person.is_public && !confirm('Per seguire di nuovo questo profilo privato dovrai inviare un’altra richiesta. Continuare?')) return;
   const button = $('#followButton');
   setBusy(button, true);
   try {
-    await stadiumApi.setFollowing(token.id, !token.follow.followed);
-    if(token === openedPerson){
-      token.follow = await stadiumApi.followInfo(token.id);
-      if(token === openedPerson) showFollow();
-    }
+    if(followed) await stadiumApi.unfollow(token.id);
+    else if(requested) await stadiumApi.withdrawFollow(token.id);
+    else toast(await stadiumApi.follow(token.id) ? 'Ora lo segui' : 'Richiesta inviata');
+    if(token === openedPerson) openPerson(token.id);
+    refreshFriends();
     refreshOwnFollows();
     refreshUserPosts();
   } catch(error) {
@@ -3809,13 +3833,14 @@ async function toggleFollow(){
 }
 
 function showFollow(){
-  const {followers, following, followed} = openedPerson.follow;
+  const {followers, following, followed, requested} = openedPerson.follow;
   $('#personCounts').innerHTML = `<b>${followers}</b> follower • <b>${following}</b> seguiti`;
   const button = $('#followButton');
   if(!button) return;
-  button.textContent = followed ? '✓ Segui già' : '➕ Segui';
-  button.title = followed ? 'Smetti di seguire' : 'Segui';
-  button.className = followed ? 'btn-soft' : 'btn-gold';
+  const request = !openedPerson.person.is_public;
+  button.textContent = followed ? '✓ Segui già' : requested ? 'Richiesta inviata' : request ? '➕ Invia richiesta' : '➕ Segui';
+  button.title = followed ? 'Smetti di seguire' : requested ? 'Ritira la richiesta' : request ? 'Invia richiesta' : 'Segui';
+  button.className = followed || requested ? 'btn-soft' : 'btn-gold';
 }
 
 function watchPersonStory(){
@@ -3846,10 +3871,11 @@ async function openPerson(id){
       stadiumApi.getProfile(id), stadiumApi.canMessage(id), stadiumApi.isBlocked(id), stadiumApi.followInfo(id)]);
     if(token !== openedPerson) return;
     if(!person){
-      $('#personContent').innerHTML = message('Questo profilo è privato o non esiste più.');
+      $('#personContent').innerHTML = message('Questo profilo non è disponibile.');
       return;
     }
     Object.assign(token, {person, blocked, follow});
+    const locked = !person.is_public && !follow.followed;
     const name = personName(person);
     const sport = person.sport ? person.sport[0].toUpperCase() + person.sport.slice(1) : '';
     const details = [sport, person.role, placeName(person.location)].filter(Boolean).join(' • ');
@@ -3863,17 +3889,17 @@ async function openPerson(id){
       </div>
       <div class="quick-actions">
         ${blocked ? '' : '<button id="followButton" class="btn-gold" onclick="toggleFollow()"></button>'}
-        ${blocked ? '' : cupButton('user', id, false, 'btn-soft')}
+        ${blocked || locked ? '' : cupButton('user', id, false, 'btn-soft')}
         ${allowed ? '<button class="btn-gold" onclick="messagePerson()">✉️ Invia messaggio</button>' : ''}
         ${storyGroups.some(group => group.author.id === id) ? '<button class="btn-soft" onclick="watchPersonStory()">Guarda storia</button>' : ''}
         <button class="btn-soft" onclick="toggleBlock()">${blocked ? 'Sblocca' : 'Blocca'}</button>
         ${reportButton('user', id)}
       </div>
-      ${allowed || blocked ? '' : '<div style="font-size:12px;color:var(--muted);margin-bottom:10px">Questo utente non accetta messaggi.</div>'}
-      <div id="personPages"></div>`;
+      ${allowed || blocked || locked ? '' : '<div style="font-size:12px;color:var(--muted);margin-bottom:10px">Questo utente non accetta messaggi.</div>'}
+      <div id="personPages">${locked && !blocked ? `<div class="private-note">🔒 <b>Questo profilo è privato</b><br>${follow.requested ? 'Vedrai i suoi post quando accetterà la tua richiesta.' : 'Invia una richiesta: se ti accetta, vedrai i suoi post.'}</div>` : ''}</div>`;
     showFollow();
     loadCupTotals([], [id]);
-    if(!blocked) openProfilePages('person', $('#personPages'), id);
+    if(!blocked && !locked) openProfilePages('person', $('#personPages'), id);
   } catch(error) {
     if(token !== openedPerson) return;
     console.error('Impossibile aprire il profilo:', error.cause || error);
@@ -4004,7 +4030,6 @@ let userPostsAvailable = false;
 let userPostsRequest = 0;
 const pendingLikes = new Set();
 let postAuthor = {name:'', initials:''};
-let feedFilter = 'foryou';
 let editingPostId = null;
 let savingPost = false;
 let postDraftVersion = 0;
@@ -4151,7 +4176,7 @@ async function refreshUserPosts(){
   const pages = reloadProfilePages();
   const request = ++userPostsRequest;
   try {
-    const posts = await stadiumApi.listPosts(await loadFeedOrder());
+    const posts = await stadiumApi.listPosts();
     if(request !== userPostsRequest) return;
     publishedUserPosts = posts;
     userPostsAvailable = true;
@@ -4285,21 +4310,8 @@ function renderPublishedPosts(status = ''){
     $('#publishedPosts').innerHTML = message;
     return;
   }
-  const markup = postsHtml;
-  $('#publishedPosts').innerHTML = feedFilter === 'followed'
-    ? markup(publishedUserPosts.filter(post => post.followed)) || '<div class="card feed-card">Nessun post dalle persone che segui.</div>'
-    : feedFilter === 'foryou' ? forYouHtml(publishedUserPosts, markup)
-    : markup(publishedUserPosts);
-  watchFeed();
+  $('#publishedPosts').innerHTML = postsHtml(publishedUserPosts) || '<div class="card feed-card">Ancora nessun post. Il primo può essere il tuo.</div>';
   renderProfilePages();
-}
-
-function setFeedFilter(filter){
-  feedFilter = filter;
-  $('#feedForYouTab').classList.toggle('on', filter === 'foryou');
-  $('#feedAllTab').classList.toggle('on', filter === 'all');
-  $('#feedFollowedTab').classList.toggle('on', filter === 'followed');
-  if(userPostsAvailable) renderPublishedPosts();
 }
 
 async function likeUserPost(id){
@@ -4597,7 +4609,7 @@ renderAdSlots();
 renderConversations();
 </script>
 <script src="sicurezza.js"></script>
-<script src="perte.js"></script>
+<script src="amici.js"></script>
 <script src="pagine.js"></script>
 <script src="benvenuto.js"></script>
 <script src="formazione.js"></script>

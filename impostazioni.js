@@ -2,8 +2,8 @@
 (() => {
   const esc = escapePostHtml;
   const PRIVACY = [
-    ['publicProfile', 'Profilo pubblico', 'Gli utenti registrati possono trovarti e vedere post e storie. Se è spento ti vedi solo tu.'],
-    ['directMessages', 'Messaggi diretti', 'Se il profilo è pubblico, gli altri possono scriverti.'],
+    ['publicProfile', 'Profilo pubblico', 'Tutti gli iscritti vedono i tuoi post e le tue storie. Se è spento li vede solo chi accetti; username e foto profilo restano visibili.'],
+    ['directMessages', 'Messaggi diretti', 'Gli iscritti possono scriverti. Con il profilo privato, solo chi ti segue.'],
     ['name', 'Mostra nome e cognome', 'Altrimenti si vede solo il tuo username.'],
     ['sport', 'Mostra lo sport preferito', ''],
     ['role', 'Mostra il ruolo', ''],

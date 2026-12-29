@@ -100,9 +100,9 @@ test('le funzioni interne non sono richiamabili dal client', async () => {
   await denied(as(ANNA, "select notify_tournament($1, 'admin_added', $1)", [ANNA]));
 });
 
-test('profili: pubblici visibili, privati e dati personali no', async () => {
+test('profili: schede visibili, dati personali no', async () => {
   const { rows } = await as(CARLA, 'select username from profiles order by username');
-  assert.deepEqual(rows.map(r => r.username), ['anna', 'carla']);
+  assert.deepEqual(rows.map(r => r.username), ['anna', 'bruno', 'carla'], 'anche la scheda dei profili privati; chi non ha una data di nascita non si trova');
   const priv = await as(CARLA, 'select id from profile_private');
   assert.deepEqual(priv.rows.map(r => r.id), [CARLA]);
 });
@@ -193,7 +193,7 @@ test('rendere privato il profilo nasconde subito i post', async () => {
   await as(ANNA, 'update profiles set is_public = true where id = $1', [ANNA]);
 });
 
-test('foto profilo: solo la propria, visibile con il profilo pubblico', async () => {
+test('foto profilo: solo la propria, visibile con la scheda', async () => {
   const photo = `${ANNA}/avatar/a.jpg`;
   const visible = async user =>
     (await as(user, 'select 1 from storage.objects where name = $1', [photo])).rows.length === 1;
@@ -203,7 +203,7 @@ test('foto profilo: solo la propria, visibile con il profilo pubblico', async ()
   assert.equal(await visible(CARLA), true);
   await denied(as(CARLA, 'update profiles set avatar_path = $2 where id = $1', [CARLA, `${BRUNO}/x.jpg`]), '23514');
   await as(ANNA, 'update profiles set is_public = false where id = $1', [ANNA]);
-  assert.equal(await visible(CARLA), false);
+  assert.equal(await visible(CARLA), true, 'anche con il profilo privato');
   await as(ANNA, 'update profiles set is_public = true where id = $1', [ANNA]);
 });
 
@@ -302,7 +302,7 @@ test('segui: solo profili pubblici, numeri visibili ma non gli elenchi altrui', 
   await denied(follow(CARLA, BRUNO));
   await denied(as(CARLA, 'insert into follows (follower_id, followed_id) values ($1, $2)', [BRUNO, ANNA]));
   assert.deepEqual(await counts(BRUNO, ANNA), { followers: 1, following: 0 });
-  assert.equal(await counts(CARLA, BRUNO), undefined, 'profilo privato');
+  assert.deepEqual(await counts(CARLA, BRUNO), { followers: 0, following: 0 });
   assert.equal((await as(BRUNO, 'select 1 from follows')).rows.length, 0);
   assert.equal((await as(BRUNO, 'delete from follows')).affectedRows, 0);
   await denied(as(null, 'select * from follow_counts($1)', [ANNA]));
@@ -958,4 +958,69 @@ test('pagine del profilo: Bacheca e Galleria', async () => {
   await denied(as(ANNA, "update posts set page = 'wall' where id = $1", [id]));
   assert.equal((await as(ANNA, 'select page from posts where id = $1', [post(1)])).rows[0].page, 'wall');
   await as(ANNA, 'delete from posts where id = $1', [id]);
+});
+
+test('profilo privato: si trova, ma i contenuti li vede solo chi è accettato', async () => {
+  const id = n => `00000000-0000-4000-8000-0000000007${n}`;
+  const [PIA, UGO, TEO, MIA] = ['01', '02', '03', '04'].map(id);
+  await signUp(PIA, 'pia', false, { allow_messages: true });
+  await signUp(UGO, 'ugo', true);
+  await signUp(TEO, 'teo', true);
+  const teen = new Date(); teen.setFullYear(teen.getFullYear() - 17);
+  await signUp(MIA, 'mia', false, { birth_date: teen.toISOString().slice(0, 10) });
+  const item = '10000000-0000-4000-8000-0000000007aa';
+  const photo = `${PIA}/${item}/a.jpg`;
+  await upload(PIA, photo);
+  await savePost(PIA, item, 'Solo amici', [{ path: photo, type: 'image', name: 'a.jpg' }]);
+  await as(PIA, "insert into stories (path, type) values ($1, 'image')", [`${PIA}/stories/s.jpg`]);
+  const sees = async user => (await as(user, `select (select count(*) from posts where author_id = $1)::int as p, (select count(*) from stories where author_id = $1)::int as s,
+    (select count(*) from post_attachments where post_id = $2)::int as a, (select count(*) from storage.objects where name = $3)::int as f,
+    (select count(*) from profiles where id = $1)::int as c`, [PIA, item, photo])).rows[0];
+  const card = { p: 0, s: 0, a: 0, f: 0, c: 1 };
+  const all = { p: 1, s: 1, a: 1, f: 1, c: 1 };
+  const ask = async (user, target) => (await as(user, 'select request_follow($1) as now', [target])).rows[0].now;
+  const answer = (user, from, yes) => as(user, 'select answer_follow($1, $2)', [from, yes]);
+  const news = async (user, kind) => (await as(user, 'select 1 from notifications where kind = $1', [kind])).rows.length;
+  const people = async user => (await as(user, 'select * from new_people()')).rows;
+
+  assert.deepEqual(await sees(UGO), card);
+  await denied(as(UGO, 'insert into follows (followed_id) values ($1)', [PIA]));            // niente scorciatoie
+  await denied(as(UGO, 'insert into follow_requests (target_id) values ($1)', [PIA]));
+  await denied(as(UGO, 'insert into post_likes (post_id) values ($1)', [item]));
+  await denied(as(UGO, "select give_cup('post', $1)", [item]));
+  assert.equal((await as(UGO, 'select can_message($1) as m', [PIA])).rows[0].m, false);
+  assert.equal(await ask(UGO, PIA), false);
+  assert.equal(await ask(UGO, PIA), false);                                                  // ripetuta: un solo avviso
+  assert.equal(await news(PIA, 'follow_request'), 1);
+  assert.deepEqual(await sees(UGO), card, 'la richiesta da sola non basta');
+  assert.equal((await as(TEO, 'select 1 from follow_requests')).rows.length, 0);
+  await denied(answer(UGO, UGO, true), '22023');                                             // non si accetta da solo
+  await denied(answer(TEO, UGO, true), '22023');
+  assert.equal((await people(UGO)).find(row => row.user_id === PIA).requested, true);
+  await answer(PIA, UGO, true);
+  assert.deepEqual(await sees(UGO), all);
+  assert.deepEqual(await sees(TEO), card);
+  assert.equal(await news(UGO, 'follow_accepted'), 1);
+  assert.equal((await as(UGO, 'select can_message($1) as m', [PIA])).rows[0].m, true);
+  assert.ok(!(await people(UGO)).some(row => row.user_id === PIA));
+  await as(PIA, 'delete from follows where follower_id = $1', [UGO]);                        // follower rimosso
+  assert.deepEqual(await sees(UGO), card);
+
+  await ask(TEO, PIA);
+  await answer(PIA, TEO, false);
+  assert.deepEqual(await sees(TEO), card);
+  assert.equal(await news(TEO, 'follow_accepted'), 0);
+  assert.equal(await ask(PIA, TEO), true, 'profilo pubblico: subito');
+  await ask(TEO, PIA);
+  await as(PIA, 'insert into user_blocks (blocked_id) values ($1)', [TEO]);
+  assert.equal((await as(PIA, 'select 1 from follow_requests')).rows.length, 0);
+  await denied(ask(TEO, PIA));
+
+  // Un minorenne con profilo privato non è trovato né contattato dagli adulti.
+  assert.equal((await as(UGO, 'select 1 from profiles where id = $1', [MIA])).rows.length, 0);
+  await denied(ask(UGO, MIA));
+  assert.ok(!(await people(UGO)).some(row => row.user_id === MIA));
+  assert.equal((await as(UGO, 'select can_find($1) as f', [MIA])).rows[0].f, false);
+  await denied(as(null, 'select * from new_people()'));
+  await denied(as(null, 'select request_follow($1)', [PIA]));
 });

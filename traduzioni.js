@@ -2,6 +2,33 @@
 // Le frasi mancanti restano in italiano. Il pannello degli amministratori è solo in italiano.
 (() => {
   const texts = `
+Nuovi amici|New friends|Nuevos amigos|Novos amigos
+👥 Nuovi amici|👥 New friends|👥 Nuevos amigos|👥 Novos amigos
+← Torna ai post|← Back to posts|← Volver a las publicaciones|← Voltar às publicações
+Vogliono seguirti|They want to follow you|Quieren seguirte|Querem seguir você
+Persone che non conosci ancora|People you don’t know yet|Personas que aún no conoces|Pessoas que você ainda não conhece
+Conosci già tutti! Torna più tardi: qui compaiono i nuovi iscritti.|You already know everyone! Come back later: new members appear here.|¡Ya conoces a todos! Vuelve más tarde: aquí aparecen los nuevos miembros.|Você já conhece todo mundo! Volte mais tarde: os novos membros aparecem aqui.
+➕ Invia richiesta|➕ Send request|➕ Enviar solicitud|➕ Enviar pedido
+Richiesta inviata|Request sent|Solicitud enviada|Pedido enviado
+Ritira la richiesta|Withdraw request|Retirar la solicitud|Retirar o pedido
+Ritirare la richiesta?|Withdraw the request?|¿Retirar la solicitud?|Retirar o pedido?
+Hai troppe richieste in attesa. Riprova più tardi.|You have too many pending requests. Try again later.|Tienes demasiadas solicitudes pendientes. Inténtalo más tarde.|Você tem pedidos demais em espera. Tente mais tarde.
+Impossibile caricare le richieste.|Could not load requests.|No se pudieron cargar las solicitudes.|Não foi possível carregar os pedidos.
+Impossibile caricare le persone.|Could not load people.|No se pudieron cargar las personas.|Não foi possível carregar as pessoas.
+vuole seguirti: accetta o rifiuta|wants to follow you: accept or decline|quiere seguirte: acepta o rechaza|quer seguir você: aceite ou recuse
+ha accettato la tua richiesta: ora vedi i suoi post|accepted your request: you can now see their posts|ha aceptado tu solicitud: ya ves sus publicaciones|aceitou seu pedido: agora você vê as publicações
+Rimuovere questa persona dai tuoi follower? Non riceverà un avviso.|Remove this person from your followers? They won’t be notified.|¿Eliminar a esta persona de tus seguidores? No recibirá ningún aviso.|Remover esta pessoa dos seus seguidores? Ela não será avisada.
+Follower rimosso|Follower removed|Seguidor eliminado|Seguidor removido
+Per seguire di nuovo questo profilo privato dovrai inviare un’altra richiesta. Continuare?|To follow this private profile again you’ll need to send another request. Continue?|Para volver a seguir este perfil privado tendrás que enviar otra solicitud. ¿Continuar?|Para seguir este perfil privado de novo você terá que enviar outro pedido. Continuar?
+Questo profilo non è disponibile.|This profile is not available.|Este perfil no está disponible.|Este perfil não está disponível.
+Questo profilo è privato|This profile is private|Este perfil es privado|Este perfil é privado
+Vedrai i suoi post quando accetterà la tua richiesta.|You’ll see their posts when they accept your request.|Verás sus publicaciones cuando acepte tu solicitud.|Você verá as publicações quando seu pedido for aceito.
+Invia una richiesta: se ti accetta, vedrai i suoi post.|Send a request: if they accept, you’ll see their posts.|Envía una solicitud: si te acepta, verás sus publicaciones.|Envie um pedido: se for aceito, você verá as publicações.
+Pubblico: tutti gli iscritti vedono i tuoi post|Public: all members see your posts|Público: todos los miembros ven tus publicaciones|Público: todos os membros veem suas publicações
+Privato: vede i tuoi post solo chi accetti|Private: only people you accept see your posts|Privado: solo quien aceptes ve tus publicaciones|Privado: só quem você aceitar vê suas publicações
+Username e foto profilo si vedono sempre. Scegli cos’altro mostrare:|Your username and profile photo are always visible. Choose what else to show:|El nombre de usuario y la foto de perfil siempre se ven. Elige qué más mostrar:|O nome de usuário e a foto do perfil sempre aparecem. Escolha o que mais mostrar:
+Gli iscritti possono scriverti. Con il profilo privato, solo chi ti segue.|Members can message you. With a private profile, only your followers can.|Los miembros pueden escribirte. Con el perfil privado, solo quien te sigue.|Os membros podem escrever para você. Com o perfil privado, só quem segue você.
+Tutti gli iscritti vedono i tuoi post e le tue storie. Se è spento li vede solo chi accetti; username e foto profilo restano visibili.|All members see your posts and stories. If off, only people you accept see them; your username and profile photo stay visible.|Todos los miembros ven tus publicaciones e historias. Si está desactivado, solo las ve quien aceptes; el nombre de usuario y la foto siguen visibles.|Todos os membros veem suas publicações e stories. Se estiver desligado, só quem você aceitar vê; o nome de usuário e a foto continuam visíveis.
 Benvenuto in The Stadium|Welcome to The Stadium|Bienvenido a The Stadium|Bem-vindo ao The Stadium
 Qui trovi tornei, atleti e una community di sportivi. Ti mostriamo come funziona in pochi passi.|Here you’ll find tournaments, athletes and a sports community. We’ll show you how it works in a few steps.|Aquí encuentras torneos, atletas y una comunidad de deportistas. Te mostramos cómo funciona en pocos pasos.|Aqui você encontra torneios, atletas e uma comunidade esportiva. Mostramos como funciona em poucos passos.
 La tua pagina|Your page|Tu página|Sua página
