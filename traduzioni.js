@@ -2,6 +2,7 @@
 // Le frasi mancanti restano in italiano. Il pannello degli amministratori è solo in italiano.
 (() => {
   const texts = `
+Allenamento|Training|Entreno|Treino|Training|تدريب
 Negozio|Shop|Tienda|Loja|Boutique|المتجر
 Il tuo allenamento|Your training|Tu entrenamiento|Seu treino|Ton entraînement|تدريبك
 Pagina in fase di lavorazione|This page is being built|Página en construcción|Página em construção|Page en cours de préparation|هذه الصفحة قيد الإعداد
@@ -732,7 +733,7 @@ Privacy|Privacy|Privacidad|Privacidade|Confidentialité|الخصوصية
 Privacy e sicurezza|Privacy and security|Privacidad y seguridad|Privacidade e segurança|Confidentialité et sécurité|الخصوصية والأمان
 Privato: solo io|Private: only me|Privado: solo yo|Privado: só eu|Privé : moi seul|خاص: أنا فقط
 Pubblico: gli utenti registrati|Public: registered users|Público: usuarios registrados|Público: usuários cadastrados|Public : les membres inscrits|عام: المستخدمون المسجلون
-Profilo|Profile|Perfil|Perfil|Profil|الملف الشخصي
+Profilo|Profile|Perfil|Perfil|Profil|ملفي
 Profilo aggiornato|Profile updated|Perfil actualizado|Perfil atualizado|Profil mis à jour|تم تحديث الملف الشخصي
 Profilo pubblico|Public profile|Perfil público|Perfil público|Profil public|ملف عام
 Pubblica|Publish|Publicar|Publicar|Publier|نشر

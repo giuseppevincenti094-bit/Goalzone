@@ -1537,6 +1537,13 @@ body.in-messages{overflow:hidden}
 [dir="rtl"] .set-switch:checked::after{transform:translateX(-18px)}
 [dir="rtl"] .stadium-ticker-window,[dir="rtl"] .formation-layout,[dir="rtl"] .sport-mark,[dir="rtl"] #cupsHeader{direction:ltr}
 /* Negozio e allenamento */
+@media(max-width:480px){
+  .bottom-nav{padding-left:6px;padding-right:6px;gap:0}
+  .bnav{flex:1 1 auto;padding-left:1px;padding-right:1px;font-size:9px;letter-spacing:0;white-space:nowrap}
+  .bnav-fab{flex:none;margin-left:2px;margin-right:2px}
+}
+@media(max-width:380px){.bottom-nav{width:calc(100% - 8px)}.bnav{font-size:8.5px}.bnav-fab{width:44px;height:44px}}
+@media(max-width:340px){.bnav{font-size:7.5px}.bnav-fab{width:40px;height:40px}}
 .shop-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:14px 0}
 .shop-box{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:150px;padding:14px;border:1px solid var(--border);border-radius:18px;background:var(--surface);color:var(--text);font:inherit;font-size:14px;text-align:center}
 .shop-box small{color:var(--muted);font-size:12px}.shop-icon{font-size:30px}
@@ -2012,8 +2019,6 @@ body.in-messages{overflow:hidden}
       </div>
       <div class="quick-actions">
         <button class="btn-soft" onclick="openStoriesDrawer()">Guarda le storie</button>
-        <button class="btn-soft" onclick="openShop()">🛍️ Negozio</button>
-        <button class="btn-soft" onclick="openTraining()">🏋️ Il tuo allenamento</button>
       </div>
       <div id="homeComposerSlot"><div class="card post-composer" id="postComposer">
         <div class="post-composer-row">
@@ -2141,11 +2146,19 @@ body.in-messages{overflow:hidden}
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 15a3 3 0 01-3 3H8l-5 3V6a3 3 0 013-3h12a3 3 0 013 3v9z"/><path d="M8 9h8M8 13h5"/></svg>
     Messaggi
   </button>
+  <button class="bnav" id="bn-shop" onclick="openShop()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M5 8h14l1 12a1 1 0 01-1 1H5a1 1 0 01-1-1L5 8z"/><path d="M8.5 10.5V7a3.5 3.5 0 017 0v3.5"/></svg>
+    Negozio
+  </button>
   <button class="bnav-fab" onclick="openGlobalSearch()" title="Cerca utenti e tornei" aria-label="Cerca">
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
       <circle cx="11" cy="11" r="6.5"/>
       <path d="M16 16l4.2 4.2"/>
     </svg>
+  </button>
+  <button class="bnav" id="bn-training" onclick="openTraining()" title="Il tuo allenamento">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M7 6v12M17 6v12M3.5 9v6M20.5 9v6M7 12h10"/></svg>
+    Allenamento
   </button>
   <button class="bnav" id="bn-tournaments" onclick="goTab('my-tournaments')">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M8 21h8M12 17v4M7 4h10v4a5 5 0 01-10 0V4z"/><path d="M7 6H3v2a4 4 0 004 4M17 6h4v2a4 4 0 01-4 4"/></svg>
