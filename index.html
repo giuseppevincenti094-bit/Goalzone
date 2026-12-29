@@ -1435,6 +1435,26 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
 .camera:has(#cameraVideo.on) .camera-shot{background-color:#e5333d}.camera.recording .camera-shot{border-radius:22px}
 .camera-done{display:none;gap:8px}.camera-done button{flex:1}
 .camera.has-result .camera-done{display:flex}.camera.has-result :is(.camera-live,#cameraView){display:none}
+/* Schermo intero: profili, post, ricerca, notifiche, messaggi */
+.modal.full{padding:0;align-items:stretch;background:var(--bg)}
+.modal.full>.card{width:100%!important;max-width:none!important;height:100vh!important;height:100dvh!important;max-height:none!important;border:0;border-radius:0;box-shadow:none;overflow:auto;background:var(--bg);padding:0 max(16px,calc((100% - 760px)/2)) calc(24px + env(safe-area-inset-bottom))!important}
+.modal.full>.card::before,.modal.full>.card::after{display:none}
+.modal.full>.card>:first-child:not([hidden]){position:sticky;top:0;z-index:5;margin:0 0 10px!important;padding:calc(10px + env(safe-area-inset-top)) 0 10px!important;background:var(--bg)}
+#commentsModal.full>.card{overflow:hidden}
+body:has(.modal.full.open){overflow:hidden}
+body.in-messages{overflow:hidden}
+.in-messages .topbar,.in-messages .bottom-nav{display:none}
+.modal.full .gallery-open .post-feed-card{padding:0;background:none}
+.in-messages #messagesSection{position:fixed;inset:0;z-index:75;display:flex!important;flex-direction:column;background:var(--bg);padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.in-messages #messagesSection .sec-head{display:flex;align-items:center;justify-content:flex-start;gap:12px;margin:0;padding:10px 14px}
+.in-messages .messages-layout{flex:1;min-height:0;height:auto;border-width:1px 0 0;border-radius:0;box-shadow:none;background:var(--bg)}
+@media(min-width:700px){.in-messages .messages-layout{grid-template-columns:320px minmax(0,1fr)}}
+@media(max-width:600px){.in-messages #messagesSection:has(.chat-open) .sec-head{display:none}}
+/* Torneo come profilo */
+.cup-icon.has-photo{overflow:hidden;background:none}.cup-icon img{width:100%;height:100%;object-fit:cover}
+.cup-banner .cup-icon{width:72px;height:72px;border-radius:50%;font-size:34px}
+.cup-main .cup-fans{display:inline;font-size:13px;color:var(--text)}
+#postComposer[data-tournament] #goLiveButton{display:none}
 /* Nuovi amici */
 .friends-button{width:100%;justify-content:center;gap:8px;min-height:46px;margin-bottom:14px;font-size:14px}
 .friend-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)}.friend-row:last-child{border-bottom:0}
@@ -1902,8 +1922,8 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
 
     <section id="messagesSection" class="messages-section" style="display:none">
       <div class="sec-head">
+        <button class="btn-soft" onclick="goTab('home')">‹ Indietro</button>
         <div class="sec-title">Messaggi</div>
-        <div class="sec-sub">COMMUNITY</div>
       </div>
       <div class="card messages-layout">
         <aside class="conversation-list" id="conversationList"></aside>
@@ -1938,6 +1958,7 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
           <div class="post-avatar" id="composerAvatar"></div>
           <div class="post-composer-main">
             <div id="postEditNotice" role="status" style="display:none;margin-bottom:8px;font-size:12px;font-weight:800">✏️ Stai modificando il tuo post: cambia il testo qui sotto e premi «Salva modifiche».</div>
+            <p id="postAsCup" class="cup-note" hidden><span>🏆 Pubblichi come torneo:</span> <b data-raw></b></p>
             <textarea id="postText" class="post-input" placeholder="Condividi una vittoria, una nota, una foto o un video..."></textarea>
             <div id="postAttachments" class="post-attachments"></div>
             <div class="post-composer-actions" data-emoji-row>
@@ -2092,7 +2113,7 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
     <div id="reportContent"></div>
   </div>
 </div>
-<div id="moderationModal" class="modal">
+<div id="moderationModal" class="modal full">
   <div class="card" style="width:100%;max-width:560px;max-height:90vh;overflow-y:auto;padding:16px" role="dialog" aria-modal="true" aria-labelledby="moderationTitle">
     <div class="sec-head"><b id="moderationTitle" style="font-size:17px">Segnalazioni da controllare</b><button class="btn-soft" onclick="$('#moderationModal').classList.remove('open')" aria-label="Chiudi">✕</button></div>
     <div id="moderationContent"></div>
@@ -2151,7 +2172,7 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
 </div>
 
 <!-- COMMENTS MODAL -->
-<div id="commentsModal" class="modal" style="z-index:86">
+<div id="commentsModal" class="modal full" style="z-index:86">
   <div class="card" style="width:100%;max-width:480px;overflow:hidden;display:flex;flex-direction:column;max-height:80vh">
     <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--border)">
       <div id="commentsTitle" style="font-size:13px;font-weight:900;text-transform:uppercase;letter-spacing:.06em">Discussioni Clip</div>
@@ -2220,10 +2241,11 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
 </div>
 
 <!-- GALLERIA: NUOVA PUBBLICAZIONE -->
-<div id="galleryModal" class="modal" style="z-index:85">
+<div id="galleryModal" class="modal full" style="z-index:85">
   <form class="card gallery-form" onsubmit="event.preventDefault();publishGalleryPost()">
     <div class="post-feed-head"><strong id="galleryFormTitle">Aggiungi alla Galleria</strong>
       <button type="button" class="btn-soft" onclick="closeGalleryForm()" aria-label="Chiudi">✕</button></div>
+    <p id="galleryAsCup" class="cup-note" hidden><span>🏆 Pubblichi come torneo:</span> <b data-raw></b></p>
     <input id="galleryFiles" type="file" accept="image/*,video/*" multiple hidden onchange="addGalleryFiles(event)">
     <div id="galleryDraft" class="gallery-grid"></div>
     <p class="cup-note">Da 1 a 10 foto o video. La prima è la copertina.</p>
@@ -2237,17 +2259,17 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
 </div>
 
 <!-- GALLERIA: POST APERTO -->
-<div id="galleryPostModal" class="modal" style="z-index:82" onclick="if(event.target===this)closeGalleryPost()">
+<div id="galleryPostModal" class="modal full" style="z-index:82" onclick="if(event.target===this)closeGalleryPost()">
   <div class="card gallery-open">
-    <div style="display:flex;justify-content:flex-end"><button class="btn-soft" style="padding:5px 10px" onclick="closeGalleryPost()" aria-label="Chiudi">✕</button></div>
+    <div><button class="btn-soft" onclick="closeGalleryPost()">‹ Indietro</button></div>
     <div id="galleryPost"></div>
   </div>
 </div>
 
 <!-- PROFILO DI UN ALTRO UTENTE -->
-<div id="personModal" class="modal" onclick="if(event.target===this)closePerson()">
+<div id="personModal" class="modal full" onclick="if(event.target===this)closePerson()">
   <div class="card" style="padding:16px;width:100%;max-width:640px;height:86vh;overflow:auto">
-    <div style="display:flex;justify-content:flex-end"><button class="btn-soft" style="padding:5px 10px" onclick="closePerson()" aria-label="Chiudi">✕</button></div>
+    <div><button class="btn-soft" onclick="closePerson()">‹ Indietro</button></div>
     <div id="personContent"></div>
   </div>
 </div>
@@ -2269,7 +2291,7 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
 </div>
 
 <!-- AVVIO DI UNA DIRETTA -->
-<div id="goLiveModal" class="modal">
+<div id="goLiveModal" class="modal full">
   <form class="card" style="padding:18px;width:100%;max-width:440px" onsubmit="event.preventDefault();startLive()">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b style="font-size:16px">🔴 Vai in diretta</b>
       <button type="button" class="btn-soft" style="padding:5px 10px" onclick="closeGoLive()" aria-label="Chiudi">✕</button></div>
@@ -2283,15 +2305,15 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
 </div>
 
 <!-- DIRETTA DI UNA PARTITA E GUIDA -->
-<div id="matchLiveModal" class="modal"><div class="card live-box" id="matchLiveContent"></div></div>
-<div id="liveGuideModal" class="modal" style="z-index:210" onclick="if(event.target===this)this.classList.remove('open')">
+<div id="matchLiveModal" class="modal full"><div class="card live-box" id="matchLiveContent"></div></div>
+<div id="liveGuideModal" class="modal full" style="z-index:210" onclick="if(event.target===this)this.classList.remove('open')">
   <div class="card live-box"><div class="live-head"><div><b>Come trasmettere una partita</b></div>
     <button class="btn-soft" onclick="$('#liveGuideModal').classList.remove('open')" aria-label="Chiudi">✕</button></div>
     <div id="liveGuideContent"></div></div>
 </div>
 
 <!-- GLOBAL SEARCH MODAL -->
-<div id="globalSearchModal" class="modal">
+<div id="globalSearchModal" class="modal full">
   <div class="card search-modal-panel" style="padding:16px">
     <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px">
       <div style="font-size:14px;font-weight:900">Cerca in STADIUM</div>
@@ -2312,7 +2334,7 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
 </div>
 
 <!-- NUMERI DEL SITO (solo amministratori) -->
-<div id="statsModal" class="modal">
+<div id="statsModal" class="modal full">
   <div class="card" style="width:100%;max-width:520px;max-height:86vh;overflow:auto;padding:16px">
     <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px"><b style="font-size:15px">📊 Numeri del sito</b>
       <button class="btn-soft" style="padding:5px 10px" onclick="$('#statsModal').classList.remove('open')" aria-label="Chiudi">✕</button></div>
@@ -2321,7 +2343,7 @@ body[data-sport="tennis"] .sport-mark.tennis{display:block}
 </div>
 
 <!-- NOTIFICATIONS MODAL -->
-<div id="notificationsModal" class="modal">
+<div id="notificationsModal" class="modal full">
   <div class="card header-dropdown-panel">
     <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px">
       <div style="font-size:14px;font-weight:900">Notifiche</div>
@@ -3210,7 +3232,7 @@ function renderGlobalSearch(){
         <span style="color:var(--gold-deep)">›</span>
       </button>`).join('') + tournaments.slice(0, 20).map(tournament => `
       <button class="search-result" onclick="openSearchedTournament('${tournament.id}')">
-        <span class="search-result-person"><span class="search-result-avatar">${sportIcon(tournament.sport)}</span><span><span class="search-result-name">${escapePostHtml(tournament.name)}</span><span class="search-result-meta" style="display:block">${escapePostHtml([tournament.city, tournament.teams + ' squadre'].filter(Boolean).join(' • '))}</span></span></span>
+        <span class="search-result-person"><span class="search-result-avatar${tournament.avatarUrl ? ' has-photo' : ''}">${tournament.avatarUrl ? avatarContent(tournament.name, tournament.avatarUrl) : sportIcon(tournament.sport)}</span><span><span class="search-result-name">${escapePostHtml(tournament.name)}</span><span class="search-result-meta" style="display:block">${escapePostHtml([tournament.city, tournament.teams + ' squadre'].filter(Boolean).join(' • '))}</span></span></span>
         <span style="color:var(--gold-deep)">›</span>
       </button>`).join('') + fields.slice(0, 20).map(field => `
       <button class="search-result" data-field="${escapePostHtml(field.name)}" onclick="closeGlobalSearch();openVenues(this.dataset.field)">
@@ -3437,11 +3459,12 @@ function closeNotifications(){
 
 function renderNotifications(){
   const texts = {follow:'ha iniziato a seguirti', follow_request:'vuole seguirti: accetta o rifiuta', follow_accepted:'ha accettato la tua richiesta: ora vedi i suoi post', like:'ha messo Mi piace al tuo post', comment:'ha commentato il tuo post', result:'ha pubblicato il risultato della tua partita',
-    join_request:'ha chiesto di giocare nel tuo torneo', join_accepted:'ha accettato la tua iscrizione al torneo',
+    tournament_follow:'ha iniziato a seguire il tuo torneo', join_request:'ha chiesto di giocare nel tuo torneo', join_accepted:'ha accettato la tua iscrizione al torneo',
     join_rejected:'non ha accettato la tua iscrizione al torneo', admin_added:'ti ha scelto come amministratore del suo torneo',
     streamer_added:'ti ha delegato a trasmettere le partite del torneo', result_report:'ha segnalato un risultato sbagliato nel tuo torneo',
     result_review:'ha contestato un risultato: controlla la segnalazione'};
   const site = {
+    tournament_post:item => `<b data-raw>${escapePostHtml(item.detail)}</b> <span>Il torneo che segui ha pubblicato un nuovo post.</span>`,
     removed:item => `<b>The Stadium</b> <span>Un tuo contenuto è stato rimosso perché viola le regole.</span> <span data-raw>${escapePostHtml(item.detail)}</span>`,
     suspended:item => `<b>The Stadium</b> <span>Il tuo account è stato sospeso.</span> <span data-raw>${escapePostHtml(item.detail)}</span>`,
     report_closed:item => `<b>The Stadium</b> <span>${item.detail === 'reject' ? 'Abbiamo controllato la tua segnalazione: il contenuto non viola le regole.' : 'Abbiamo controllato la tua segnalazione e preso provvedimenti. Grazie.'}</span>`,
@@ -3471,7 +3494,7 @@ function openNotification(id){
   }
   if(item.tournamentId){
     goTab('my-tournaments');
-    openTournaments(item.tournamentId, item.kind === 'join_request' ? 'manage' : item.kind === 'join_accepted' ? 'teams' : ['streamer_added', 'result_report', 'result_report_closed', 'result_corrected'].includes(item.kind) ? 'calendar' : null);
+    openTournaments(item.tournamentId, item.kind === 'tournament_post' ? 'posts' : item.kind === 'tournament_follow' ? 'followers' : item.kind === 'join_request' ? 'manage' : item.kind === 'join_accepted' ? 'teams' : ['streamer_added', 'result_report', 'result_report_closed', 'result_corrected'].includes(item.kind) ? 'calendar' : null);
   } else if(item.kind === 'comment') openComments(item.postId);
   else if(item.actor) openPerson(item.actor.id);
 }
@@ -4253,6 +4276,7 @@ async function publishUserPost(){
     return;
   }
   const id = isEditing ? editingPostId : crypto.randomUUID();
+  const tournament = isEditing ? null : $('#postComposer').dataset.tournament || null;
   const version = postDraftVersion;
   savingPost = true;
   setBusy($('#publishPostButton'), true);
@@ -4263,9 +4287,9 @@ async function publishUserPost(){
       attachments.push(item.file && item.type === 'image' && item.file.type !== 'image/gif'
         ? {...item, file:await preparePhoto(item.file, 2048)} : item);
     }
-    await stadiumApi.savePost({id, text, attachments, lang:stadiumLang()}, previous);
+    await stadiumApi.savePost({id, text, attachments, lang:stadiumLang(), tournament}, previous);
     if(version === postDraftVersion) resetPostDraft();
-    toast(isEditing ? 'Post aggiornato' : 'Post pubblicato nel feed e nel profilo');
+    toast(isEditing ? 'Post aggiornato' : tournament ? 'Post pubblicato nella pagina del torneo' : 'Post pubblicato nel feed e nel profilo');
     await refreshUserPosts();
   } catch(error) {
     console.error('Impossibile salvare il post:', error.cause || error);
@@ -4276,16 +4300,25 @@ async function publishUserPost(){
   }
 }
 
-// Elenco di post, uguale nella Home e nei profili.
+// Chi firma il post: una persona oppure un torneo. Gli amministratori vedono anche chi l'ha scritto.
+function postSigner(post){
+  const cup = post.tournament;
+  const name = cup ? cup.name : personName(post.author);
+  const photo = (cup || post.author)?.avatarUrl;
+  const open = cup ? `openTournamentPage('${cup.id}')` : post.author ? `openPerson('${post.author.id}')` : '';
+  return `<div class="post-feed-author" ${open ? `role="button" tabindex="0" style="cursor:pointer" onclick="${open}"` : ''}>
+          <div class="post-avatar${photo ? ' has-photo' : ''}">${cup && !photo ? sportIcon(cup.sport) : avatarContent(name, photo)}</div>
+          <div><div style="font-size:11px;font-weight:900" ${cup ? 'data-raw' : ''}>${escapePostHtml(name)}</div><div style="font-size:8.5px;color:var(--muted);margin-top:2px">${cup ? '<span>🏆 Torneo</span> • ' : ''}<span>${escapePostHtml(formatPostTime(post.createdAt))}</span>${post.managed && post.author ? ` • <span data-raw>@${escapePostHtml(post.author.username)}</span>` : ''}</div>${placeHtml(post.place)}</div>
+        </div>`;
+}
+
+// Elenco di post, uguale nella Home, nei profili e nei tornei.
 function postsHtml(posts){
   return posts.map(post => `
     <article class="card post-feed-card feed-card" data-post="${post.id}" ${post.own ? 'data-own-post' : ''}>
       <div class="post-feed-head">
-        <div class="post-feed-author" ${post.author ? `role="button" tabindex="0" style="cursor:pointer" onclick="openPerson('${post.author.id}')"` : ''}>
-          <div class="post-avatar${post.author?.avatarUrl ? ' has-photo' : ''}">${avatarContent(personName(post.author), post.author?.avatarUrl)}</div>
-          <div><div style="font-size:11px;font-weight:900">${escapePostHtml(personName(post.author))}</div><div style="font-size:8.5px;color:var(--muted);margin-top:2px">${escapePostHtml(formatPostTime(post.createdAt))}</div>${placeHtml(post.place)}</div>
-        </div>
-        ${post.own ? `<div><button class="post-tool" onclick="editUserPost('${post.id}')">Modifica</button> <button class="post-tool" onclick="deleteUserPost('${post.id}')">Elimina</button></div>` : reportButton('post', post.id, 'post-tool')}
+        ${postSigner(post)}
+        ${post.own ? `<div><button class="post-tool" onclick="editUserPost('${post.id}')">Modifica</button> <button class="post-tool" onclick="deleteUserPost('${post.id}')">Elimina</button></div>` : post.managed ? `<button class="post-tool" onclick="deleteUserPost('${post.id}')">Elimina</button>` : reportButton('post', post.id, 'post-tool')}
       </div>
       ${post.text ? `<div data-raw style="font-size:12px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere">${linkedText(post.text)}</div>` : ''}
       ${linkHtml(post.link)}
@@ -4363,7 +4396,7 @@ function cancelPostEdit(){
 }
 
 async function deleteUserPost(id){
-  const post = findPost(id, true);
+  const post = findPost(id, true) || postCopies(id).find(copy => copy.managed);
   if(!post || savingPost || !confirm('Eliminare questo post?')) return;
   try {
     await stadiumApi.deletePost(post);
@@ -4620,6 +4653,7 @@ renderConversations();
 <script src="fotocamera.js"></script>
 <script src="impostazioni.js"></script>
 <script src="app.js"></script>
+<script src="schermo.js"></script>
 <script>
 document.addEventListener('click', event => {
   const legal = event.target.closest('a[href^="privacy.html"],a[href^="termini.html"]');

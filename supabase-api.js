@@ -424,6 +424,7 @@ globalThis.createStadiumApi = function(client){
 
   const POST_COLUMNS = `id,text,page,place,link,created_at,author_id,
     author:profiles!posts_author_id_fkey${AUTHOR},
+    tournament:tournaments(id,name,sport,avatar_path),
     attachments:post_attachments(path,type,name,position),
     likes:post_likes(user_id),
     comments:post_comments(id,text,created_at,author:profiles!post_comments_author_id_fkey${AUTHOR})`;
@@ -448,10 +449,12 @@ globalThis.createStadiumApi = function(client){
     return toPosts(rows, id);
   }
 
-  // Una pagina del profilo: 'wall' (Bacheca) o 'gallery' (Galleria). before: data dell'ultimo post già caricato.
-  async function listPostsBy(authorId, page, {before, limit}){
+  // Una pagina di un profilo o di un torneo: 'wall' (Bacheca) o 'gallery' (Galleria). before: data dell'ultimo post già caricato.
+  // I post dei tornei stanno solo nella pagina del torneo, non in quella di chi li ha scritti.
+  async function listPostsBy(authorId, page, {before, limit, tournament}){
     const id = await currentUserId();
-    let query = postsQuery().eq('author_id', authorId).eq('page', page).limit(limit);
+    let query = postsQuery().eq('page', page).limit(limit);
+    query = tournament ? query.eq('tournament_id', tournament) : query.eq('author_id', authorId).is('tournament_id', null);
     if(before) query = query.lt('created_at', before);
     return toPosts(await run(query, 'Impossibile caricare i post.'), id);
   }
@@ -469,10 +472,10 @@ globalThis.createStadiumApi = function(client){
   }
 
   async function toPosts(rows, id){
-    const urls = await signPaths(rows.flatMap(post => [post.author?.avatar_path, ...post.attachments.map(item => item.path)]));
+    const urls = await signPaths(rows.flatMap(post => [post.author?.avatar_path, post.tournament?.avatar_path, ...post.attachments.map(item => item.path)]));
     return rows.map(post => ({
       id:post.id, text:post.text, page:post.page, place:post.place, link:post.link, createdAt:post.created_at, own:post.author_id === id,
-      author:withAvatar(post.author, urls),
+      author:withAvatar(post.author, urls), tournament:withAvatar(post.tournament, urls),
       likes:post.likes.length, liked:post.likes.some(like => like.user_id === id),
       attachments:post.attachments.map(item => ({
         type:item.type, name:item.name, path:item.path, url:urls[item.path] || ''
@@ -499,7 +502,7 @@ globalThis.createStadiumApi = function(client){
 
   // attachments: elementi nuovi {type,name,file} oppure già salvati {type,name,path}.
   // previous: il post prima della modifica, se esiste.
-  async function savePost({id, text, attachments, lang, page = 'wall', place = '', link = ''}, previous){
+  async function savePost({id, text, attachments, lang, page = 'wall', place = '', link = '', tournament = null}, previous){
     const userId = await currentUserId();
     const uploaded = [];
     try {
@@ -514,7 +517,7 @@ globalThis.createStadiumApi = function(client){
         }
         rows.push({path, type:item.type, name:item.name.slice(0, 255)});
       }
-      await run(client.rpc('save_post', {p_id:id, p_text:text, p_attachments:rows, p_lang:lang || '', p_page:page, p_place:place, p_link:link}), 'Impossibile salvare il post.');
+      await run(client.rpc('save_post', {p_id:id, p_text:text, p_attachments:rows, p_lang:lang || '', p_page:page, p_place:place, p_link:link, p_tournament:tournament}), 'Impossibile salvare il post.');
     } catch(error) {
       await removeFiles(uploaded);
       throw error;
@@ -556,7 +559,7 @@ globalThis.createStadiumApi = function(client){
 
   async function listTournaments(text){
     const id = await currentUserId();
-    let query = client.from('tournaments').select('id,name,sport,city,country,prize,owner_id,season,finished_at,champion,teams:tournament_teams(count),players:tournament_players(count)');
+    let query = client.from('tournaments').select('id,name,sport,city,country,prize,owner_id,avatar_path,season,finished_at,champion,teams:tournament_teams(count),players:tournament_players(count)');
     for(const word of text.replace(/[^\p{L}\p{N}\p{M}\s-]/gu, ' ').split(/\s+/).filter(Boolean).slice(0, 5)) query = query.ilike('name', `%${word}%`);
     const [rows, joined, managed] = await Promise.all([
       runCup(query.order('created_at', {ascending:false}).limit(100), 'Impossibile caricare i tornei.'),
@@ -564,13 +567,14 @@ globalThis.createStadiumApi = function(client){
       runCup(client.from('tournament_admins').select('tournament_id').eq('user_id', id), 'Impossibile caricare i tornei.')
     ]);
     const playing = new Set([...joined, ...managed].map(row => row.tournament_id));
-    return rows.map(row => ({...row, teams:row.teams[0].count, players:row.players[0].count, mine:row.owner_id === id || playing.has(row.id)}));
+    const urls = await signPaths(rows.map(row => row.avatar_path));
+    return rows.map(row => ({...withAvatar(row, urls), teams:row.teams[0].count, players:row.players[0].count, mine:row.owner_id === id || playing.has(row.id)}));
   }
 
   async function getTournament(id){
     const message = 'Impossibile caricare il torneo.';
     const of = (table, columns) => client.from(table).select(columns).eq('tournament_id', id);
-    const [cup, teams, players, matches, votes, own, admins, requests, asked, seasons, videos, gifts, gifted, disputes, names] = await Promise.all([
+    const [cup, teams, players, matches, votes, own, admins, requests, asked, seasons, videos, gifts, gifted, disputes, names, followers, following] = await Promise.all([
       runCup(client.from('tournaments').select(`*,owner:profiles!tournaments_owner_id_fkey${AUTHOR}`).eq('id', id).maybeSingle(), message),
       runCup(of('tournament_teams', 'id,name').order('name'), message),
       runCup(of('tournament_players', `user_id,team_id,role,can_stream,person:profiles!tournament_players_user_id_fkey${AUTHOR}`).order('created_at'), message),
@@ -585,9 +589,11 @@ globalThis.createStadiumApi = function(client){
       tournamentGifts(id),
       giftedMatches(id),
       runCup(of('result_reports', 'match_id,referee_id,home_score,away_score,home_extra,away_extra,note').eq('status', 'open').order('created_at'), message),
-      runCup(client.rpc('member_names', {p_tournament:id}), message)
+      runCup(client.rpc('member_names', {p_tournament:id}), message),
+      runCup(client.rpc('tournament_followers', {p_tournament:id}), message),
+      runCup(of('tournament_follows', 'user_id').eq('user_id', await currentUserId()).maybeSingle(), message)
     ]);
-    return cup && {...cup, teams, players:players.map(player => ({...player, username:names.find(item => item.user_id === player.user_id)?.username})), admins, requests, seasons, myRequest:asked, gifts, matches:matches.map(match => ({...match, disputes:disputes.filter(item => item.match_id === match.id), live:videos.find(video => video.match_id === match.id), gifted:gifted.includes(match.id),
+    return cup && {...withAvatar(cup, await signPaths([cup.avatar_path])), followers:Number(followers), following:!!following, teams, players:players.map(player => ({...player, username:names.find(item => item.user_id === player.user_id)?.username})), admins, requests, seasons, myRequest:asked, gifts, matches:matches.map(match => ({...match, disputes:disputes.filter(item => item.match_id === match.id), live:videos.find(video => video.match_id === match.id), gifted:gifted.includes(match.id),
       votes:votes.filter(vote => vote.match_id === match.id), myVote:own.find(vote => vote.match_id === match.id)?.player_id}))};
   }
 
@@ -596,6 +602,28 @@ globalThis.createStadiumApi = function(client){
     const row = await runCup((id ? table.update(values).eq('id', id) : table.insert(values)).select('id').single(),
       'Torneo non salvato. Riprova.', {'42501':'I tornei possono essere creati solo da maggiorenni.'});
     return row.id;
+  }
+  const setTournamentFollow = async (id, on) => on
+    ? run(client.from('tournament_follows').insert({tournament_id:id}), FOLLOW_FAILED)
+    : run(client.from('tournament_follows').delete().eq('tournament_id', id).eq('user_id', await currentUserId()), FOLLOW_FAILED);
+  // Solo per gli amministratori. Chi ha un profilo che non possono trovare non compare.
+  async function tournamentFans(id){
+    const rows = await run(client.from('tournament_follows').select(`person:profiles!tournament_follows_user_id_fkey(${PROFILE})`)
+      .eq('tournament_id', id).order('created_at', {ascending:false}).limit(200), 'Impossibile caricare l’elenco.');
+    const people = rows.map(row => row.person).filter(Boolean);
+    const urls = await signPaths(people.map(person => person.avatar_path));
+    return people.map(person => withAvatar(person, urls));
+  }
+  // Sostituisce la foto del torneo; file null la toglie.
+  async function setTournamentPhoto(id, file, previousPath){
+    const path = file ? await uploadFile(`${await currentUserId()}/avatar`, file, 'Impossibile caricare la foto.') : null;
+    try {
+      await run(client.rpc('set_tournament_photo', {p_tournament:id, p_path:path}), 'Impossibile salvare la foto.');
+    } catch(error) {
+      if(path) await removeFiles([path]);
+      throw error;
+    }
+    if(previousPath) await removeFiles([previousPath]);
   }
   const deleteTournament = id => runCup(client.from('tournaments').delete().eq('id', id), 'Torneo non eliminato.');
   const addTeams = (id, names) => runCup(client.from('tournament_teams').insert(names.map(name => ({tournament_id:id, name}))),
@@ -692,6 +720,7 @@ globalThis.createStadiumApi = function(client){
   const siteStats = () => run(client.rpc('site_stats'), 'Impossibile caricare i numeri del sito.');
 
   return {
+    setTournamentFollow, tournamentFans, setTournamentPhoto,
     listTournaments, getTournament, saveTournament, deleteTournament, addTeams, deleteTeam, joinTeam, withdrawRequest, answerRequest, addTournamentAdmin, removeTournamentAdmin,
     setRole, setStreamer, reportResult, listResultReports, resolveResult, setMatchLive, giveGift, giftedMatches, tournamentGifts, liveMatches, managesTournament, createPlayoffs, deletePlayoffs, finishTournament, renewTournament, removePlayer, addMatches, updateMatch, deleteMatch, voteMvp,
     setTimeZone, cupsLeft, cupTotals, giveCup, listVenues, addVenue, deleteVenue,

@@ -516,6 +516,28 @@ Il tuo account è stato sospeso.|Your account has been suspended.|Tu cuenta ha s
 Il tuo voto|Your vote|Tu voto|Seu voto
 Impostazione salvata|Setting saved|Ajuste guardado|Configuração salva
 Impostazioni|Settings|Ajustes|Configurações
+Post|Posts|Publicaciones|Publicações
+Follower|Followers|Seguidores|Seguidores
+Torneo|Tournament|Torneo|Torneio
+Segui già|Following|Siguiendo|Seguindo
+Aggiungi foto|Add photo|Añadir foto|Adicionar foto
+Togli foto|Remove photo|Quitar foto|Remover foto
+Togliere la foto del torneo?|Remove the tournament photo?|¿Quitar la foto del torneo?|Remover a foto do torneio?
+Foto tolta|Photo removed|Foto quitada|Foto removida
+Foto del torneo aggiornata|Tournament photo updated|Foto del torneo actualizada|Foto do torneio atualizada
+Impossibile salvare la foto.|Could not save the photo.|No se pudo guardar la foto.|Não foi possível salvar a foto.
+Scrivi all’organizzatore|Message the organiser|Escribir al organizador|Escrever ao organizador
+Ora segui il torneo|You now follow the tournament|Ahora sigues el torneo|Agora você segue o torneio
+Non segui più il torneo|You no longer follow the tournament|Ya no sigues el torneo|Você não segue mais o torneio
+Chi segue il torneo|Who follows the tournament|Quién sigue el torneo|Quem segue o torneio
+Ancora nessun follower. Condividi il torneo per farlo conoscere.|No followers yet. Share the tournament to spread the word.|Aún no hay seguidores. Comparte el torneo para darlo a conocer.|Ainda sem seguidores. Compartilhe o torneio para divulgá-lo.
+Alcuni follower hanno un profilo privato e non compaiono.|Some followers have a private profile and are not shown.|Algunos seguidores tienen un perfil privado y no aparecen.|Alguns seguidores têm perfil privado e não aparecem.
+Il torneo non ha ancora post: scrivi il primo.|The tournament has no posts yet: write the first one.|El torneo aún no tiene publicaciones: escribe la primera.|O torneio ainda não tem publicações: escreva a primeira.
+La Galleria del torneo è vuota: aggiungi la prima foto o il primo video.|The tournament’s Gallery is empty: add the first photo or video.|La Galería del torneo está vacía: añade la primera foto o el primer vídeo.|A Galeria do torneio está vazia: adicione a primeira foto ou o primeiro vídeo.
+Pubblichi come torneo:|Posting as tournament:|Publicas como torneo:|Você publica como torneio:
+Post pubblicato nella pagina del torneo|Posted on the tournament page|Publicado en la página del torneo|Publicado na página do torneio
+ha iniziato a seguire il tuo torneo|started following your tournament|ha empezado a seguir tu torneo|começou a seguir seu torneio
+Il torneo che segui ha pubblicato un nuovo post.|The tournament you follow published a new post.|El torneo que sigues ha publicado algo nuevo.|O torneio que você segue publicou algo novo.
 Indietro|Back|Atrás|Voltar
 Indirizzo email non accettato.|Email address not accepted.|Dirección de correo no aceptada.|E-mail não aceito.
 Indirizzo o zona (facoltativo)|Address or area (optional)|Dirección o zona (opcional)|Endereço ou região (opcional)

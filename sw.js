@@ -1,6 +1,6 @@
 // Prima la rete, così l'app è sempre aggiornata; senza rete usa l'ultima copia dei file del sito.
 // Non salva mai dati degli utenti: Supabase è su un altro indirizzo e non passa da qui.
-const CACHE = 'stadium-5';
+const CACHE = 'stadium-6';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', event => event.waitUntil((async () => {
   for(const name of await caches.keys()) if(name !== CACHE) await caches.delete(name);

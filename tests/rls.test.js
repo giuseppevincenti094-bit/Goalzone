@@ -1024,3 +1024,71 @@ test('profilo privato: si trova, ma i contenuti li vede solo chi è accettato', 
   await denied(as(null, 'select * from new_people()'));
   await denied(as(null, 'select request_follow($1)', [PIA]));
 });
+
+test('torneo come profilo: pubblicano gli amministratori, vedono tutti, i follower sono riservati', async () => {
+  const id = n => `00000000-0000-4000-8000-0000000008a${n}`;
+  const [ORG, AIUTO, FAN, ALTRO] = [1, 2, 3, 4].map(id);
+  await signUp(ORG, 'orga', false); // profilo privato
+  await signUp(AIUTO, 'aiuto', true);
+  await signUp(FAN, 'fan', true);
+  await signUp(ALTRO, 'altro', true);
+  const cup = (await as(ORG, "insert into tournaments (name, sport) values ('Coppa Profilo', 'calcio') returning id")).rows[0].id;
+  await as(ORG, 'select add_tournament_admin($1, $2)', [cup, 'aiuto']);
+  const item = n => `10000000-0000-4000-8000-0000000008a${n}`;
+  const publish = (user, post, text, files = [], page = 'wall') => as(user, 'select save_post(p_id => $1, p_text => $2, p_attachments => $3, p_page => $4, p_tournament => $5)',
+    [post, text, JSON.stringify(files), page, cup]);
+  const count = async (user, sql, params = []) => (await as(user, `select count(*)::int as n from ${sql}`, params)).rows[0].n;
+  const followers = async user => (await as(user, 'select tournament_followers($1)::int as n', [cup])).rows[0].n;
+
+  await as(FAN, 'insert into tournament_follows (tournament_id) values ($1)', [cup]);
+  await denied(as(ALTRO, 'insert into tournament_follows (tournament_id, user_id) values ($1, $2)', [cup, FAN]));
+  assert.equal(await followers(ALTRO), 1);
+  assert.equal(await count(ALTRO, 'tournament_follows'), 0, 'elenco nascosto agli altri');
+  assert.equal(await count(AIUTO, 'tournament_follows'), 1);
+  assert.equal(await count(ORG, "notifications where kind = 'tournament_follow'"), 1);
+  await as(FAN, 'delete from tournament_follows');
+  await as(FAN, 'insert into tournament_follows (tournament_id) values ($1)', [cup]);
+  assert.equal(await count(ORG, "notifications where kind = 'tournament_follow'"), 1, 'un solo avviso');
+
+  // Post del torneo: visibili a tutti anche se chi scrive ha il profilo privato; quelli personali no.
+  const photo = `${ORG}/${item(1)}/a.jpg`;
+  await upload(ORG, photo);
+  await publish(ORG, item(1), 'Si parte!', [{ path: photo, type: 'image', name: 'a.jpg' }], 'gallery');
+  await savePost(ORG, item(2), 'Personale');
+  await publish(AIUTO, item(3), 'Da un amministratore');
+  assert.equal(await count(ALTRO, 'posts where author_id = $1', [ORG]), 1);
+  assert.equal(await count(ALTRO, 'storage.objects where name = $1', [photo]), 1);
+  assert.equal(await count(FAN, "notifications where kind = 'tournament_post'"), 1, 'un solo avviso non letto');
+  assert.equal(await count(ALTRO, "notifications where kind = 'tournament_post'"), 0);
+  await as(ALTRO, 'insert into post_likes (post_id) values ($1)', [item(1)]);
+  await as(ALTRO, "select give_cup('post', $1)", [item(1)]);
+  assert.equal((await as(ALTRO, "select total::int as n from cup_totals(array[$1]::uuid[], '{}')", [item(1)])).rows[0].n, 1);
+  await denied(as(ALTRO, "select give_cup('post', $1)", [item(2)]));
+  await as(ALTRO, "select report_content('post', $1, 'other', 'prova')", [item(1)]);
+
+  await denied(publish(ALTRO, item(4), 'Falso'));
+  await denied(as(ALTRO, 'update posts set tournament_id = $1', [cup]));
+  assert.equal((await as(ALTRO, 'delete from posts where id = $1 returning id', [item(3)])).rows.length, 0);
+  await denied(publish(ORG, item(3), 'Riscritto da un altro'), '23505');
+  await publish(AIUTO, item(3), 'Corretto');
+
+  // Foto del torneo: solo dalla propria cartella e solo dagli amministratori.
+  const logo = `${AIUTO}/avatar/logo.jpg`;
+  const secret = `${BRUNO}/avatar/privata.jpg`;
+  await upload(AIUTO, logo);
+  await denied(as(ALTRO, 'select set_tournament_photo($1, $2)', [cup, `${ALTRO}/avatar/x.jpg`]));
+  await denied(as(AIUTO, 'select set_tournament_photo($1, $2)', [cup, secret]));
+  await denied(as(AIUTO, 'update tournaments set avatar_path = $1', [secret]));
+  assert.equal(await count(ALTRO, 'storage.objects where name = $1', [logo]), 0);
+  await as(AIUTO, 'select set_tournament_photo($1, $2)', [cup, logo]);
+  assert.equal(await count(ALTRO, 'storage.objects where name = $1', [logo]), 1);
+
+  // Chi non è più amministratore non modifica i post del torneo; l'organizzatore può toglierli.
+  await as(ORG, 'delete from tournament_admins where user_id = $1', [AIUTO]);
+  await denied(publish(AIUTO, item(3), 'Ancora io'));
+  assert.equal((await as(ORG, 'delete from posts where id = $1 returning id', [item(3)])).rows.length, 1);
+  assert.equal((await as(FAN, 'select my_other_data() as d')).rows[0].d.tornei_seguiti[0], cup);
+  await denied(as(null, 'select tournament_followers($1)', [cup]));
+  await as(ORG, 'delete from tournaments where id = $1', [cup]);
+  assert.equal(await count(ORG, 'posts where author_id = $1', [ORG]), 1, 'resta il post personale');
+});

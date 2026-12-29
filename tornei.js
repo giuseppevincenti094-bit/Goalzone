@@ -44,13 +44,15 @@ globalThis.playoffWinner = match => match.home_score === null ? null
 if(globalThis.document) (() => {
   const SPORT_LIST = {calcio:['⚽','Calcio',3,1], basket:['🏀','Basket',2,0], rugby:['🏉','Rugby',4,2], baseball:['⚾','Baseball',2,1],
     cricket:['🏏','Cricket',2,1], hockey:['🏒','Hockey',3,1], tennis:['🎾','Tennis',1,0]};
-  const TABS = {standings:'Classifica', calendar:'Calendario', playoff:'Playoff', teams:'Squadre', lineup:'Formazione', info:'Informazioni', seasons:'Albo d’oro', manage:'⚙️ Gestione'};
+  const TABS = {posts:'📰 Post', followers:'👥 Follower', standings:'Classifica', calendar:'Calendario', playoff:'Playoff', teams:'Squadre', lineup:'Formazione', info:'Informazioni', seasons:'Albo d’oro', manage:'⚙️ Gestione'};
   const ROLES = {player:'Giocatore', coach:'Allenatore', staff:'Dirigente o altro', referee:'Arbitro'};
   const esc = escapePostHtml;
   const root = $('#tournamentsRoot');
   let list = null;
   let cup = null;
-  let tab = 'standings';
+  let tab = 'posts';
+  let fans = null; // follower del torneo aperto, solo per gli amministratori
+  let pages = null; // Bacheca e Galleria del torneo aperto: {key, node}
   let editing = false;
   let lineTeam = null;
   let demoSport = null;
@@ -78,16 +80,58 @@ if(globalThis.document) (() => {
   const teamName = id => cup.teams.find(team => team.id === id)?.name || '';
   const playerName = player => player.person ? personName(player.person) : player.username ? '@' + player.username : 'Profilo privato';
 
+  // Il riquadro per scrivere è uno solo: prima di ridisegnare torna nella Home.
+  function paint(html){
+    if(root.contains($('#postComposer'))) showOwnPages(false);
+    root.innerHTML = html;
+  }
+  const logo = item => item.avatarUrl ? `<span class="cup-icon has-photo"><img src="${esc(item.avatarUrl)}" alt=""></span>` : `<span class="cup-icon">${SPORT_LIST[item.sport][0]}</span>`;
+
+  function closePages(){
+    pages = null;
+    closeProfilePages('cup');
+  }
+  function showPages(){
+    const info = {id:cup.id, name:cup.name, manager:isManager()};
+    const key = `${cup.id} ${info.manager}`;
+    const known = pages?.key === key;
+    if(!known) pages = {key, node:document.createElement('div')};
+    root.querySelector('[data-cup-pages]').append(pages.node);
+    if(known) resumeProfilePages('cup', info);
+    else openProfilePages('cup', pages.node, null, info);
+  }
+
+  async function loadFans(){
+    const id = cup.id;
+    try {
+      const people = await stadiumApi.tournamentFans(id);
+      if(cup?.id !== id) return;
+      fans = people;
+      if(tab === 'followers' && !editing) render();
+    } catch(error) {
+      console.error('Follower del torneo non caricati:', error.cause || error);
+      toast(error.message);
+    }
+  }
+  function followers(){
+    if(!fans) return '<div class="card feed-card">Caricamento…</div>';
+    const hidden = cup.followers - fans.length;
+    return `<div class="card feed-card"><b>Chi segue il torneo</b>${fans.map(person => `<div class="friend-row"><button class="friend-open" data-do="person" data-id="${person.id}">${personRow(person)}</button></div>`).join('')
+      || '<p class="cup-note">Ancora nessun follower. Condividi il torneo per farlo conoscere.</p>'}
+      ${fans.length && hidden > 0 && fans.length < 200 ? '<p class="cup-note">Alcuni follower hanno un profilo privato e non compaiono.</p>' : ''}</div>`;
+  }
+
   async function open(id = null, wanted = null){
     const mine = ++request;
     if(!id){ cup = null; editing = false; }
-    if(!cup || cup.id !== id) root.innerHTML = '<div class="card feed-card">Caricamento…</div>';
+    if(!cup || cup.id !== id) paint('<div class="card feed-card">Caricamento…</div>');
     try {
       const data = id ? await (id.startsWith('demo-') ? example(id.slice(5)) : stadiumApi.getTournament(id)) : await stadiumApi.listTournaments('');
       if(mine !== request || !currentAccount) return;
       if(id && !data){ toast('Torneo non trovato'); return open(); }
       if(id){
-        if(cup?.id !== id){ tab = 'standings'; editing = false; lineTeam = null; awards = false; }
+        fans = null;
+        if(cup?.id !== id){ tab = 'posts'; editing = false; lineTeam = null; awards = false; }
         cup = data;
         if(wanted) tab = wanted;
       } else list = data;
@@ -96,7 +140,7 @@ if(globalThis.document) (() => {
     } catch(error) {
       if(mine !== request) return;
       console.error('Tornei non caricati:', error.cause || error);
-      root.innerHTML = `<div class="card feed-card">${esc(error.message)}</div>`;
+      paint(`<div class="card feed-card">${esc(error.message)}</div>`);
     }
   }
 
@@ -104,8 +148,10 @@ if(globalThis.document) (() => {
     // Le sezioni di «Gestione» aperte restano aperte dopo una modifica.
     const title = section => section.querySelector('summary').textContent;
     const opened = [...root.querySelectorAll('details.cup-section[open]')].map(title);
-    if(editing) root.innerHTML = form();
-    else root.innerHTML = cup ? detail() : index();
+    paint(editing ? form() : cup ? detail() : index());
+    if(pages && pages.key.split(' ')[0] !== cup?.id) closePages();
+    if(root.querySelector('[data-cup-pages]')) showPages();
+    if(tab === 'followers' && cup && !editing && !fans) loadFans();
     root.querySelectorAll('details.cup-section').forEach(section => { if(opened.includes(title(section))) section.open = true; });
   }
 
@@ -141,7 +187,7 @@ if(globalThis.document) (() => {
 
   function index(){
     const card = item => `<button class="card cup-card" data-do="open" data-id="${item.id}">
-      <span class="cup-icon">${SPORT_LIST[item.sport][0]}</span>
+      ${logo(item)}
       <span class="cup-main"><b>${esc(item.name)}</b><span>${esc([SPORT_LIST[item.sport][1], place(item)].filter(Boolean).join(' • '))}</span>
       <span>${item.teams} squadre • ${item.players} partecipanti${item.prize ? ' • Premio: ' + esc(item.prize) : ''}</span>
       <span>${countHtml(item.id)}${item.season > 1 ? ` • Edizione ${item.season}` : ''}${item.finished_at ? ` • Concluso: ha vinto ${esc(item.champion)}` : ''}</span></span><span aria-hidden="true">›</span></button>`;
@@ -177,21 +223,26 @@ if(globalThis.document) (() => {
   }
 
   function detail(){
-    const shown = {seasons:cup.seasons.length, manage:isManager()};
-    if(tab in shown && !shown[tab]) tab = 'standings';
+    const shown = {posts:!cup.demo, followers:isManager(), seasons:cup.seasons.length, manage:isManager()};
+    if(tab in shown && !shown[tab]) tab = cup.demo ? 'standings' : 'posts';
+    const manager = isManager();
     return `<button class="btn-soft" data-do="back">‹ Tutti i tornei</button>
       <div class="card feed-card cup-banner">
-        <span class="cup-icon">${SPORT_LIST[cup.sport][0]}</span>
+        ${logo(cup)}
         <div class="cup-main"><b>${esc(cup.name)}</b><span>${esc([SPORT_LIST[cup.sport][1], place(cup), cup.starts_on ? 'dal ' + day(cup.starts_on) : ''].filter(Boolean).join(' • '))}</span>
         ${cup.season > 1 ? `<span>Edizione ${cup.season}</span>` : ''}
         ${cup.prize ? `<span>Premio: ${esc(cup.prize)}</span>` : ''}${cup.sponsor ? `<span class="cup-sponsor">SPONSOR • ${esc(cup.sponsor)}</span>` : ''}
-        ${isManager() ? '<span class="cup-role"><span class="demo-tag">Sei amministratore</span></span>' : ''}</div>
+        ${cup.demo ? '' : `<span><b class="cup-fans">${cup.followers}</b> follower</span>`}
+        ${manager ? '<span class="cup-role"><span class="demo-tag">Sei amministratore</span></span>' : ''}</div>
       </div>
       ${cup.finished_at ? `<div class="card cup-champion"><span>🏆 Vincitore</span><b data-raw>${esc(cup.champion)}</b></div>` : ''}
-      ${cup.demo ? '<p class="cup-note"><span class="demo-tag">ESEMPIO</span> Squadre, giocatori e risultati sono inventati.</p>' : `<div class="quick-actions"><button class="btn-soft" data-do="share">↗ Condividi</button>${isManager() ? '' : reportButton('tournament', cup.id)}</div>
+      ${cup.demo ? '<p class="cup-note"><span class="demo-tag">ESEMPIO</span> Squadre, giocatori e risultati sono inventati.</p>' : `<div class="quick-actions">${manager ? `<button class="btn-soft" data-do="photo">📷 ${cup.avatarUrl ? 'Cambia foto' : 'Aggiungi foto'}</button><input type="file" accept="image/*" data-photo hidden>
+        ${cup.avatarUrl ? '<button class="btn-soft" data-do="removePhoto">Togli foto</button>' : ''}<button class="btn-soft" data-do="edit">✏️ Modifica</button>`
+        : `<button class="${cup.following ? 'btn-soft' : 'btn-gold'}" data-do="follow">${cup.following ? '✓ Segui già' : '➕ Segui'}</button>${cup.owner ? '<button class="btn-soft" data-do="write">✉️ Scrivi all’organizzatore</button>' : ''}`}
+        <button class="btn-soft" data-do="share">↗ Condividi</button>${manager ? '' : reportButton('tournament', cup.id)}</div>
       ${awardsHtml({tournamentId:cup.id, gifts:cup.gifts, open:awards})}`}
       <div class="tournament-tabs">${Object.entries(TABS).filter(([key]) => shown[key] ?? true).map(([key, label]) => `<button class="tournament-tab ${key === tab ? 'on' : ''}" data-do="tab" data-id="${key}"><span>${label}</span>${key === 'manage' && cup.requests.length ? `<span class="cup-badge">${cup.requests.length}</span>` : ''}</button>`).join('')}</div>
-      ${{standings, calendar, playoff, lineup, teams, info, seasons, manage}[tab]()}`;
+      ${{posts:() => '<div data-cup-pages></div>', followers, standings, calendar, playoff, lineup, teams, info, seasons, manage}[tab]()}`;
   }
 
   function standings(){
@@ -426,6 +477,16 @@ if(globalThis.document) (() => {
     tab(id){ tab = id; render(); },
     demoSport(id){ demoSport = id; render(); },
     person: id => openPerson(id),
+    photo: () => root.querySelector('[data-photo]').click(),
+    removePhoto(id, button){
+      if(confirm('Togliere la foto del torneo?')) return change(() => stadiumApi.setTournamentPhoto(cup.id, null, cup.avatar_path), 'Foto tolta', button);
+    },
+    follow: (id, button) => change(() => stadiumApi.setTournamentFollow(cup.id, !cup.following), cup.following ? 'Non segui più il torneo' : 'Ora segui il torneo', button),
+    write(){
+      const {owner_id, owner} = cup;
+      goTab('messages');
+      openChat(owner_id, owner);
+    },
     async share(){
       const url = `${location.origin}${location.pathname}?torneo=${cup.id}`;
       try {
@@ -572,6 +633,12 @@ if(globalThis.document) (() => {
     catch(error) { element.querySelector('.cup-error').textContent = error.message; }
   });
   root.addEventListener('change', event => {
+    if('photo' in event.target.dataset){
+      const file = event.target.files[0];
+      event.target.value = '';
+      if(file) change(async () => stadiumApi.setTournamentPhoto(cup.id, await preparePhoto(file, 512, true), cup.avatar_path), 'Foto del torneo aggiornata', root.querySelector('[data-do="photo"]'));
+      return;
+    }
     const select = event.target.closest('[data-vote]');
     if(select?.value) change(() => stadiumApi.voteMvp(select.dataset.vote, select.value), 'Voto registrato', select);
     const role = event.target.dataset.role;
@@ -587,5 +654,11 @@ if(globalThis.document) (() => {
 
   globalThis.openTournaments = open;
   globalThis.sportIcon = sport => SPORT_LIST[sport]?.[0] || '🏆';
-  globalThis.clearTournaments = () => { request++; list = cup = demoSport = null; editing = false; root.replaceChildren(); };
+  globalThis.clearTournaments = () => { request++; list = cup = demoSport = fans = null; editing = false; paint(''); closePages(); };
+  // Dal nome del torneo su un post alla sua pagina.
+  globalThis.openTournamentPage = id => {
+    closePerson(); closeGalleryPost(); closeComments(); closeGlobalSearch();
+    goTab('my-tournaments');
+    open(id, 'posts');
+  };
 })();

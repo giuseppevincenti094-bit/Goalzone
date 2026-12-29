@@ -4,9 +4,11 @@
   const esc = escapePostHtml;
   const LIMITS = {wall:12, gallery:24};
   const MAX_FILES = 10;
-  const views = new Map(); // 'own' e 'person': profilo proprio e profilo aperto di un altro utente
+  const views = new Map(); // 'own', 'person' e 'cup': profilo proprio, profilo aperto di un altro utente e torneo aperto
+  const canWrite = view => view.name === 'own' || !!view.cup?.manager;
   let openPostId = null;
   let draft = [];
+  let draftCup = null; // torneo per cui si pubblica, se non è il proprio profilo
   let editing = null;
   let saving = false;
 
@@ -46,8 +48,8 @@
 
   const emptyPage = () => ({posts:[], loaded:false, more:false, error:'', request:0});
 
-  globalThis.openProfilePages = function(name, root, userId){
-    const view = {name, root, userId, page:'wall', pages:{wall:emptyPage(), gallery:emptyPage()}};
+  globalThis.openProfilePages = function(name, root, userId, cup = null){
+    const view = {name, root, userId, cup, page:'wall', pages:{wall:emptyPage(), gallery:emptyPage()}};
     views.set(name, view);
     root.innerHTML = `<div class="search-tabs profile-tabs" role="tablist">
         <button class="search-tab" role="tab" data-profile-page="wall">📰 Bacheca</button>
@@ -60,10 +62,26 @@
       if(data.profilePage) showPage(view, data.profilePage);
       else if('pageMore' in data) loadPage(view, view.page, true);
       else if(data.openPost) openGalleryPost(data.openPost);
-      else openGalleryForm();
+      else openGalleryForm(null, view.cup);
     };
     showPage(view, 'wall');
   };
+  // Pagine già aperte, rimesse a video dopo che la schermata è stata ridisegnata.
+  globalThis.resumeProfilePages = function(name, cup){
+    const view = views.get(name);
+    view.cup = cup;
+    showPage(view, view.page);
+    if(view.pages[view.page].loaded) loadPage(view, view.page);
+  };
+  // Chi firma il prossimo post: l'utente oppure il torneo che amministra.
+  function composeAs(cup){
+    const box = $('#postComposer');
+    if((box.dataset.tournament || '') !== (cup?.id || '') && editingPostId !== null) resetPostDraft();
+    if(cup) box.dataset.tournament = cup.id; else delete box.dataset.tournament;
+    $('#postAsCup').hidden = !cup;
+    $('#postAsCup b').textContent = cup?.name || '';
+    $('#composerAvatar').hidden = !!cup;
+  }
   globalThis.closeProfilePages = name => {
     if(!views.delete(name)) return;
     if(openPostId && !findPost(openPostId)) closeGalleryPost();
@@ -76,7 +94,8 @@
       button.classList.toggle('on', on);
       button.setAttribute('aria-selected', on);
     });
-    if(view.name === 'own'){
+    if(canWrite(view) && (!view.cup || view.root.offsetParent)){
+      composeAs(view.cup);
       view.root.querySelector('[data-composer]').append($('#postComposer'));
       $('#postComposer').hidden = page !== 'wall';
     }
@@ -90,8 +109,9 @@
     // Quando si aggiorna restano caricati tutti i post già mostrati.
     const limit = append ? LIMITS[name] : Math.min(200, Math.max(LIMITS[name], page.posts.length));
     try {
-      const posts = await stadiumApi.listPostsBy(view.userId, name, {limit, before:append ? page.posts.at(-1)?.createdAt : null});
+      const posts = await stadiumApi.listPostsBy(view.userId, name, {limit, tournament:view.cup?.id, before:append ? page.posts.at(-1)?.createdAt : null});
       if(request !== page.request || views.get(view.name) !== view) return;
+      if(view.cup?.manager) posts.forEach(post => post.managed = true);
       page.posts = append ? [...page.posts, ...posts] : posts;
       page.more = posts.length === limit;
       page.loaded = true;
@@ -120,7 +140,7 @@
 
   function render(view){
     const {posts, loaded, more, error} = view.pages[view.page];
-    const own = view.name === 'own';
+    const own = canWrite(view);
     const box = view.root.querySelector('[data-pages]');
     const note = text => `<div class="card feed-card">${esc(text)}</div>`;
     if(!loaded){
@@ -131,8 +151,8 @@
     if(view.page === 'gallery'){
       const add = own ? '<button class="gallery-tile gallery-add" data-gallery-new>＋ Aggiungi</button>' : '';
       html = add || posts.length ? `<div class="gallery-grid">${add}${posts.map(tileHtml).join('')}</div>` : '';
-      if(!posts.length) html += `<p class="cup-note" style="padding:14px 2px">${own ? 'La tua Galleria è vuota: aggiungi la prima foto o il primo video.' : 'Non ha ancora aggiunto foto o video.'}</p>`;
-    } else html = postsHtml(posts) || note(own ? 'Non hai ancora pubblicato post.' : 'Non ha ancora pubblicato post.');
+      if(!posts.length) html += `<p class="cup-note" style="padding:14px 2px">${own ? view.cup ? 'La Galleria del torneo è vuota: aggiungi la prima foto o il primo video.' : 'La tua Galleria è vuota: aggiungi la prima foto o il primo video.' : 'Non ha ancora aggiunto foto o video.'}</p>`;
+    } else html = postsHtml(posts) || note(own ? view.cup ? 'Il torneo non ha ancora post: scrivi il primo.' : 'Non hai ancora pubblicato post.' : 'Non ha ancora pubblicato post.');
     box.innerHTML = html + (more ? '<button class="btn-soft" data-page-more style="width:100%;margin-top:10px">Mostra altri</button>' : '');
   }
 
@@ -152,6 +172,7 @@
       if(!views.has('own')) openProfilePages('own', $('#ownPages'), currentAccount.id);
       else showPage(views.get('own'), views.get('own').page);
     } else {
+      composeAs(null);
       $('#homeComposerSlot').append($('#postComposer'));
       $('#postComposer').hidden = false;
     }
@@ -192,14 +213,18 @@
   function resetForm(){
     draft.forEach(releaseAttachmentPreview);
     draft = [];
+    draftCup = null;
     editing = null;
     for(const id of ['Text', 'Place', 'Link']) $('#gallery' + id).value = '';
     $('#galleryError').textContent = '';
     $('#galleryModal').classList.remove('open');
   }
-  globalThis.openGalleryForm = function(post = null){
+  globalThis.openGalleryForm = function(post = null, cup = null){
     if(saving) return;
     resetForm();
+    draftCup = post?.tournament || cup;
+    $('#galleryAsCup').hidden = !draftCup;
+    $('#galleryAsCup b').textContent = draftCup?.name || '';
     editing = post;
     draft = (post?.attachments || []).map(item => ({...item}));
     $('#galleryText').value = post?.text || '';
@@ -262,7 +287,7 @@
           ? {...item, file:await preparePhoto(item.file, 2048)} : item);
       }
       await stadiumApi.savePost({id:previous?.id || crypto.randomUUID(), page:'gallery', text:$('#galleryText').value.trim(),
-        place:$('#galleryPlace').value.trim(), link, attachments, lang:stadiumLang()}, previous);
+        place:$('#galleryPlace').value.trim(), link, attachments, lang:stadiumLang(), tournament:draftCup?.id || null}, previous);
       if(currentAccount?.id !== account) return;
       resetForm();
       toast(previous ? 'Post aggiornato' : 'Pubblicato nella Galleria');
