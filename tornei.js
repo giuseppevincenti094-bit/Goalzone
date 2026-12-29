@@ -202,8 +202,8 @@ if(globalThis.document) (() => {
       ${others.map(card).join('') || '<div class="card feed-card">Ancora nessun torneo. Il primo può essere il tuo.</div>'}
       <div class="card feed-card"><b>🏅 <span>Tornei sponsorizzati da The Stadium</span></b>
         <p class="cup-note">The Stadium sponsorizza alcuni tornei. Valutiamo l’organizzazione, il numero di squadre, il regolamento e la cura della pagina del torneo.</p>
-        <p class="cup-note">I tornei scelti hanno l’etichetta «Sponsorizzato da The Stadium», con l’importo del premio. Il premio va alla squadra che vince sul campo.</p>
-        <p class="cup-note">La sponsorizzazione riguarda solo la fase finale del torneo, dalle semifinali in poi.</p>
+        <p class="cup-note">Il premio va al torneo: sarà poi l’organizzatore a decidere come suddividerlo.</p>
+        <p class="cup-note">La sponsorizzazione verrà indicata solo nella fase finale del torneo, dalle semifinali in poi, valutando le coppe ricevute durante il torneo.</p>
         <p class="cup-note">Creare un torneo o essere attivi sul sito non dà diritto alla sponsorizzazione.</p></div>
       ${preview()}`;
   }
@@ -506,7 +506,7 @@ if(globalThis.document) (() => {
       openChat(owner_id, owner);
     },
     sponsor(id, button){
-      const answer = prompt('Premio in euro per la squadra vincitrice, pagato da The Stadium. Lascia vuoto per togliere la sponsorizzazione.', cup.sponsored_prize || '');
+      const answer = prompt('Premio in euro per il torneo, pagato da The Stadium. Lascia vuoto per togliere la sponsorizzazione.', cup.sponsored_prize || '');
       if(answer === null) return;
       const euro = answer.trim() ? Number(answer) : null;
       if(euro !== null && !(Number.isInteger(euro) && euro >= 1 && euro <= 10000)) return toast('Scrivi un importo intero da 1 a 10000.');

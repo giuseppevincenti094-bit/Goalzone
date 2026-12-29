@@ -1,4 +1,4 @@
--- «Sponsorizzato da The Stadium»: premio in euro per la squadra vincitrice. Lo assegna solo chi gestisce il sito.
+-- «Sponsorizzato da The Stadium»: premio in euro per il torneo, lo divide l’organizzatore. Lo assegna solo chi gestisce il sito.
 alter table public.tournaments add column sponsored_prize integer check (sponsored_prize between 1 and 10000);
 
 create function public.set_sponsorship(p_tournament uuid, p_euro integer)
