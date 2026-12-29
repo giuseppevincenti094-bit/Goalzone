@@ -1156,3 +1156,23 @@ test('pallavolo e padel: tornei, campi e sport ricavato dal testo', async () => 
   for (const sport of ['pallavolo', 'padel']) await as(ANNA, 'insert into tournaments (name, sport) values ($1, $2)', ['Coppa ' + sport, sport]);
   await denied(as(ANNA, "insert into tournaments (name, sport) values ('Coppa', 'scacchi')"), '23514');
 });
+
+test('sponsorizzazione: solo chi gestisce il sito, una sola edizione', async () => {
+  const cup = (await as(ANNA, "insert into tournaments (name, sport) values ('Coppa Sponsor', 'padel') returning id")).rows[0].id;
+  const prize = async () => (await as(BRUNO, 'select sponsored_prize as p from tournaments where id = $1', [cup])).rows[0].p;
+  await db.query('delete from app_admins');
+  await denied(as(ANNA, 'select set_sponsorship($1, 200)', [cup]));
+  await denied(as(ANNA, 'update tournaments set sponsored_prize = 200 where id = $1', [cup]));
+  await denied(as(ANNA, "insert into tournaments (name, sport, sponsored_prize) values ('Finta', 'padel', 200)"));
+  await denied(as(null, 'select set_sponsorship($1, 200)', [cup]));
+  await db.query('insert into app_admins values ($1)', [BRUNO]);
+  await denied(as(BRUNO, 'select set_sponsorship($1, 0)', [cup]), '23514');
+  await as(BRUNO, 'select set_sponsorship($1, 200)', [cup]);
+  assert.equal(await prize(), 200);
+  await db.query("update tournaments set finished_at = now(), champion = 'x' where id = $1", [cup]);
+  await denied(as(BRUNO, 'select set_sponsorship($1, 500)', [cup]), '22023');
+  assert.equal(await prize(), 200, 'resta sul torneo concluso');
+  await db.query('update tournaments set season = season + 1, finished_at = null, champion = null where id = $1', [cup]);
+  assert.equal(await prize(), null, 'la nuova edizione riparte senza');
+  await db.query('delete from app_admins');
+});

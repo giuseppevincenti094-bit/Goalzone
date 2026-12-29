@@ -562,7 +562,7 @@ globalThis.createStadiumApi = function(client){
 
   async function listTournaments(text){
     const id = await currentUserId();
-    let query = client.from('tournaments').select('id,name,sport,city,country,prize,owner_id,avatar_path,season,finished_at,champion,teams:tournament_teams(count),players:tournament_players(count)');
+    let query = client.from('tournaments').select('id,name,sport,city,country,prize,owner_id,avatar_path,season,finished_at,champion,sponsored_prize,teams:tournament_teams(count),players:tournament_players(count)');
     for(const word of text.replace(/[^\p{L}\p{N}\p{M}\s-]/gu, ' ').split(/\s+/).filter(Boolean).slice(0, 5)) query = query.ilike('name', `%${word}%`);
     const [rows, joined, managed] = await Promise.all([
       runCup(query.order('created_at', {ascending:false}).limit(100), 'Impossibile caricare i tornei.'),
@@ -723,6 +723,8 @@ globalThis.createStadiumApi = function(client){
   // ---- Numeri del sito ----
 
   const recordVisit = () => run(client.rpc('record_visit'), 'Visita non registrata.');
+  // Premio in euro pagato da The Stadium; null toglie la sponsorizzazione.
+  const setSponsorship = (tournament, euro) => runCup(client.rpc('set_sponsorship', {p_tournament:tournament, p_euro:euro}), 'Sponsorizzazione non salvata.');
   const isAdmin = () => run(client.rpc('is_admin'), 'Impossibile controllare i permessi.');
   const siteStats = () => run(client.rpc('site_stats'), 'Impossibile caricare i numeri del sito.');
 
@@ -733,7 +735,7 @@ globalThis.createStadiumApi = function(client){
     setTimeZone, cupsLeft, cupTotals, giveCup, listVenues, addVenue, deleteVenue,
     follow, unfollow, removeFollower, withdrawFollow, answerFollow, listFollowRequests, newPeople,
     countryRules, reportContent, listReports, resolveReport, listSuspended, liftSuspension, mySuspension,
-    listNotifications, readNotifications, recordVisit, isAdmin, siteStats,
+    listNotifications, readNotifications, recordVisit, isAdmin, setSponsorship, siteStats,
     signOutEverywhere, changePassword, changeEmail, deleteAccount, exportData, setMutedNotifications, listBlocked,
     client, signUp, signIn, signOut, resendConfirmation, requestPasswordReset, setPassword, loadAccount, updateAccount,
     listPosts, listPostsBy, searchProfiles, checkFile, savePost, deletePost, setLike, addComment,

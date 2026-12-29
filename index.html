@@ -1471,6 +1471,9 @@ body.in-messages{overflow:hidden}
 .modal .person-menu>.card{position:absolute;right:0;top:48px;z-index:4;display:grid;gap:8px;min-width:170px;padding:10px}
 .cup-button span:empty{display:none}
 #profileSection .profile-avatar,#personContent .profile-avatar{flex-shrink:0}
+/* Tornei sponsorizzati */
+.cup-main .cup-prize{display:inline-block;width:fit-content;margin-top:5px;padding:4px 9px;border-radius:8px;background:linear-gradient(135deg,#f3dc9c,#c9a24f);color:#2a1d05;font-size:11px;font-weight:900}
+.cup-main .cup-prize span{display:inline;color:inherit;font-size:inherit}
 /* Torneo come profilo */
 .cup-icon.has-photo{overflow:hidden;background:none}.cup-icon img{width:100%;height:100%;object-fit:cover}
 .cup-banner .cup-icon{width:72px;height:72px;border-radius:50%;font-size:34px}
@@ -2791,6 +2794,7 @@ function invitedCup(){
 }
 
 // Carica il profilo della sessione attiva e apre l'app.
+let siteAdmin = false; // mostra i comandi di chi gestisce il sito; i permessi veri sono nel database
 function enterAccount(){
   enteringAccount ??= (async () => {
     try {
@@ -2804,7 +2808,7 @@ function enterAccount(){
       refreshCups();
       refreshSafety();
       recordVisit();
-      stadiumApi.isAdmin().then(admin => $('#statsButton').hidden = $('#moderationButton').hidden = !admin)
+      stadiumApi.isAdmin().then(admin => siteAdmin = !($('#statsButton').hidden = $('#moderationButton').hidden = !admin))
         .catch(error => console.error('Permessi non controllati:', error.cause || error));
       const cup = invitedCup();
       goTab(cup ? 'my-tournaments' : 'home');
@@ -2818,6 +2822,7 @@ function enterAccount(){
 }
 
 function leaveAccount(){
+  siteAdmin = false;
   currentAccount = null;
   resetPostDraft();
   clearUserPosts();

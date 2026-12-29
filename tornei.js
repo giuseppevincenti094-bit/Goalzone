@@ -185,12 +185,14 @@ if(globalThis.document) (() => {
   // Coppe ricevute, aggiornate da coppe.js.
   const countHtml = id => `<span class="cup-count" data-cup="${id}" data-kind="post" data-own>🏆 <span>0</span></span>`;
 
+  const sponsored = item => item.sponsored_prize ? `<span class="cup-prize">🏅 <span>Sponsorizzato da The Stadium</span> • <span>Fase finale</span> • ${item.sponsored_prize} €</span>` : '';
+
   function index(){
     const card = item => `<button class="card cup-card" data-do="open" data-id="${item.id}">
       ${logo(item)}
       <span class="cup-main"><b>${esc(item.name)}</b><span>${esc([SPORT_LIST[item.sport][1], place(item)].filter(Boolean).join(' • '))}</span>
       <span>${item.teams} squadre • ${item.players} partecipanti${item.prize ? ' • Premio: ' + esc(item.prize) : ''}</span>
-      <span>${countHtml(item.id)}${item.season > 1 ? ` • Edizione ${item.season}` : ''}${item.finished_at ? ` • Concluso: ha vinto ${esc(item.champion)}` : ''}</span></span><span aria-hidden="true">›</span></button>`;
+      <span>${countHtml(item.id)}${item.season > 1 ? ` • Edizione ${item.season}` : ''}${item.finished_at ? ` • Concluso: ha vinto ${esc(item.champion)}` : ''}</span>${sponsored(item)}</span><span aria-hidden="true">›</span></button>`;
     const mine = list.filter(item => item.mine);
     const others = list.filter(item => !item.mine);
     return `<div class="sec-head"><div class="sec-title">Tornei</div>
@@ -198,6 +200,11 @@ if(globalThis.document) (() => {
       ${mine.length ? `<h3 class="cup-title">I miei tornei</h3>${mine.map(card).join('')}` : ''}
       <h3 class="cup-title">${mine.length ? 'Altri tornei' : 'Tutti i tornei'}</h3>
       ${others.map(card).join('') || '<div class="card feed-card">Ancora nessun torneo. Il primo può essere il tuo.</div>'}
+      <div class="card feed-card"><b>🏅 <span>Tornei sponsorizzati da The Stadium</span></b>
+        <p class="cup-note">The Stadium sponsorizza alcuni tornei. Valutiamo l’organizzazione, il numero di squadre, il regolamento e la cura della pagina del torneo.</p>
+        <p class="cup-note">I tornei scelti hanno l’etichetta «Sponsorizzato da The Stadium», con l’importo del premio. Il premio va alla squadra che vince sul campo.</p>
+        <p class="cup-note">La sponsorizzazione riguarda solo la fase finale del torneo, dalle semifinali in poi.</p>
+        <p class="cup-note">Creare un torneo o essere attivi sul sito non dà diritto alla sponsorizzazione.</p></div>
       ${preview()}`;
   }
 
@@ -231,7 +238,7 @@ if(globalThis.document) (() => {
         ${logo(cup)}
         <div class="cup-main"><b>${esc(cup.name)}</b><span>${esc([SPORT_LIST[cup.sport][1], place(cup), cup.starts_on ? 'dal ' + day(cup.starts_on) : ''].filter(Boolean).join(' • '))}</span>
         ${cup.season > 1 ? `<span>Edizione ${cup.season}</span>` : ''}
-        ${cup.prize ? `<span>Premio: ${esc(cup.prize)}</span>` : ''}${cup.sponsor ? `<span class="cup-sponsor">SPONSOR • ${esc(cup.sponsor)}</span>` : ''}
+        ${cup.prize ? `<span>Premio: ${esc(cup.prize)}</span>` : ''}${cup.sponsor ? `<span class="cup-sponsor">SPONSOR • ${esc(cup.sponsor)}</span>` : ''}${sponsored(cup)}
         ${cup.demo ? '' : `<span><b class="cup-fans">${cup.followers}</b> follower</span>`}
         ${manager ? '<span class="cup-role"><span class="demo-tag">Sei amministratore</span></span>' : ''}</div>
       </div>
@@ -239,7 +246,7 @@ if(globalThis.document) (() => {
       ${cup.demo ? '<p class="cup-note"><span class="demo-tag">ESEMPIO</span> Squadre, giocatori e risultati sono inventati.</p>' : `<div class="quick-actions">${manager ? `<button class="btn-soft" data-do="photo">📷 ${cup.avatarUrl ? 'Cambia foto' : 'Aggiungi foto'}</button><input type="file" accept="image/*" data-photo hidden>
         ${cup.avatarUrl ? '<button class="btn-soft" data-do="removePhoto">Togli foto</button>' : ''}<button class="btn-soft" data-do="edit">✏️ Modifica</button>`
         : `<button class="${cup.following ? 'btn-soft' : 'btn-gold'}" data-do="follow">${cup.following ? '✓ Segui già' : '➕ Segui'}</button>${cup.owner ? '<button class="btn-soft" data-do="write">✉️ Scrivi all’organizzatore</button>' : ''}`}
-        <button class="btn-soft" data-do="share">↗ Condividi</button>${manager ? '' : reportButton('tournament', cup.id)}</div>
+        <button class="btn-soft" data-do="share">↗ Condividi</button>${siteAdmin && !cup.finished_at ? '<button class="btn-soft" data-do="sponsor">🏅 Sponsorizza</button>' : ''}${manager ? '' : reportButton('tournament', cup.id)}</div>
       ${awardsHtml({tournamentId:cup.id, gifts:cup.gifts, open:awards})}`}
       ${(cup.lives || []).map((live, i) => `<div class="card feed-card"><div class="live-head"><div><b data-raw>${esc(live.title)}</b></div><span class="badge-live"><span class="dot"></span>IN DIRETTA</span></div>
         <button class="btn-gold" style="width:100%" data-do="watchLive" data-id="${i}"><span>🔴 Guarda la diretta</span>${manager ? '' : ' 🎁'}</button></div>`).join('')}
@@ -497,6 +504,13 @@ if(globalThis.document) (() => {
       const {owner_id, owner} = cup;
       goTab('messages');
       openChat(owner_id, owner);
+    },
+    sponsor(id, button){
+      const answer = prompt('Premio in euro per la squadra vincitrice, pagato da The Stadium. Lascia vuoto per togliere la sponsorizzazione.', cup.sponsored_prize || '');
+      if(answer === null) return;
+      const euro = answer.trim() ? Number(answer) : null;
+      if(euro !== null && !(Number.isInteger(euro) && euro >= 1 && euro <= 10000)) return toast('Scrivi un importo intero da 1 a 10000.');
+      return change(() => stadiumApi.setSponsorship(cup.id, euro), euro ? 'Torneo sponsorizzato' : 'Sponsorizzazione tolta', button);
     },
     async copyLink(){
       try { await navigator.clipboard.writeText(cupUrl()); toast('Link copiato'); }
