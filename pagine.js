@@ -154,7 +154,7 @@
       html = add || posts.length ? `<div class="gallery-grid">${add}${posts.map(tileHtml).join('')}</div>` : '';
       if(!posts.length) html += `<p class="cup-note" style="padding:14px 2px">${own ? view.cup ? 'La Galleria del torneo è vuota: aggiungi la prima foto o il primo video.' : 'La tua Galleria è vuota: aggiungi la prima foto o il primo video.' : 'Non ha ancora aggiunto foto o video.'}</p>`;
     } else html = postsHtml(posts) || note(own ? view.cup ? 'Il torneo non ha ancora post: scrivi il primo.' : 'Non hai ancora pubblicato post.' : 'Non ha ancora pubblicato post.');
-    box.innerHTML = html + (more ? '<button class="btn-soft" data-page-more style="width:100%;margin-top:10px">Mostra altri</button>' : '');
+    keepStrips(box, () => { box.innerHTML = html + (more ? '<button class="btn-soft" data-page-more style="width:100%;margin-top:10px">Mostra altri</button>' : ''); });
   }
 
   globalThis.renderProfilePages = function(){
@@ -197,10 +197,7 @@
     if(!openPostId) return;
     const post = findPost(openPostId);
     if(!post) return closeGalleryPost();
-    const position = $('#galleryPost .strip')?.scrollLeft || 0;
-    $('#galleryPost').innerHTML = postsHtml([post]);
-    const strip = $('#galleryPost .strip');
-    if(strip) strip.scrollLeft = position;
+    keepStrips($('#galleryPost'), () => { $('#galleryPost').innerHTML = postsHtml([post]); });
     loadCupTotals([post.id]);
   }
   globalThis.closeGalleryPost = function(){
