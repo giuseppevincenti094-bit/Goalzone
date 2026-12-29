@@ -1149,3 +1149,10 @@ test('diretta collegata a un torneo: visibile a tutti, un solo regalo per spetta
   await db.query("update tournaments set finished_at = now(), champion = 'x' where id = $1", [cup]);
   await denied(start(DELE, cup));
 });
+
+test('pallavolo e padel: tornei, campi e sport ricavato dal testo', async () => {
+  const guess = async text => (await db.query('select guess_sport($1) as s', [text])).rows[0].s;
+  for (const [text, sport] of [['Stasera pallavolo!', 'pallavolo'], ['Match de volley', 'pallavolo'], ['Partita di padel', 'padel'], ['Pádel mañana', 'padel'], ['Tennis e padel', null]]) assert.equal(await guess(text), sport, text);
+  for (const sport of ['pallavolo', 'padel']) await as(ANNA, 'insert into tournaments (name, sport) values ($1, $2)', ['Coppa ' + sport, sport]);
+  await denied(as(ANNA, "insert into tournaments (name, sport) values ('Coppa', 'scacchi')"), '23514');
+});

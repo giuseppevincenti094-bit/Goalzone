@@ -42,7 +42,7 @@ globalThis.playoffWinner = match => match.home_score === null ? null
   : match.home_score > match.away_score || (match.home_score === match.away_score && match.home_extra > match.away_extra) ? match.home_team : match.away_team;
 
 if(globalThis.document) (() => {
-  const SPORT_LIST = {calcio:['⚽','Calcio',3,1], basket:['🏀','Basket',2,0], rugby:['🏉','Rugby',4,2], baseball:['⚾','Baseball',2,1],
+  const SPORT_LIST = {calcio:['⚽','Calcio',3,1], basket:['🏀','Basket',2,0], pallavolo:['🏐','Pallavolo',3,0], padel:['🏓','Padel',1,0], rugby:['🏉','Rugby',4,2], baseball:['⚾','Baseball',2,1],
     cricket:['🏏','Cricket',2,1], hockey:['🏒','Hockey',3,1], tennis:['🎾','Tennis',1,0]};
   const TABS = {posts:'📰 Post', followers:'👥 Follower', standings:'Classifica', calendar:'Calendario', playoff:'Playoff', teams:'Squadre', lineup:'Formazione', info:'Informazioni', seasons:'Albo d’oro', manage:'⚙️ Gestione'};
   const ROLES = {player:'Giocatore', coach:'Allenatore', staff:'Dirigente o altro', referee:'Arbitro'};
@@ -325,6 +325,15 @@ if(globalThis.document) (() => {
   const roleTag = person => person.role === 'player' ? '' : ` <span class="demo-tag">${ROLES[person.role]}</span>`;
   const ORDER = Object.keys(ROLES);
 
+  // Invito ai compagni: il link apre il torneo anche dopo l'iscrizione al sito.
+  const cupUrl = () => `${location.origin}/?torneo=${cup.id}`;
+  function invite(){
+    if(cup.demo || cup.finished_at || !cup.join_open || !(me() || cup.myRequest || isManager())) return '';
+    const text = translateText(`Gioca con noi nel torneo «${cup.name}» su The Stadium!`) + ' ' + cupUrl();
+    return `<div class="card feed-card"><b>Invita la squadra</b><p class="cup-note">Manda il link del torneo ai tuoi compagni: si iscrivono e scelgono la squadra.</p>
+      <div class="cup-actions"><a class="btn-gold" target="_blank" rel="noopener noreferrer" href="https://wa.me/?text=${encodeURIComponent(text)}">📲 Invita su WhatsApp</a><button class="btn-soft" data-do="copyLink">Copia link</button></div></div>`;
+  }
+
   // Partecipazione: chi sei nel torneo, richiesta in attesa oppure modulo per iscriversi.
   function membership(){
     if(cup.demo) return '';
@@ -349,7 +358,7 @@ if(globalThis.document) (() => {
     const list = (title, members, note) => `<div class="card feed-card"><div class="cup-line"><b>${title}</b><span class="cup-note">${note}</span></div>
       ${members.map(person => `<div class="cup-player"><span>${personHtml(person.user_id, person.person, playerName(person))}${roleTag(person)}</span></div>`).join('')}</div>`;
     const referees = cup.players.filter(person => person.role === 'referee');
-    return membership() + (cup.teams.map(team => {
+    return membership() + invite() + (cup.teams.map(team => {
       const members = cup.players.filter(person => person.team_id === team.id).sort((a, b) => (a.role === 'player') - (b.role === 'player'));
       const count = members.filter(person => person.role === 'player').length;
       return list(esc(team.name), members, `${count} ${count === 1 ? 'giocatore' : 'giocatori'}`);
@@ -489,8 +498,12 @@ if(globalThis.document) (() => {
       goTab('messages');
       openChat(owner_id, owner);
     },
+    async copyLink(){
+      try { await navigator.clipboard.writeText(cupUrl()); toast('Link copiato'); }
+      catch { prompt('', cupUrl()); }
+    },
     async share(){
-      const url = `${location.origin}${location.pathname}?torneo=${cup.id}`;
+      const url = cupUrl();
       try {
         if(navigator.share) await navigator.share({title:cup.name, text:`${cup.name} su The Stadium`, url});
         else { await navigator.clipboard.writeText(url); toast('Link copiato'); }

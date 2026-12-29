@@ -51,3 +51,15 @@ test('l’anteprima dei link usa un’immagine esistente', () => {
   const image = page.match(/og:image" content="https:\/\/thestadium\.live\/([^"]+)"/)[1];
   assert.ok(readFileSync(new URL(`../${image}`, import.meta.url)).length > 1000);
 });
+
+test('traduzioni: ogni frase ha tutte le lingue e gli stessi segnaposto', async () => {
+  await import('../traduzioni.js');
+  const slots = text => [...new Set(text.match(/\{\d\}/g) || [])].sort().join();
+  for (const [source, versions] of Object.entries(globalThis.STADIUM_TEXTS)) assert.equal(versions.filter(Boolean).length, 4, source);
+  for (const [source, ...versions] of globalThis.STADIUM_PATTERNS) {
+    assert.equal(versions.filter(Boolean).length, 4, source);
+    // I messaggi di errore generici non ripetono la parte variabile.
+    if (/^(Impossibile \{0\}|\{0\} non )/.test(source)) continue;
+    for (const text of versions) assert.equal(slots(text), slots(source), source);
+  }
+});

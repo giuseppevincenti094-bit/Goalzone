@@ -1379,6 +1379,8 @@ body[data-sport="rugby"] .sport-mark.rugby,
 body[data-sport="baseball"] .sport-mark.baseball,
 body[data-sport="cricket"] .sport-mark.cricket,
 body[data-sport="hockey"] .sport-mark.hockey,
+body[data-sport="pallavolo"] .sport-mark.pallavolo,
+body[data-sport="padel"] .sport-mark.padel,
 body[data-sport="tennis"] .sport-mark.tennis{display:block}
 [data-theme="light"] .ambient-sport{color:#725a31;opacity:.38}
 .page-wrap .card,.page-wrap .profile-hero,.page-wrap .tournament-banner{
@@ -1468,6 +1470,7 @@ body.in-messages{overflow:hidden}
 .person-menu summary::-webkit-details-marker{display:none}
 .modal .person-menu>.card{position:absolute;right:0;top:48px;z-index:4;display:grid;gap:8px;min-width:170px;padding:10px}
 .cup-button span:empty{display:none}
+#profileSection .profile-avatar,#personContent .profile-avatar{flex-shrink:0}
 /* Torneo come profilo */
 .cup-icon.has-photo{overflow:hidden;background:none}.cup-icon img{width:100%;height:100%;object-fit:cover}
 .cup-banner .cup-icon{width:72px;height:72px;border-radius:50%;font-size:34px}
@@ -1596,6 +1599,7 @@ body.in-messages{overflow:hidden}
           <option value="en">EN · English</option>
           <option value="es">ES · Español</option>
           <option value="pt">PT · Português</option>
+          <option value="fr">FR · Français</option>
         </select>
       </div>
       <div class="auth-mode-tabs" id="authModeTabs">
@@ -1643,7 +1647,7 @@ body.in-messages{overflow:hidden}
         <h2>Sport e identità</h2>
         <p class="signup-step-sub">Serve solo il Paese, per applicare le regole giuste. Nel prossimo passaggio scegli cosa mostrare.</p>
         <div class="signup-grid">
-          <label class="signup-field">Sport preferito<select id="signupSport"><option value="">Non indicato</option><option value="calcio">Calcio</option><option value="basket">Basket</option><option value="rugby">Rugby</option><option value="baseball">Baseball</option><option value="cricket">Cricket</option><option value="hockey">Hockey</option><option value="tennis">Tennis</option></select></label>
+          <label class="signup-field">Sport preferito<select id="signupSport"><option value="">Non indicato</option><option value="calcio">Calcio</option><option value="basket">Basket</option><option value="pallavolo">Pallavolo</option><option value="padel">Padel</option><option value="rugby">Rugby</option><option value="baseball">Baseball</option><option value="cricket">Cricket</option><option value="hockey">Hockey</option><option value="tennis">Tennis</option></select></label>
           <label class="signup-field">Paese in cui vivi<select id="signupCountry" data-raw></select></label>
           <label class="signup-field">Città<input id="signupCity" placeholder="Milano"></label>
           <label class="signup-field">Ruolo<select id="signupRole"><option value="">Non indicato</option><option value="Atleta">Atleta</option><option value="Atleti">Atleti</option><option value="Allenatore">Allenatore</option><option value="Osservatore">Osservatore</option><option value="Organizzatore">Organizzatore</option><option value="Arbitro">Arbitro</option><option value="Sponsor">Sponsor</option><option value="Tifoso">Tifoso</option></select></label>
@@ -1710,6 +1714,14 @@ body.in-messages{overflow:hidden}
     <g class="sport-mark hockey" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
       <path d="M229 142l197 276q12 18 42 13l61-13 M471 142L274 418q-12 18-42 13l-61-13"/>
       <path d="M230 142l-18-25 M470 142l18-25"/><ellipse cx="350" cy="397" rx="57" ry="19" fill="url(#ambient-sphere)"/><path d="M293 397v20q57 32 114 0v-20"/>
+    </g>
+    <g class="sport-mark pallavolo" stroke="currentColor" stroke-width="5">
+      <circle cx="350" cy="300" r="152" fill="url(#ambient-sphere)"/>
+      <path d="M350 300C330 235 350 180 392 154 M350 300c-66-15-105 10-133 74 M350 300c46 50 86 60 146 38 M318 306C292 235 300 185 330 150 M340 330c-60 0-90 30-104 72 M378 288c60 40 95 40 123 16 M276 168c-18 50-10 96 14 140 M262 424c14-40 40-64 86-68 M489 240c-30 18-56 16-84-6"/>
+    </g>
+    <g class="sport-mark padel" stroke="currentColor" stroke-width="5">
+      <g transform="rotate(-32 315 280)"><path d="M315 132c62 0 92 48 92 108 0 62-40 104-68 118v26h-48v-26c-28-14-68-56-68-118 0-60 30-108 92-108z" fill="url(#ambient-sphere)"/><path d="M297 384h36v98h-36z M297 410h36 M297 434h36 M297 458h36"/><path d="M280 190h.1M315 180h.1M350 190h.1M262 225h.1M298 220h.1M332 220h.1M368 225h.1M280 260h.1M315 255h.1M350 260h.1M298 295h.1M332 295h.1" stroke-width="15" stroke-linecap="round"/></g>
+      <circle cx="478" cy="367" r="53" fill="url(#ambient-sphere)"/><path d="M437 337q42 20 42 81 M519 397q-42-20-42-81"/>
     </g>
     <g class="sport-mark tennis" stroke="currentColor" stroke-width="5">
       <g transform="rotate(-32 315 280)"><ellipse cx="315" cy="250" rx="92" ry="122" fill="url(#ambient-sphere)"/><path d="M315 372v102 M294 474h42 M254 165v170 M285 135v230 M315 128v244 M345 135v230 M376 165v170 M230 200h170 M225 235h180 M225 270h180 M230 305h170" stroke-width="3"/></g>
@@ -1896,7 +1908,7 @@ body.in-messages{overflow:hidden}
         <div id="setBlocked"></div>
       </div>
       <div class="card set-card"><div class="rail-title">Lingua</div>
-        <label class="signup-field" style="margin-top:10px">Lingua del sito<select data-language data-raw onchange="setStadiumLang(this.value)"><option value="it">Italiano</option><option value="en">English</option><option value="es">Español</option><option value="pt">Português</option></select></label>
+        <label class="signup-field" style="margin-top:10px">Lingua del sito<select data-language data-raw onchange="setStadiumLang(this.value)"><option value="it">Italiano</option><option value="en">English</option><option value="es">Español</option><option value="pt">Português</option><option value="fr">Français</option></select></label>
       </div>
       <div class="card set-card" id="appCard"><div class="rail-title">App</div>
         <button class="set-link" onclick="installApp()"><span>Installa The Stadium su questo dispositivo</span><span>›</span></button>
@@ -2527,6 +2539,9 @@ SPORTS.cricket = {
   caption:'Un’azione decisiva sul campo da cricket. 🏏', tags:'#STADIUM #CRICKET'
 };
 
+SPORTS.pallavolo = {...SPORTS.tennis, key:'pallavolo', name:'Volleyball', short:'Pallavolo', icon:'🏐'};
+SPORTS.padel = {...SPORTS.tennis, key:'padel', name:'Padel', short:'Padel', icon:'🏓'};
+
 const TOURNAMENT_CARDS = [
   {sport:'basket', name:'BASKETBALL', event:'REGIONAL FINALS', live:true, stage:'4Q', featured:true},
   {sport:'calcio', name:'SOCCER', event:'CHAMPIONS CUP', live:true, stage:'STAGE 2'},
@@ -2762,6 +2777,19 @@ async function resendConfirmationEmail(){
   }
 }
 
+// Torneo ricevuto con un invito. Resta in memoria fino al primo accesso: chi si iscrive ora torna dal link dell'email.
+const linkedCup = new URLSearchParams(location.search).get('torneo');
+try { if(linkedCup) localStorage.setItem('stadium_invite', `${Date.now()} ${linkedCup}`); } catch { /* memoria non disponibile */ }
+function invitedCup(){
+  let saved = '';
+  try {
+    saved = localStorage.getItem('stadium_invite') || '';
+    localStorage.removeItem('stadium_invite');
+  } catch { /* memoria non disponibile */ }
+  const [time, id] = saved.split(' ');
+  return linkedCup || (Date.now() - time < 7 * 24 * 3600000 ? id : null);
+}
+
 // Carica il profilo della sessione attiva e apre l'app.
 function enterAccount(){
   enteringAccount ??= (async () => {
@@ -2778,7 +2806,7 @@ function enterAccount(){
       recordVisit();
       stadiumApi.isAdmin().then(admin => $('#statsButton').hidden = $('#moderationButton').hidden = !admin)
         .catch(error => console.error('Permessi non controllati:', error.cause || error));
-      const cup = new URLSearchParams(location.search).get('torneo');
+      const cup = invitedCup();
       goTab(cup ? 'my-tournaments' : 'home');
       if(/^[0-9a-f-]{36}$/i.test(cup || '')) openTournaments(cup);
       welcomeNewUser();

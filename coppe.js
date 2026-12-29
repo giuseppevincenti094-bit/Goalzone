@@ -134,7 +134,7 @@
     root.innerHTML = `<div class="sec-head"><div class="sec-title">Campi</div><button class="btn-gold" data-venue="add">➕ Aggiungi campo</button></div>
       ${adding ? `<form class="card feed-card cup-form"><b>Aggiungi un campo</b>
         ${field('Nome del campo', '<input name="name" maxlength="100" placeholder="Campo comunale">')}
-        ${field('Sport', `<select name="sport">${['calcio','basket','tennis','rugby','cricket','hockey','baseball'].map(sport => `<option value="${sport}" ${sport === currentAccount.sport ? 'selected' : ''}>${sport[0].toUpperCase() + sport.slice(1)}</option>`).join('')}</select>`)}
+        ${field('Sport', `<select name="sport">${['calcio','basket','pallavolo','padel','tennis','rugby','cricket','hockey','baseball'].map(sport => `<option value="${sport}" ${sport === currentAccount.sport ? 'selected' : ''}>${sport[0].toUpperCase() + sport.slice(1)}</option>`).join('')}</select>`)}
         <div class="cup-two">${field('Città', '<input name="city" maxlength="80">')}${field('Nazione', '<input name="country" maxlength="80" list="countryList">')}</div>
         ${field('Indirizzo o zona (facoltativo)', '<input name="address" maxlength="160">')}
         <p class="cup-note">Aggiungi solo campi sportivi reali. Non scrivere numeri di telefono o indirizzi di case private.</p>

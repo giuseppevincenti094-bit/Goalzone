@@ -1,9 +1,9 @@
 // Traduzione dell'interfaccia. I testi del codice restano in italiano: traduzioni.js associa a ogni
 // frase le versioni nelle altre lingue. I contenuti degli utenti (data-raw) non vengono toccati.
 (() => {
-  const LANGS = ['en', 'es', 'pt'];
+  const LANGS = ['en', 'es', 'pt', 'fr'];
   const ATTRIBUTES = ['placeholder', 'title', 'aria-label', 'alt'];
-  const LOCALES = {it:'it-IT', en:'en-GB', es:'es', pt:'pt-BR'};
+  const LOCALES = {it:'it-IT', en:'en-GB', es:'es', pt:'pt-BR', fr:'fr-FR'};
   const originals = new WeakMap(); // nodo o elemento -> testo italiano
   const read = () => { try { return localStorage.getItem('stadium_language'); } catch { return null; } };
   const browser = (navigator.languages || []).map(name => name.slice(0, 2)).find(name => name in LOCALES);
