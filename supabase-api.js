@@ -298,14 +298,17 @@ globalThis.createStadiumApi = function(client){
     return null;
   }
 
-  async function listLives(){
+  // tournament: solo le dirette di quel torneo.
+  async function listLives(tournament = null){
     const id = await currentUserId();
-    const rows = await run(client.from('live_streams')
-      .select(`id,author_id,provider,video_ref,title,started_at,author:profiles!live_streams_author_id_fkey${AUTHOR}`)
-      .is('ended_at', null).gt('started_at', new Date(Date.now() - 12 * 60 * 60 * 1000).toISOString())
-      .order('started_at', {ascending:false}).limit(30), 'Impossibile caricare le dirette.');
-    const urls = await signPaths(rows.map(row => row.author?.avatar_path));
-    return rows.filter(row => row.author).map(row => ({
+    let query = client.from('live_streams')
+      .select(`id,author_id,provider,video_ref,title,started_at,author:profiles!live_streams_author_id_fkey${AUTHOR},tournament:tournaments(id,name,sport,avatar_path)`)
+      .is('ended_at', null).gt('started_at', new Date(Date.now() - 12 * 60 * 60 * 1000).toISOString());
+    if(tournament) query = query.eq('tournament_id', tournament);
+    const rows = await run(query.order('started_at', {ascending:false}).limit(30), 'Impossibile caricare le dirette.');
+    const urls = await signPaths(rows.flatMap(row => [row.author?.avatar_path, row.tournament?.avatar_path]));
+    return rows.filter(row => row.author || row.tournament).map(row => ({
+      tournament:withAvatar(row.tournament, urls),
       id:row.id, own:row.author_id === id, author:withAvatar(row.author, urls), provider:row.provider,
       ref:row.video_ref, title:row.title, startedAt:row.started_at}));
   }
@@ -316,10 +319,10 @@ globalThis.createStadiumApi = function(client){
       .eq('author_id', id).is('ended_at', null), 'Impossibile terminare la diretta.');
   }
 
-  async function startLive({provider, ref}, title){
+  async function startLive({provider, ref}, title, tournament = null){
     await endLives(); // Ne resta attiva una sola per utente.
-    const {error} = await client.from('live_streams').insert({provider, video_ref:ref, title});
-    if(error?.code === '42501') throw new Error('Le dirette sono riservate ai maggiorenni.', {cause:error});
+    const {error} = await client.from('live_streams').insert({provider, video_ref:ref, title, tournament_id:tournament});
+    if(error?.code === '42501') throw new Error(tournament ? 'Non puoi trasmettere per questo torneo.' : 'Le dirette sono riservate ai maggiorenni.', {cause:error});
     if(error) fail(error, 'Diretta non pubblicata. Riprova.');
   }
 
@@ -574,7 +577,7 @@ globalThis.createStadiumApi = function(client){
   async function getTournament(id){
     const message = 'Impossibile caricare il torneo.';
     const of = (table, columns) => client.from(table).select(columns).eq('tournament_id', id);
-    const [cup, teams, players, matches, votes, own, admins, requests, asked, seasons, videos, gifts, gifted, disputes, names, followers, following] = await Promise.all([
+    const [cup, teams, players, matches, votes, own, admins, requests, asked, seasons, videos, gifts, gifted, disputes, names, followers, following, lives] = await Promise.all([
       runCup(client.from('tournaments').select(`*,owner:profiles!tournaments_owner_id_fkey${AUTHOR}`).eq('id', id).maybeSingle(), message),
       runCup(of('tournament_teams', 'id,name').order('name'), message),
       runCup(of('tournament_players', `user_id,team_id,role,can_stream,person:profiles!tournament_players_user_id_fkey${AUTHOR}`).order('created_at'), message),
@@ -587,13 +590,14 @@ globalThis.createStadiumApi = function(client){
       runCup(of('tournament_seasons', 'season,champion,finished_at,data').order('season', {ascending:false}), message),
       runCup(of('match_lives', 'match_id,provider,ref,created_at'), message),
       tournamentGifts(id),
-      giftedMatches(id),
+      giftedLives(id),
       runCup(of('result_reports', 'match_id,referee_id,home_score,away_score,home_extra,away_extra,note').eq('status', 'open').order('created_at'), message),
       runCup(client.rpc('member_names', {p_tournament:id}), message),
       runCup(client.rpc('tournament_followers', {p_tournament:id}), message),
-      runCup(of('tournament_follows', 'user_id').eq('user_id', await currentUserId()).maybeSingle(), message)
+      runCup(of('tournament_follows', 'user_id').eq('user_id', await currentUserId()).maybeSingle(), message),
+      listLives(id)
     ]);
-    return cup && {...withAvatar(cup, await signPaths([cup.avatar_path])), followers:Number(followers), following:!!following, teams, players:players.map(player => ({...player, username:names.find(item => item.user_id === player.user_id)?.username})), admins, requests, seasons, myRequest:asked, gifts, matches:matches.map(match => ({...match, disputes:disputes.filter(item => item.match_id === match.id), live:videos.find(video => video.match_id === match.id), gifted:gifted.includes(match.id),
+    return cup && {...withAvatar(cup, await signPaths([cup.avatar_path])), followers:Number(followers), following:!!following, lives, teams, players:players.map(player => ({...player, username:names.find(item => item.user_id === player.user_id)?.username})), admins, requests, seasons, myRequest:asked, gifts, matches:matches.map(match => ({...match, disputes:disputes.filter(item => item.match_id === match.id), live:videos.find(video => video.match_id === match.id), gifted:gifted.includes(match.id),
       votes:votes.filter(vote => vote.match_id === match.id), myVote:own.find(vote => vote.match_id === match.id)?.player_id}))};
   }
 
@@ -663,10 +667,13 @@ globalThis.createStadiumApi = function(client){
     P0001:'Il turno successivo è già stato giocato: contatta l’organizzatore.', '22023':'La segnalazione è già chiusa.'});
   const setMatchLive = (match, link, allowed) => runCup(client.rpc('set_match_live', {p_match:match, p_provider:link?.provider ?? null, p_ref:link?.ref ?? null, p_allowed:allowed}),
     'Diretta non salvata.', {'22023':'Conferma di avere il permesso di trasmettere.', '42501':'Possono farlo solo gli amministratori o le persone delegate, maggiorenni, in un torneo in corso.'});
-  const giveGift = match => runCup(client.rpc('give_gift', {p_match:match}), 'Regalo non inviato. Riprova.',
+  // Regalo durante una partita (matchId) o una diretta del torneo (liveId).
+  const giveGift = ({matchId, liveId}) => runCup(liveId ? client.rpc('give_stream_gift', {p_stream:liveId}) : client.rpc('give_gift', {p_match:matchId}), 'Regalo non inviato. Riprova.',
     {'23505':'Hai già fatto il tuo regalo in questa diretta.', '42501':'La diretta non è in corso: non si possono fare regali.'});
   const tournamentGifts = id => run(client.rpc('tournament_gifts', {p_tournament:id}), 'Impossibile caricare i regali.');
-  const giftedMatches = async id => (await runCup(client.from('live_gifts').select('match_id').eq('tournament_id', id).not('match_id', 'is', null), 'Impossibile caricare i regali.')).map(row => row.match_id);
+  // Partite e dirette del torneo a cui ho già fatto il regalo.
+  const giftedLives = async id => (await runCup(client.from('live_gifts').select('match_id,stream_id').eq('tournament_id', id), 'Impossibile caricare i regali.')).map(row => row.match_id || row.stream_id).filter(Boolean);
+  const liveTournaments = () => run(client.rpc('my_live_tournaments'), 'Impossibile caricare i tornei.');
   const liveMatches = () => run(client.rpc('live_matches'), 'Impossibile caricare le partite in diretta.');
   const managesTournament = id => run(client.rpc('manages_tournament', {p_tournament:id}), 'Impossibile aprire la diretta. Riprova.');
   const voteMvp = (match, player) => runCup(client.rpc('vote_mvp', {p_match:match, p_player:player}), 'Voto non registrato.');
@@ -722,7 +729,7 @@ globalThis.createStadiumApi = function(client){
   return {
     setTournamentFollow, tournamentFans, setTournamentPhoto,
     listTournaments, getTournament, saveTournament, deleteTournament, addTeams, deleteTeam, joinTeam, withdrawRequest, answerRequest, addTournamentAdmin, removeTournamentAdmin,
-    setRole, setStreamer, reportResult, listResultReports, resolveResult, setMatchLive, giveGift, giftedMatches, tournamentGifts, liveMatches, managesTournament, createPlayoffs, deletePlayoffs, finishTournament, renewTournament, removePlayer, addMatches, updateMatch, deleteMatch, voteMvp,
+    setRole, setStreamer, reportResult, listResultReports, resolveResult, setMatchLive, giveGift, giftedLives, liveTournaments, tournamentGifts, liveMatches, managesTournament, createPlayoffs, deletePlayoffs, finishTournament, renewTournament, removePlayer, addMatches, updateMatch, deleteMatch, voteMvp,
     setTimeZone, cupsLeft, cupTotals, giveCup, listVenues, addVenue, deleteVenue,
     follow, unfollow, removeFollower, withdrawFollow, answerFollow, listFollowRequests, newPeople,
     countryRules, reportContent, listReports, resolveReport, listSuspended, liftSuspension, mySuspension,

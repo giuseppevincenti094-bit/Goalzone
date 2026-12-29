@@ -1472,7 +1472,6 @@ body.in-messages{overflow:hidden}
 .cup-icon.has-photo{overflow:hidden;background:none}.cup-icon img{width:100%;height:100%;object-fit:cover}
 .cup-banner .cup-icon{width:72px;height:72px;border-radius:50%;font-size:34px}
 .cup-main .cup-fans{display:inline;font-size:13px;color:var(--text)}
-#postComposer[data-tournament] #goLiveButton{display:none}
 /* Nuovi amici */
 .friends-button{width:100%;justify-content:center;gap:8px;min-height:46px;margin-bottom:14px;font-size:14px}
 .friend-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)}.friend-row:last-child{border-bottom:0}
@@ -2317,6 +2316,8 @@ body.in-messages{overflow:hidden}
     <button type="button" class="btn-soft" style="width:100%;margin:10px 0" onclick="openLiveGuide()">❔ Come si trasmette una partita</button>
     <label class="signup-field">Titolo<input id="liveTitle" maxlength="120" placeholder="Finale del torneo"></label>
     <label class="signup-field" style="margin-top:10px">Link<input id="liveLink" inputmode="url" autocapitalize="off" placeholder="https://youtube.com/live/… oppure https://twitch.tv/…"></label>
+    <div id="liveTournamentField" hidden><label class="signup-field" style="margin-top:10px">Collega a un torneo (facoltativo)<select id="liveTournament"></select></label>
+      <p class="cup-note">La diretta comparirà nella pagina del torneo e ogni spettatore potrà fargli un regalo.</p></div>
     <div id="liveError" role="alert" style="min-height:18px;margin:8px 0;font-size:12px;color:var(--live)"></div>
     <button id="liveSubmit" class="btn-gold" style="width:100%">Pubblica la diretta</button>
   </form>
@@ -3716,13 +3717,15 @@ function renderLives(){
   $('#liveStreams').replaceChildren(...lives.map(live => {
     const card = document.createElement('article');
     card.className = 'card feed-card';
-    const name = personName(live.author);
+    const cup = live.tournament;
+    const signer = cup || live.author;
+    const name = cup ? cup.name : personName(live.author);
     const site = live.provider === 'youtube' ? 'YouTube' : 'Twitch';
     const address = live.provider === 'youtube' ? `https://www.youtube.com/watch?v=${live.ref}` : `https://www.twitch.tv/${live.ref}`;
     card.innerHTML = `
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
-        <div class="post-avatar${live.author.avatarUrl ? ' has-photo' : ''}">${avatarContent(name, live.author.avatarUrl)}</div>
-        <div style="flex:1;min-width:0;cursor:pointer" role="button" tabindex="0" onclick="openPerson('${live.author.id}')"><b style="font-size:13px">${escapePostHtml(name)}</b><div style="font-size:11px;color:var(--muted)">su ${site} • dalle ${escapePostHtml(new Date(live.startedAt).toLocaleTimeString(stadiumLocale(), {hour:'2-digit', minute:'2-digit'}))}</div></div>
+        <div class="post-avatar${signer.avatarUrl ? ' has-photo' : ''}">${cup && !cup.avatarUrl ? sportIcon(cup.sport) : avatarContent(name, signer.avatarUrl)}</div>
+        <div style="flex:1;min-width:0;cursor:pointer" role="button" tabindex="0" onclick="${cup ? 'openTournamentPage' : 'openPerson'}('${signer.id}')"><b style="font-size:13px" ${cup ? 'data-raw' : ''}>${escapePostHtml(name)}</b><div style="font-size:11px;color:var(--muted)">su ${site} • dalle ${escapePostHtml(new Date(live.startedAt).toLocaleTimeString(stadiumLocale(), {hour:'2-digit', minute:'2-digit'}))}</div></div>
         <span class="badge-live"><span class="dot"></span>IN DIRETTA</span>
       </div>
       <div style="font-size:15px;font-weight:800;margin-bottom:10px;overflow-wrap:anywhere" data-raw>${escapePostHtml(live.title)}</div>
@@ -3734,7 +3737,14 @@ function renderLives(){
     const player = card.querySelector('.live-player');
     // Twitch richiede almeno 400x300: sugli schermi più stretti si apre a tutto schermo (openWideLive).
     const fits = live.provider === 'youtube' || $('#homeFeedSection').clientWidth >= 440;
-    if(playingLive === live.id && fits){
+    if(cup){
+      const button = document.createElement('button');
+      button.className = 'btn-gold';
+      button.style.cssText = 'width:100%;padding:18px;font-size:14px';
+      button.textContent = live.own ? '🔴 Guarda la diretta' : '🔴 Guarda la diretta e fai un regalo';
+      button.onclick = () => watchTournamentLive(live, button);
+      player.append(button);
+    } else if(playingLive === live.id && fits){
       const frame = document.createElement('iframe');
       frame.src = live.provider === 'youtube'
         ? `https://www.youtube-nocookie.com/embed/${live.ref}?autoplay=1&playsinline=1`
@@ -3764,10 +3774,29 @@ function stopLivePlayer(){
   renderLives();
 }
 
-function openGoLive(){
+// Dalla pagina di un torneo il torneo è già scelto.
+async function openGoLive(){
+  const wanted = $('#postComposer').dataset.tournament || '';
+  const select = $('#liveTournament');
   $('#liveError').textContent = '';
+  $('#liveTournamentField').hidden = true;
+  select.replaceChildren(new Option('Nessun torneo', ''));
   $('#goLiveModal').classList.add('open');
   $('#liveTitle').focus();
+  try {
+    const cups = await stadiumApi.liveTournaments();
+    select.replaceChildren(new Option('Nessun torneo', ''), ...cups.map(cup => {
+      const option = new Option(cup.name, cup.id);
+      option.dataset.raw = '';
+      return option;
+    }));
+    select.value = cups.some(cup => cup.id === wanted) ? wanted : '';
+    $('#liveTournamentField').hidden = !cups.length;
+    if(wanted && !select.value) $('#liveError').textContent = 'Il torneo è concluso: la diretta non verrà collegata.';
+  } catch(error) {
+    console.error('Tornei per la diretta non caricati:', error.cause || error);
+    $('#liveError').textContent = error.message;
+  }
 }
 
 function closeGoLive(){
@@ -3783,11 +3812,13 @@ async function startLive(){
   if(error.textContent) return;
   setBusy($('#liveSubmit'), true);
   try {
-    await stadiumApi.startLive(link, title);
+    const tournament = $('#liveTournament').value || null;
+    await stadiumApi.startLive(link, title, tournament);
     $('#liveTitle').value = '';
     $('#liveLink').value = '';
     closeGoLive();
     toast('Diretta pubblicata');
+    if(tournament && $('#tournamentsSection').style.display !== 'none') openTournaments(tournament);
     await refreshLives();
   } catch(failure) {
     console.error('Diretta non pubblicata:', failure.cause || failure);

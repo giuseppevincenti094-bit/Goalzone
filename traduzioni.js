@@ -540,6 +540,13 @@ ha iniziato a seguire il tuo torneo|started following your tournament|ha empezad
 Il torneo che segui ha pubblicato un nuovo post.|The tournament you follow published a new post.|El torneo que sigues ha publicado algo nuevo.|O torneio que você segue publicou algo novo.
 Opzioni|Options|Opciones|Opções
 Gira il telefono|Turn your phone|Gira el teléfono|Vire o celular
+Guarda la diretta e fai un regalo|Watch live and send a gift|Ver el directo y hacer un regalo|Assistir ao vivo e dar um presente
+Collega a un torneo (facoltativo)|Link to a tournament (optional)|Vincular a un torneo (opcional)|Vincular a um torneio (opcional)
+Nessun torneo|No tournament|Ningún torneo|Nenhum torneio
+La diretta comparirà nella pagina del torneo e ogni spettatore potrà fargli un regalo.|The live stream will appear on the tournament page and every viewer can send it a gift.|El directo aparecerá en la página del torneo y cada espectador podrá hacerle un regalo.|A transmissão aparecerá na página do torneio e cada espectador poderá dar um presente a ele.
+Il torneo è concluso: la diretta non verrà collegata.|The tournament is over: the live stream will not be linked.|El torneo ha terminado: el directo no se vinculará.|O torneio terminou: a transmissão não será vinculada.
+Non puoi trasmettere per questo torneo.|You cannot stream for this tournament.|No puedes transmitir para este torneo.|Você não pode transmitir para este torneio.
+Se la diretta riguarda tutto il torneo, premi «Diretta» nella Home o nella pagina del torneo e scegli il torneo: ogni spettatore potrà fargli un regalo.|If the stream covers the whole tournament, press “Live” on the Home or on the tournament page and choose the tournament: every viewer can send it a gift.|Si el directo es de todo el torneo, pulsa «Directo» en el Inicio o en la página del torneo y elige el torneo: cada espectador podrá hacerle un regalo.|Se a transmissão for de todo o torneio, toque em “Ao vivo” no Início ou na página do torneio e escolha o torneio: cada espectador poderá dar um presente a ele.
 Indietro|Back|Atrás|Voltar
 Indirizzo email non accettato.|Email address not accepted.|Dirección de correo no aceptada.|E-mail não aceito.
 Indirizzo o zona (facoltativo)|Address or area (optional)|Dirección o zona (opcional)|Endereço ou região (opcional)

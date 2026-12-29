@@ -1092,3 +1092,60 @@ test('torneo come profilo: pubblicano gli amministratori, vedono tutti, i follow
   await as(ORG, 'delete from tournaments where id = $1', [cup]);
   assert.equal(await count(ORG, 'posts where author_id = $1', [ORG]), 1, 'resta il post personale');
 });
+
+test('diretta collegata a un torneo: visibile a tutti, un solo regalo per spettatore', async () => {
+  const id = n => `00000000-0000-4000-8000-0000000009a${n}`;
+  const [ORG, SPET, DELE, ALTRO] = [1, 2, 3, 4].map(id);
+  await signUp(ORG, 'orgdiretta', false); // profilo privato
+  await signUp(SPET, 'spettatore', true);
+  await signUp(DELE, 'delegato', true);
+  await signUp(ALTRO, 'altrodiretta', true);
+  const create = async name => (await as(ORG, 'insert into tournaments (name, sport) values ($1, $2) returning id', [name, 'calcio'])).rows[0].id;
+  const cup = await create('Coppa Dirette');
+  const other = await create('Altra Coppa');
+  const start = async (user, tournament) => {
+    await as(user, 'update live_streams set ended_at = now() where author_id = $1 and ended_at is null', [user]);
+    return (await as(user, "insert into live_streams (provider, video_ref, title, tournament_id) values ('twitch', 'canale_uno', 'Finale', $1) returning id", [tournament])).rows[0].id;
+  };
+  const sees = async (user, live) => (await as(user, 'select 1 from live_streams where id = $1', [live])).rows.length;
+  const gift = (user, live) => as(user, 'select give_stream_gift($1)', [live]);
+  const total = async () => Number((await as(ALTRO, 'select tournament_gifts($1) as n', [cup])).rows[0].n);
+
+  await denied(start(ALTRO, cup));
+  assert.equal((await as(ALTRO, 'select * from my_live_tournaments()')).rows.length, 0);
+  assert.equal((await as(ORG, 'select * from my_live_tournaments()')).rows.length, 2);
+
+  const personal = await start(ORG, null);
+  assert.equal(await sees(SPET, personal), 0, 'privato e senza torneo: nascosta');
+  await denied(gift(SPET, personal));
+
+  const live = await start(ORG, cup);
+  assert.equal(await sees(SPET, live), 1);
+  await gift(SPET, live);
+  await denied(gift(SPET, live), '23505');
+  await denied(gift(ORG, live));
+  await denied(as(SPET, 'insert into live_gifts (tournament_id, stream_id, giver_id) values ($1, $2, $3)', [cup, live, SPET]));
+  await denied(as(SPET, 'update live_streams set tournament_id = $1', [other]));
+  await gift(ALTRO, live);
+  assert.equal(await total(), 2);
+
+  // Diretta caduta e ripartita: niente secondo regalo. In un altro torneo sì.
+  const again = await start(ORG, cup);
+  await denied(gift(SPET, live));                      // conclusa
+  await denied(gift(SPET, again), '23505');
+  await db.query("update live_gifts set created_at = now() - interval '3 hours' where giver_id = $1", [SPET]);
+  await gift(SPET, again);
+  assert.equal(await total(), 3);
+  await gift(SPET, await start(ORG, other));
+
+  // Un partecipante delegato può trasmettere, ma non regalare a sé stesso.
+  await db.query('insert into tournament_players (tournament_id, user_id, role, can_stream) values ($1, $2, $3, true)', [cup, DELE, 'referee']);
+  const byDelegate = await start(DELE, cup);
+  await denied(gift(DELE, byDelegate));
+  await gift(ALTRO, byDelegate).catch(error => assert.equal(error.code, '23505'));
+  await as(SPET, 'insert into user_blocks (blocked_id) values ($1)', [DELE]);
+  await denied(gift(SPET, byDelegate));
+  await denied(as(null, 'select give_stream_gift($1)', [byDelegate]));
+  await db.query("update tournaments set finished_at = now(), champion = 'x' where id = $1", [cup]);
+  await denied(start(DELE, cup));
+});

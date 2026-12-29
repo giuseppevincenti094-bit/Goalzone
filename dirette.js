@@ -52,13 +52,13 @@
     <div class="award-row"><i>🎁</i><div><b>Regali</b><span class="award-count">${gifts ?? '…'}</span></div>${gift}</div>
     <p class="cup-note">I regali si ricevono durante le dirette: ogni spettatore può farne uno per ogni diretta. Sono gratuiti e senza valore in denaro.</p></details>`;
 
-  // item: {matchId, tournamentId, tournament, home, away, live, state, manager, gifted, gifts}
+  // item: {matchId oppure liveId, tournamentId, tournament, home, away, title, live, state, manager, gifted, gifts}
   globalThis.openMatchLive = async function(item){
     shown = item;
     const {live} = item;
     // Twitch richiede almeno 400x300: sugli schermi più stretti si apre a tutto schermo.
     const fits = live.provider === 'youtube' || innerWidth >= 480;
-    $('#matchLiveContent').innerHTML = `<div class="live-head"><div><b data-raw>${esc(item.tournament)}</b><span data-raw>${esc(item.home || '…')} – ${esc(item.away || '…')}</span></div>
+    $('#matchLiveContent').innerHTML = `<div class="live-head"><div><b data-raw>${esc(item.tournament)}</b><span data-raw>${esc(item.liveId ? item.title : `${item.home || '…'} – ${item.away || '…'}`)}</span></div>
         <button class="btn-soft" data-live="close" aria-label="Chiudi">✕</button></div>
       <div id="matchLivePlayer"></div>
       ${fits ? '' : canWideLive() ? '<button class="btn-gold" data-live="wide" style="width:100%;padding:22px;font-size:14px">▶ Guarda la diretta (carica contenuti di Twitch)</button>' : '<p class="cup-note">Su questo schermo la diretta si apre direttamente su Twitch. Poi torna qui per il tuo regalo.</p>'}
@@ -78,19 +78,33 @@
     showGift();
     box.classList.add('open');
     try {
-      const [gifted, gifts] = await Promise.all([stadiumApi.giftedMatches(item.tournamentId), stadiumApi.tournamentGifts(item.tournamentId)]);
+      const [gifted, gifts] = await Promise.all([stadiumApi.giftedLives(item.tournamentId), stadiumApi.tournamentGifts(item.tournamentId)]);
       if(shown !== item) return;
-      Object.assign(item, {gifted:gifted.includes(item.matchId), gifts});
+      Object.assign(item, {gifted:gifted.includes(item.liveId || item.matchId), gifts});
       showGift();
     } catch(error) {
       console.error('Regali non caricati:', error.cause || error);
     }
   };
 
+  // Diretta collegata a un torneo, aperta dalla Home o dalla pagina del torneo.
+  globalThis.watchTournamentLive = async function(live, button, onGift){
+    if(button) button.disabled = true;
+    try {
+      const manager = live.own || await stadiumApi.managesTournament(live.tournament.id);
+      await openMatchLive({liveId:live.id, tournamentId:live.tournament.id, tournament:live.tournament.name, title:live.title, live, state:'live', manager, onGift});
+    } catch(error) {
+      console.error('Diretta non aperta:', error.cause || error);
+      toast(error.message);
+    } finally {
+      if(button) button.disabled = false;
+    }
+  };
+
   function showGift(){
     const {tournamentId, state, manager, gifted, gifts} = shown;
     const free = state === 'live' && !manager && gifted === false;
-    const open = $('#matchLiveGift .awards')?.open;
+    const open = $('#matchLiveGift .awards')?.open ?? true; // Regalo e coppa subito visibili.
     $('#matchLiveGift').innerHTML = awardsHtml({tournamentId, gifts, open, hint:free,
       gift:free ? '<button class="btn-gold" data-live="gift">Fai un regalo</button>' : gifted && !manager ? '<span class="cup-note">Regalo inviato ✓</span>' : ''});
     loadCupTotals([], [], [tournamentId]);
@@ -107,7 +121,7 @@
     const item = shown;
     button.disabled = true;
     try {
-      await stadiumApi.giveGift(item.matchId);
+      await stadiumApi.giveGift(item);
       item.gifted = true;
       item.gifts = (item.gifts || 0) + 1;
       toast('Regalo inviato 🎁');
@@ -167,7 +181,7 @@
       'Puoi usare la webcam, oppure un’app di trasmissione sul telefono con la «chiave di streaming» che trovi in quella pagina.', 'La chiave è come una password: dalla solo a chi riprende la partita.', 'Copia il link della diretta.'])],
     ['Twitch', '<p class="cup-note">Non serve un minimo di iscritti.</p>' + steps(['Crea un account Twitch e attiva la verifica in due passaggi.', 'Apri l’app Twitch, tocca la tua foto e avvia la diretta con la fotocamera.', 'Copia il link del tuo canale: twitch.tv/iltuonome.'])],
     ['Metti la diretta su The Stadium', steps(['Apri il torneo e vai su «Calendario» o «Playoff».', 'Sotto la partita premi «Aggiungi la diretta», incolla il link e conferma di avere il permesso.',
-      'Se la partita ha data e ora, la diretta compare anche nella Home da mezz’ora prima.', 'Non sei amministratore? Chiedi a uno di loro di delegarti, oppure mandagli il link.']) + '<p class="cup-note">Per una diretta che non riguarda un torneo usa il pulsante «Diretta» nella Home.</p>'],
+      'Se la partita ha data e ora, la diretta compare anche nella Home da mezz’ora prima.', 'Non sei amministratore? Chiedi a uno di loro di delegarti, oppure mandagli il link.']) + '<p class="cup-note">Se la diretta riguarda tutto il torneo, premi «Diretta» nella Home o nella pagina del torneo e scegli il torneo: ogni spettatore potrà fargli un regalo.</p>'],
     ['Se il video non si vede', steps(['Controlla che la diretta sia iniziata e non sia «Privata».', 'In YouTube Studio, nei dettagli del video, attiva «Consenti incorporamento».', 'Gli spettatori possono sempre premere «Apri su YouTube».'])],
     ['Cosa non si può trasmettere', steps(['Partite professionistiche o riprese dalla TV o da un altro sito.', 'Persone che non hanno dato il consenso.', 'Musica di altri: YouTube può bloccare la diretta.'])]
   ];

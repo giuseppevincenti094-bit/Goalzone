@@ -241,6 +241,8 @@ if(globalThis.document) (() => {
         : `<button class="${cup.following ? 'btn-soft' : 'btn-gold'}" data-do="follow">${cup.following ? '✓ Segui già' : '➕ Segui'}</button>${cup.owner ? '<button class="btn-soft" data-do="write">✉️ Scrivi all’organizzatore</button>' : ''}`}
         <button class="btn-soft" data-do="share">↗ Condividi</button>${manager ? '' : reportButton('tournament', cup.id)}</div>
       ${awardsHtml({tournamentId:cup.id, gifts:cup.gifts, open:awards})}`}
+      ${(cup.lives || []).map((live, i) => `<div class="card feed-card"><div class="live-head"><div><b data-raw>${esc(live.title)}</b></div><span class="badge-live"><span class="dot"></span>IN DIRETTA</span></div>
+        <button class="btn-gold" style="width:100%" data-do="watchLive" data-id="${i}">🔴 Guarda la diretta${manager ? '' : ' e fai un regalo'}</button></div>`).join('')}
       <div class="tournament-tabs">${Object.entries(TABS).filter(([key]) => shown[key] ?? true).map(([key, label]) => `<button class="tournament-tab ${key === tab ? 'on' : ''}" data-do="tab" data-id="${key}"><span>${label}</span>${key === 'manage' && cup.requests.length ? `<span class="cup-badge">${cup.requests.length}</span>` : ''}</button>`).join('')}</div>
       ${{posts:() => '<div data-cup-pages></div>', followers, standings, calendar, playoff, lineup, teams, info, seasons, manage}[tab]()}`;
   }
@@ -511,6 +513,7 @@ if(globalThis.document) (() => {
       if(confirm('Rinunciare a gestire questo torneo?')) return change(() => stadiumApi.removeTournamentAdmin(cup.id, currentAccount.id), 'Non sei più amministratore', button);
     },
     guide: () => openLiveGuide(),
+    watchLive: (id, button) => watchTournamentLive(cup.lives[id], button, () => cup && open(cup.id)),
     watch(id){
       const match = cup.matches.find(item => item.id === id);
       openMatchLive({matchId:id, tournamentId:cup.id, tournament:cup.name, home:teamName(match.home_team), away:teamName(match.away_team),
