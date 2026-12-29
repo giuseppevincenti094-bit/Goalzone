@@ -347,13 +347,23 @@ button{cursor:pointer}
 .post-tool-row{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
 .post-tool{border:1px solid var(--border);border-radius:9px;padding:7px 9px;background:var(--surface);color:var(--muted);font-size:9px;font-weight:900}
 .post-tool:hover{border-color:var(--border-gold);color:var(--text)}
-.post-feed-card{margin-top:12px}
+.post-feed-card{margin-top:5px;padding-bottom:8px!important}
+.post-feed-card .feed-actions{margin:0;padding:2px 0;border:0}.post-feed-card .f-act{min-height:32px}
+.post-feed-card .post-link{margin-top:4px}
 .post-feed-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
 .post-feed-author{display:flex;align-items:center;gap:8px}
-.post-media{position:relative;margin:10px -14px 0;background:var(--surface-2)}
-.post-feed-media img,.post-feed-media video{display:block;width:100%;height:auto;max-height:78vh;object-fit:contain}
+.post-feed-card:has(.post-menu[open]){z-index:6}
+.post-media{position:relative;margin:-14px -14px 0;border-radius:inherit;border-end-start-radius:0;border-end-end-radius:0;background:var(--surface-2)}
+.post-feed-media{overflow:hidden;border-radius:inherit}
+.post-media>.post-feed-author{position:absolute;top:0;inset-inline:0;padding:10px 12px 34px;border-radius:inherit;background:linear-gradient(rgba(0,0,0,.62),rgba(0,0,0,0));color:#fff;pointer-events:none}
+.post-media>.post-feed-author>*{pointer-events:auto}.post-media>.post-feed-author>:last-child{min-width:0;max-width:calc(100% - 150px);overflow-wrap:anywhere;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+.post-media>.post-feed-author div,.post-media>.post-feed-author a{color:#fff!important}.post-media>.post-feed-author .post-avatar:not(.has-photo){color:#17140f!important}
+.post-text{margin-top:4px;font-size:13px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.post-feed-media img,.post-feed-media video{display:block;width:100%;height:auto;max-height:84vh;object-fit:contain}
 .post-feed-media video{background:#000;aspect-ratio:auto 16/9}
-.post-counter{position:absolute;top:10px;inset-inline-start:10px;padding:4px 9px;border-radius:99px;background:rgba(0,0,0,.6);color:#fff;font-size:11px;font-weight:800;direction:ltr}
+/* Nell'elenco la foto è almeno quadrata; toccandola si vede intera. */
+.post-feed-media img{min-height:min(100vw,560px);object-fit:cover;cursor:pointer}.gallery-open .post-feed-media img{min-height:0;object-fit:contain;cursor:default}
+.post-counter{position:absolute;top:16px;inset-inline-end:54px;padding:4px 9px;border-radius:99px;background:rgba(0,0,0,.6);color:#fff;font-size:11px;font-weight:800;direction:ltr}
 .post-menu{position:relative;flex:none;z-index:3}.post-media .post-menu{position:absolute;top:8px;inset-inline-end:8px}
 .post-menu summary{display:grid;place-items:center;width:40px;height:40px;list-style:none;cursor:pointer}.post-menu summary::-webkit-details-marker{display:none}
 .post-menu summary span{display:grid;place-items:center;width:32px;height:32px;border:1px solid var(--border);border-radius:50%;background:var(--surface);color:var(--text);font-size:18px;font-weight:900;line-height:1}
@@ -1556,6 +1566,11 @@ body.in-messages{overflow:hidden}
 .round{display:grid;place-items:center;width:58px;height:58px;border:1px solid var(--border-gold);border-radius:50%;background:var(--gold-soft);font-size:24px;transition:transform .15s}
 .round-item:active .round{transform:scale(.93)}.round-item small{font-size:11px;font-weight:700;line-height:1.2;text-align:center}
 .cup-menu summary:focus-visible,.round-item:focus-visible .round,.cup-stat:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+/* Sul telefono i post arrivano ai bordi dello schermo */
+@media(max-width:600px){
+  .post-feed-card{width:100vw;margin-inline:calc(50% - 50vw);border-inline:0;border-radius:0!important}
+  .gallery-open .post-feed-card{width:auto;margin-inline:0}
+}
 /* Negozio e allenamento */
 @media(max-width:480px){
   .bottom-nav{padding-left:6px;padding-right:6px;gap:0}
@@ -1589,6 +1604,7 @@ body.in-messages{overflow:hidden}
 .profile-tabs .search-tab{font-size:13px;padding:11px 8px}
 .profile-section .gallery-grid,.tournaments-section .gallery-grid{margin-inline:-12px}
 .gallery-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
+.gallery-pages{grid-template-columns:repeat(2,minmax(0,1fr))}.gallery-pages .gallery-add{grid-column:1/-1;aspect-ratio:auto;min-height:50px}
 .gallery-tile{position:relative;aspect-ratio:4/5;padding:0;border:0;overflow:hidden;background:var(--surface-2);color:var(--muted);cursor:pointer}
 .gallery-tile img,.gallery-tile video{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
 .gallery-tile:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
@@ -1598,7 +1614,7 @@ body.in-messages{overflow:hidden}
 .gallery-form,.gallery-open{width:100%;max-width:560px;max-height:90vh;max-height:90dvh;overflow:auto;padding:16px}
 .gallery-form .signup-field{display:block;margin-top:10px}
 .gallery-error{min-height:18px;margin:8px 0;font-size:12px;color:var(--live)}
-.gallery-open .post-media{margin:10px -16px 0}
+.gallery-open .post-media{margin:0 -16px;border-radius:0}
 .gallery-open .post-feed-card{padding:0;border:0;box-shadow:none;background:none}
 .post-place,.post-link{font-size:12px;font-weight:700;color:var(--gold-deep);text-decoration:none;overflow-wrap:anywhere}
 .post-place{display:inline-block;margin-top:3px}
@@ -4521,31 +4537,29 @@ document.addEventListener('scroll', event => {
 }, true);
 
 // Elenco di post, uguale nella Home, nei profili e nei tornei.
+// Con foto o video: nome dentro l'immagine, poi i pulsanti e il testo. Solo testo: nome, testo, pulsanti.
 function postsHtml(posts){
+  const body = post => `${post.text ? `<div class="post-text" data-raw>${linkedText(post.text)}</div>` : ''}${linkHtml(post.link)}`;
   return posts.map(post => `
     <article class="card post-feed-card feed-card" data-post="${post.id}" ${post.own ? 'data-own-post' : ''}>
-      <div class="post-feed-head">
-        ${postSigner(post)}
-        ${post.attachments.length ? '' : postMenu(post)}
-      </div>
-      ${post.text ? `<div data-raw style="font-size:12px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere">${linkedText(post.text)}</div>` : ''}
-      ${linkHtml(post.link)}
       ${post.attachments.length ? `
         <div class="post-media">
           <div class="post-feed-media ${post.attachments.length > 1 ? 'strip' : 'one'}">
           ${post.attachments.map(item => item.type === 'video'
             ? `<video src="${escapePostHtml(item.url)}" controls playsinline preload="metadata"></video>`
-            : `<img src="${escapePostHtml(item.url)}" alt="${escapePostHtml(item.name)}">`).join('')}
+            : `<img src="${escapePostHtml(item.url)}" alt="${escapePostHtml(item.name)}" onclick="openGalleryPost('${post.id}')">`).join('')}
           </div>
+          ${postSigner(post)}
           ${post.attachments.length > 1 ? `<span class="post-counter" data-raw>1/${post.attachments.length}</span>` : ''}
           ${postMenu(post)}
-        </div>` : ''}
+        </div>` : `<div class="post-feed-head">${postSigner(post)}${postMenu(post)}</div>${body(post)}`}
       <div class="feed-actions">
         <button class="f-act ${post.liked ? 'on' : ''}" aria-label="Mi piace" aria-pressed="${!!post.liked}" onclick="likeUserPost('${post.id}')">🤝 <span>${post.likes}</span></button>
         ${cupButton('post', post.id, post.own)}
         <button class="f-act" onclick="openComments('${post.id}')">💬 Commenta (${post.comments.length})</button>
         <button class="f-act" onclick="openPostShare('${post.id}')">↗ Condividi</button>
       </div>
+      ${post.attachments.length ? body(post) : ''}
     </article>`).join('');
 }
 
