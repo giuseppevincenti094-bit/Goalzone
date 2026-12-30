@@ -1765,7 +1765,7 @@ body.in-messages{overflow:hidden}
         <label class="signup-consent"><input id="signupPrivacyTerms" type="checkbox"><div><b>Termini di utilizzo</b>Accetto i <a href="termini.html" target="_blank" rel="noopener" style="text-decoration:underline">termini di utilizzo</a>.</div></label>
         <label class="signup-consent"><input id="signupPrivacyRead" type="checkbox"><div><b>Informativa privacy</b>Ho letto l’<a href="privacy.html" target="_blank" rel="noopener" style="text-decoration:underline">informativa privacy</a>.</div></label>
         <label class="signup-consent"><input id="signupPrivacyMedia" type="checkbox"><div><b>Foto e video</b><span>Pubblicherò solo foto e video di persone che sono d’accordo. Per i minorenni avrò il consenso dei genitori: sotto i 14 anni di entrambi.</span></div></label>
-        <label class="signup-field" style="margin-top:12px">Firma: scrivi nome e cognome<input id="signupSignature" maxlength="120" autocomplete="name" placeholder="Mario Rossi"></label>
+        <label class="signup-field" style="margin-top:12px">Firma: scrivi nome e cognome<input id="signupSignature" oninput="this.classList.remove('invalid')" maxlength="120" autocomplete="name" placeholder="Mario Rossi"></label>
         <p class="signup-step-sub">La firma non è visibile agli altri iscritti. La conserviamo con la data e la versione dei documenti.</p>
         <div class="signup-actions"><button type="button" class="btn-soft" onclick="nextSignupStep(3)">Indietro</button><button type="button" id="signupSubmit" class="btn-gold" onclick="completeSignup()">Firma e crea account</button></div>
       </section>
