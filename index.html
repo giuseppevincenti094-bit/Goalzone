@@ -1712,7 +1712,7 @@ body.in-messages{overflow:hidden}
           <button type="button" id="loginSubmit" class="btn-gold" onclick="loginExistingAccount()">Accedi</button>
         </div>
       </section>
-      <div class="signup-progress" style="display:none"><span id="signupProgress1" class="on"></span><span id="signupProgress2"></span><span id="signupProgress3"></span></div>
+      <div class="signup-progress" style="display:none"><span id="signupProgress1" class="on"></span><span id="signupProgress2"></span><span id="signupProgress3"></span><span id="signupProgress4"></span></div>
       <section id="signupStep1" class="signup-step" aria-hidden="true">
         <h2 id="signupTitle">Crea il tuo profilo</h2>
         <p id="signupSubtitle" class="signup-step-sub">Dati minimi richiesti per registrarti su STADIUM.</p>
@@ -1757,8 +1757,17 @@ body.in-messages{overflow:hidden}
         <label class="signup-consent"><input id="signupPrivacyLocation" type="checkbox"><div><b>Città e paese</b></div></label>
         <p class="signup-step-sub">Email e data di nascita non sono mai visibili agli altri.</p>
         <label class="signup-consent"><input id="signupPrivacyMessages" type="checkbox"><div><b>Messaggi diretti</b>Gli iscritti possono scriverti. Con il profilo privato, solo chi ti segue.</div></label>
-        <label id="signupTermsRow" class="signup-consent"><input id="signupPrivacyTerms" type="checkbox"><div><b>Accettazione obbligatoria</b>Accetto i <a href="termini.html" target="_blank" rel="noopener" style="text-decoration:underline">termini di utilizzo</a> e ho letto l’<a href="privacy.html" target="_blank" rel="noopener" style="text-decoration:underline">informativa privacy</a>.</div></label>
-        <div class="signup-actions"><button class="btn-soft" onclick="nextSignupStep(2)">Indietro</button><button type="button" id="signupSubmit" class="btn-gold" onclick="completeSignup()">Crea account</button></div>
+        <div class="signup-actions"><button type="button" class="btn-soft" onclick="nextSignupStep(2)">Indietro</button><button type="button" id="signupNext" class="btn-gold" onclick="finishSignupStep3()">Continua</button></div>
+      </section>
+      <section id="signupStep4" class="signup-step" aria-hidden="true">
+        <h2>Leggi, accetta e firma</h2>
+        <p class="signup-step-sub">Apri i documenti, spunta le tre caselle e firma con il tuo nome.</p>
+        <label class="signup-consent"><input id="signupPrivacyTerms" type="checkbox"><div><b>Termini di utilizzo</b>Accetto i <a href="termini.html" target="_blank" rel="noopener" style="text-decoration:underline">termini di utilizzo</a>.</div></label>
+        <label class="signup-consent"><input id="signupPrivacyRead" type="checkbox"><div><b>Informativa privacy</b>Ho letto l’<a href="privacy.html" target="_blank" rel="noopener" style="text-decoration:underline">informativa privacy</a>.</div></label>
+        <label class="signup-consent"><input id="signupPrivacyMedia" type="checkbox"><div><b>Foto e video</b><span>Pubblicherò solo foto e video di persone che sono d’accordo. Per i minorenni avrò il consenso dei genitori: sotto i 14 anni di entrambi.</span></div></label>
+        <label class="signup-field" style="margin-top:12px">Firma: scrivi nome e cognome<input id="signupSignature" maxlength="120" autocomplete="name" placeholder="Mario Rossi"></label>
+        <p class="signup-step-sub">La firma non è visibile agli altri iscritti. La conserviamo con la data e la versione dei documenti.</p>
+        <div class="signup-actions"><button type="button" class="btn-soft" onclick="nextSignupStep(3)">Indietro</button><button type="button" id="signupSubmit" class="btn-gold" onclick="completeSignup()">Firma e crea account</button></div>
       </section>
     </main>
   </div>
@@ -2078,7 +2087,6 @@ body.in-messages{overflow:hidden}
             <p id="postAsCup" class="cup-note" hidden><span>🏆 Pubblichi come torneo:</span> <b data-raw></b></p>
             <textarea id="postText" class="post-input" placeholder="Condividi una vittoria, una nota, una foto o un video..."></textarea>
             <div id="postAttachments" class="post-attachments"></div>
-            <p id="postConsent" class="cup-note" hidden>Pubblica solo se le persone riprese sono d’accordo. Per i minorenni serve il consenso dei genitori: sotto i 14 anni di entrambi.</p>
             <div class="post-composer-actions" data-emoji-row>
               <div class="post-tool-row">
                 <button class="post-tool" onclick="document.getElementById('postPhotoInput').click()">📷 Foto</button>
@@ -2393,7 +2401,6 @@ body.in-messages{overflow:hidden}
     <label class="signup-field">Luogo (facoltativo)<input id="galleryPlace" maxlength="120" placeholder="Es. Stadio San Siro, Milano"></label>
     <p class="cup-note">Non indicare casa tua o la tua scuola: il luogo lo vede chiunque veda il post.</p>
     <label class="signup-field">Link (facoltativo)<input id="galleryLink" maxlength="500" inputmode="url" autocapitalize="off" placeholder="www.esempio.it"></label>
-    <p class="cup-note">Pubblica solo se le persone riprese sono d’accordo. Per i minorenni serve il consenso dei genitori: sotto i 14 anni di entrambi.</p>
     <div id="galleryError" role="alert" class="gallery-error"></div>
     <button id="gallerySubmit" class="btn-gold" style="width:100%">Pubblica</button>
   </form>
@@ -3092,7 +3099,7 @@ function nextSignupStep(step){
    }
  }
  signupStep = step;
- [1,2,3].forEach(number => {
+ [1,2,3,4].forEach(number => {
    $('#signupStep' + number)?.classList.toggle('on', number === step);
    $('#signupStep' + number)?.style.setProperty('display', number === step ? 'block' : 'none');
    $('#signupStep' + number)?.setAttribute('aria-hidden', number === step ? 'false' : 'true');
@@ -3113,16 +3120,34 @@ function validateSignupStep2(){
   nextSignupStep(3);
 }
 
-async function completeSignup(){
- const terms = $('#signupPrivacyTerms').checked;
+// Chi modifica il profilo salva qui; chi si iscrive passa ai documenti da firmare.
+function finishSignupStep3(){
  if(!$('#signupPrivacyProfile').value){
    $('#signupPrivacyProfile').focus();
    toast('Scegli se il profilo è pubblico o privato');
    return;
  }
- if(!terms && !profileEditing){
-   toast('Accetta termini e informativa privacy');
-   return;
+ if(profileEditing) completeSignup();
+ else nextSignupStep(4);
+}
+
+// Data dei documenti accettati: va aggiornata insieme a termini.html e privacy.html (lo controlla un test).
+const LEGAL_VERSION = '2026-12-30';
+
+async function completeSignup(){
+ const signature = $('#signupSignature').value.trim().replace(/\s+/g, ' ');
+ if(!profileEditing){
+   if(!['#signupPrivacyTerms','#signupPrivacyRead','#signupPrivacyMedia'].every(id => $(id).checked)){
+     toast('Spunta tutte e tre le caselle per continuare');
+     return;
+   }
+   const signed = /^\p{L}[^\s\d]*( [^\s\d]+)+$/u.test(signature);
+   $('#signupSignature').classList.toggle('invalid', !signed);
+   if(!signed){
+     $('#signupSignature').focus();
+     toast('Firma scrivendo nome e cognome');
+     return;
+   }
  }
  const account = {
    firstName:$('#signupFirstName').value.trim(),
@@ -3134,6 +3159,7 @@ async function completeSignup(){
    country:$('#signupCountry').value,
    city:$('#signupCity').value.trim(),
    role:$('#signupRole').value,
+   signature, legalVersion:LEGAL_VERSION,
    privacy:{
      publicProfile:$('#signupPrivacyProfile').value === 'public',
      name:$('#signupPrivacyName').checked,
@@ -3147,7 +3173,7 @@ async function completeSignup(){
    toast('Servizio non raggiungibile. Controlla la rete e ricarica la pagina.');
    return;
  }
- const button = $('#signupSubmit');
+ const button = $(profileEditing ? '#signupNext' : '#signupSubmit');
  setBusy(button, true);
  try {
    if(profileEditing){
@@ -3193,13 +3219,12 @@ function setProfileEditing(editing){
   $('#authModeTabs').hidden = editing;
   $('#cancelProfileEdit').hidden = !editing;
   $('#editAvatarRow').style.display = editing ? 'flex' : 'none';
-  $('#signupTermsRow').hidden = editing;
   ['#signupPassword','#signupPasswordConfirm'].forEach(id => $(id).closest('label').hidden = editing);
   $('#signupEmail').disabled = editing;
   $('#signupBirthDate').disabled = editing && !!currentAccount?.birthDate;
   $('#signupBirthDate').title = editing ? 'Per correggerla scrivi a info@thestadium.live' : '';
   if(!editing) $('#signupTitle').textContent = 'Crea il tuo profilo';
-  $('#signupSubmit').textContent = editing ? 'Salva profilo' : 'Crea account';
+  $('#signupNext').textContent = editing ? 'Salva profilo' : 'Continua';
   $('#signupSubtitle').textContent = editing
     ? 'Aggiorna i dati del tuo profilo STADIUM.'
     : 'Dati minimi richiesti per registrarti su STADIUM.';
@@ -3340,7 +3365,6 @@ function publishStory(event){
 // Restituisce true se la storia è stata pubblicata.
 async function uploadStory(file){
   if(!file || publishingStory || !currentAccount) return false;
-  if(!confirm('Pubblica solo se le persone riprese sono d’accordo. Per i minorenni serve il consenso dei genitori: sotto i 14 anni di entrambi. Vuoi pubblicare la storia?')) return false;
   publishingStory = true;
   toast('Caricamento della storia…');
   try {
@@ -4452,7 +4476,6 @@ function renderPostAttachments(){
       <button class="post-preview-remove" onclick="removePostAttachment(${index})" title="Rimuovi allegato">×</button>
     </div>`).join('');
   $('#postAttachments').style.display = userPostAttachments.length ? 'grid' : 'none';
-  $('#postConsent').hidden = !userPostAttachments.some(item => item.type !== 'note');
 }
 
 function removePostAttachment(index){

@@ -71,3 +71,10 @@ test('libreria di Supabase: stessa impronta nella pagina e nella pubblicazione, 
   assert.throws(() => checkLibrary('alterata'), /impronta/);
   assert.doesNotMatch(page, /googleapis|gstatic|jsdelivr/);
 });
+
+test('la versione dei documenti firmata all’iscrizione è la data di termini e privacy', () => {
+  const version = /LEGAL_VERSION = '(.+?)'/.exec(readFileSync('index.html', 'utf8'))[1];
+  const [year, month, day] = version.split('-').map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day)).toLocaleDateString('it-IT', {day:'numeric', month:'long', year:'numeric', timeZone:'UTC'});
+  for (const page of ['termini.html', 'privacy.html']) assert.ok(readFileSync(page, 'utf8').includes(date), page);
+});

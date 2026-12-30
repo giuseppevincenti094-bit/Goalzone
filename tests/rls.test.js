@@ -1231,3 +1231,15 @@ test('Paesi chiusi: niente nuove iscrizioni, gli altri restano aperti', async ()
   await denied(signUp('00000000-0000-4000-8000-0000006009e1', 'londra', true, {country:'GB'}), '23514');
   await signUp('00000000-0000-4000-8000-0000006009e2', 'parigi', true, {country:'FR'});
 });
+
+test('firma dei documenti: salvata, privata e non modificabile', async () => {
+  const id = '00000000-0000-4000-8000-0000006009e3';
+  await signUp(id, 'firmataria', true, {terms_version:'2026-12-30', terms_signature:'  Sara Neri '});
+  const { rows: [row] } = await as(id, 'select terms_version, terms_signature, terms_accepted_at from profile_private');
+  assert.equal(row.terms_version, '2026-12-30');
+  assert.equal(row.terms_signature, 'Sara Neri');
+  assert.ok(row.terms_accepted_at);
+  assert.equal((await as(ANNA, 'select 1 from profile_private where id = $1', [id])).rows.length, 0);
+  await denied(as(id, "update profile_private set terms_signature = 'Altro Nome'"));
+  await denied(as(id, "update profile_private set terms_version = 'x'"));
+});
