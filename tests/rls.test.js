@@ -1243,3 +1243,26 @@ test('firma dei documenti: salvata, privata e non modificabile', async () => {
   await denied(as(id, "update profile_private set terms_signature = 'Altro Nome'"));
   await denied(as(id, "update profile_private set terms_version = 'x'"));
 });
+
+test('account di prova nascosti: li vede solo chi li conosce già, loro entrano come prima', async () => {
+  const [TEST, NEW, FRIEND] = ['a', 'b', 'c'].map(n => `00000000-0000-4000-8000-0000007009e${n}`);
+  await signUp(TEST, 'provaamico', true); await signUp(NEW, 'azienda', true); await signUp(FRIEND, 'conoscente', true);
+  await savePost(TEST, '10000000-0000-4000-8000-0000000070a1', 'prova');
+  await as(FRIEND, 'select request_follow($1)', [TEST]);
+  const sees = async (user, sql) => (await as(user, sql, [TEST])).rows.length;
+  const profile = 'select 1 from profiles where id = $1', posts = 'select 1 from posts where author_id = $1';
+  const people = 'select 1 from new_people() where user_id = $1', count = 'select 1 from follow_counts($1)';
+  for(const sql of [profile, posts, people, count]) assert.equal(await sees(NEW, sql), 1);
+  await db.query('insert into hidden_profiles (user_id) values ($1)', [TEST]);
+  await db.query('insert into app_admins (user_id) values ($1)', [NEW]);
+  for(const sql of [profile, posts, people, count]) assert.equal(await sees(NEW, sql), 0);
+  await db.query('delete from app_admins');
+  for(const sql of [profile, posts, people, count]) assert.equal(await sees(NEW, sql), 0);
+  assert.equal((await as(NEW, 'select can_message($1) as ok', [TEST])).rows[0].ok, false);
+  for(const sql of [profile, posts]) assert.equal(await sees(FRIEND, sql), 1);
+  for(const sql of [profile, posts]) assert.equal(await sees(TEST, sql), 1);
+  await denied(as(NEW, 'select 1 from hidden_profiles'));
+  await denied(as(null, 'select is_hidden($1)', [TEST]));
+  await db.query('delete from hidden_profiles');
+  for(const sql of [profile, posts, people]) assert.equal(await sees(NEW, sql), 1);
+});
