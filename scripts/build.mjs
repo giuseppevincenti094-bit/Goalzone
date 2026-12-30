@@ -4,6 +4,9 @@
 import { createHash } from 'node:crypto';
 import { copyFileSync, cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 
+// Chiave pubblica del controllo anti-robot di thestadium.live (Cloudflare Turnstile). La chiave segreta sta solo in Supabase.
+export const TURNSTILE_SITE_KEY = '0x4AAAAAAHJT3wFzITt4FzRX';
+
 export function configSource(env) {
   const captchaKey = env.TURNSTILE_SITE_KEY?.trim();
   const url = env.SUPABASE_URL?.trim();
@@ -49,12 +52,12 @@ function jwtRole(key) {
 }
 
 if (import.meta.main ?? process.argv[1]?.endsWith('build.mjs')) {
-  const config = configSource(process.env);
+  const config = configSource({ ...(process.env.SUPABASE_URL && { TURNSTILE_SITE_KEY }), ...process.env });
   const legal = ['privacy.html', 'termini.html'];
   for (const file of legal) checkLegal(readFileSync(file, 'utf8'), file, process.env);
   rmSync('dist', { recursive: true, force: true });
   mkdirSync('dist');
-  for (const file of ['index.html', 'supabase-api.js', 'verifica.js', 'supabase-config.js', 'campi.html', 'tornei.js', 'dirette.js', 'coppe.js', 'emoji.js', 'fotocamera.js', 'impostazioni.js', 'formazione.js', 'paesi.js', 'i18n.js', 'traduzioni.js', 'sicurezza.js', 'amici.js', 'pagine.js', 'benvenuto.js', 'negozio.js', 'legale.js', 'app.js', 'schermo.js', 'sw.js', 'manifest.webmanifest', ...legal]) copyFileSync(file, `dist/${file}`);
+  for (const file of ['index.html', 'supabase-api.js', 'verifica.js', 'supabase-config.js', 'campi.html', 'prova-antirobot.html', 'tornei.js', 'dirette.js', 'coppe.js', 'emoji.js', 'fotocamera.js', 'impostazioni.js', 'formazione.js', 'paesi.js', 'i18n.js', 'traduzioni.js', 'sicurezza.js', 'amici.js', 'pagine.js', 'benvenuto.js', 'negozio.js', 'legale.js', 'app.js', 'schermo.js', 'sw.js', 'manifest.webmanifest', ...legal]) copyFileSync(file, `dist/${file}`);
   cpSync('icons', 'dist/icons', { recursive: true });
   cpSync('fonts', 'dist/fonts', { recursive: true });
   try {
