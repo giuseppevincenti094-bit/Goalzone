@@ -63,3 +63,11 @@ test('traduzioni: ogni frase ha tutte le lingue e gli stessi segnaposto', async 
     for (const text of versions) assert.equal(slots(text), slots(source), source);
   }
 });
+
+test('libreria di Supabase: stessa impronta nella pagina e nella pubblicazione, file alterati rifiutati', async () => {
+  const { LIBRARY, checkLibrary } = await import('../scripts/build.mjs');
+  const page = (await import('node:fs')).readFileSync('index.html', 'utf8');
+  assert.ok(page.includes(`<script src="./supabase.js" integrity="${LIBRARY.integrity}"></script>`));
+  assert.throws(() => checkLibrary('alterata'), /impronta/);
+  assert.doesNotMatch(page, /googleapis|gstatic|jsdelivr/);
+});

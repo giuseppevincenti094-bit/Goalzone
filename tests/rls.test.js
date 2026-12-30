@@ -1224,3 +1224,10 @@ test('segnalazioni chiuse da oltre 12 mesi: cancellate alla prima visita', async
   const { rows } = await db.query("select status from reports where content->>'text' = 'vecchia' order by status");
   assert.deepEqual(rows.map(row => row.status), ['open', 'rejected']);
 });
+
+test('Paesi chiusi: niente nuove iscrizioni, gli altri restano aperti', async () => {
+  const { rows } = await db.query("select code from country_rules where not is_open and code <> 'ZZ' order by code");
+  assert.deepEqual(rows.map(row => row.code), ['AE', 'GA', 'GB', 'TR']);
+  await denied(signUp('00000000-0000-4000-8000-0000006009e1', 'londra', true, {country:'GB'}), '23514');
+  await signUp('00000000-0000-4000-8000-0000006009e2', 'parigi', true, {country:'FR'});
+});

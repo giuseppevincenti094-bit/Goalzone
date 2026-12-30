@@ -1,6 +1,7 @@
 // Copia in dist/ i soli file dell'app. Se SUPABASE_URL e SUPABASE_PUBLISHABLE_KEY
 // sono impostate, sostituiscono i valori di supabase-config.js: così gli ambienti
 // Preview e Production possono usare progetti Supabase diversi.
+import { createHash } from 'node:crypto';
 import { copyFileSync, cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 
 export function configSource(env) {
@@ -27,6 +28,18 @@ export function checkLegal(text, file, env) {
   }
 }
 
+// Libreria di Supabase: la scarica il server di pubblicazione, così il telefono degli utenti non contatta altri siti.
+// L'impronta (la stessa scritta in index.html) garantisce che il file non sia stato cambiato.
+export const LIBRARY = {
+  url: 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js',
+  integrity: 'sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p'
+};
+export function checkLibrary(content) {
+  const found = 'sha384-' + createHash('sha384').update(content).digest('base64');
+  if (found !== LIBRARY.integrity) throw new Error('La libreria di Supabase non corrisponde all’impronta attesa.');
+  return content;
+}
+
 function jwtRole(key) {
   try {
     return JSON.parse(Buffer.from(key.split('.')[1], 'base64url')).role;
@@ -43,6 +56,15 @@ if (import.meta.main ?? process.argv[1]?.endsWith('build.mjs')) {
   mkdirSync('dist');
   for (const file of ['index.html', 'supabase-api.js', 'verifica.js', 'supabase-config.js', 'campi.html', 'tornei.js', 'dirette.js', 'coppe.js', 'emoji.js', 'fotocamera.js', 'impostazioni.js', 'formazione.js', 'paesi.js', 'i18n.js', 'traduzioni.js', 'sicurezza.js', 'amici.js', 'pagine.js', 'benvenuto.js', 'negozio.js', 'legale.js', 'app.js', 'schermo.js', 'sw.js', 'manifest.webmanifest', ...legal]) copyFileSync(file, `dist/${file}`);
   cpSync('icons', 'dist/icons', { recursive: true });
+  cpSync('fonts', 'dist/fonts', { recursive: true });
+  try {
+    const response = await fetch(LIBRARY.url);
+    if (!response.ok) throw new Error(`Libreria di Supabase non scaricata (${response.status}).`);
+    writeFileSync('dist/supabase.js', checkLibrary(Buffer.from(await response.arrayBuffer())));
+  } catch (error) {
+    if (process.env.VERCEL) throw error; // online meglio nessuna pubblicazione che un sito rotto
+    console.warn('Prova in locale senza libreria di Supabase:', error.message);
+  }
   if (config) writeFileSync('dist/supabase-config.js', config);
   console.log(config ? 'dist/ creata con la configurazione delle variabili d’ambiente' : 'dist/ creata con supabase-config.js del repository');
 }

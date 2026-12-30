@@ -27,9 +27,17 @@ if(document.documentElement.dataset.theme === 'dark') document.querySelector('me
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=Cinzel:wght@600;700;800;900&family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link rel="preload" href="./fonts/manrope.woff" as="font" type="font/woff" crossorigin>
+<style>
+/* Caratteri caricati dal nostro sito: nessun dato a Google */
+@font-face{font-family:'Manrope';src:url('./fonts/manrope.woff') format('woff');font-weight:200 800;font-display:swap}
+@font-face{font-family:'Cinzel';src:url('./fonts/cinzel.woff') format('woff');font-weight:400 900;font-display:swap}
+@font-face{font-family:'Space Grotesk';src:url('./fonts/space-grotesk.woff') format('woff');font-weight:300 700;font-display:swap}
+@font-face{font-family:'Barlow Condensed';src:url('./fonts/barlow-condensed-600.woff') format('woff');font-weight:600;font-display:swap}
+@font-face{font-family:'Barlow Condensed';src:url('./fonts/barlow-condensed-700.woff') format('woff');font-weight:700;font-display:swap}
+@font-face{font-family:'Barlow Condensed';src:url('./fonts/barlow-condensed-800.woff') format('woff');font-weight:800;font-display:swap}
+@font-face{font-family:'Barlow Condensed';src:url('./fonts/barlow-condensed-900.woff') format('woff');font-weight:900;font-display:swap}
+</style>
 <style>
 :root{
   --bg:#eef2f8;
@@ -1635,7 +1643,7 @@ body.in-messages{overflow:hidden}
 #appSteps{margin:14px 0;padding-inline-start:22px;font-size:14px;line-height:1.6}#appSteps li{margin-bottom:8px}
 </style>
 <!-- Supabase Client -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script>
+<script src="./supabase.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p"></script>
 <!-- Supabase Configuration -->
 <script src="./traduzioni.js"></script>
 <script src="./i18n.js"></script>
@@ -2070,6 +2078,7 @@ body.in-messages{overflow:hidden}
             <p id="postAsCup" class="cup-note" hidden><span>🏆 Pubblichi come torneo:</span> <b data-raw></b></p>
             <textarea id="postText" class="post-input" placeholder="Condividi una vittoria, una nota, una foto o un video..."></textarea>
             <div id="postAttachments" class="post-attachments"></div>
+            <p id="postConsent" class="cup-note" hidden>Pubblica solo se le persone riprese sono d’accordo. Per i minorenni serve il consenso dei genitori: sotto i 14 anni di entrambi.</p>
             <div class="post-composer-actions" data-emoji-row>
               <div class="post-tool-row">
                 <button class="post-tool" onclick="document.getElementById('postPhotoInput').click()">📷 Foto</button>
@@ -2384,6 +2393,7 @@ body.in-messages{overflow:hidden}
     <label class="signup-field">Luogo (facoltativo)<input id="galleryPlace" maxlength="120" placeholder="Es. Stadio San Siro, Milano"></label>
     <p class="cup-note">Non indicare casa tua o la tua scuola: il luogo lo vede chiunque veda il post.</p>
     <label class="signup-field">Link (facoltativo)<input id="galleryLink" maxlength="500" inputmode="url" autocapitalize="off" placeholder="www.esempio.it"></label>
+    <p class="cup-note">Pubblica solo se le persone riprese sono d’accordo. Per i minorenni serve il consenso dei genitori: sotto i 14 anni di entrambi.</p>
     <div id="galleryError" role="alert" class="gallery-error"></div>
     <button id="gallerySubmit" class="btn-gold" style="width:100%">Pubblica</button>
   </form>
@@ -3330,6 +3340,7 @@ function publishStory(event){
 // Restituisce true se la storia è stata pubblicata.
 async function uploadStory(file){
   if(!file || publishingStory || !currentAccount) return false;
+  if(!confirm('Pubblica solo se le persone riprese sono d’accordo. Per i minorenni serve il consenso dei genitori: sotto i 14 anni di entrambi. Vuoi pubblicare la storia?')) return false;
   publishingStory = true;
   toast('Caricamento della storia…');
   try {
@@ -4441,6 +4452,7 @@ function renderPostAttachments(){
       <button class="post-preview-remove" onclick="removePostAttachment(${index})" title="Rimuovi allegato">×</button>
     </div>`).join('');
   $('#postAttachments').style.display = userPostAttachments.length ? 'grid' : 'none';
+  $('#postConsent').hidden = !userPostAttachments.some(item => item.type !== 'note');
 }
 
 function removePostAttachment(index){
