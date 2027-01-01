@@ -3,6 +3,14 @@
   "installCommand": "echo 'Nessuna dipendenza da installare'",
   "buildCommand": "node scripts/build.mjs",
   "outputDirectory": "dist",
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": ".*\\.vercel\\.app" }],
+      "destination": "https://thestadium.live/:path*",
+      "permanent": false
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",
