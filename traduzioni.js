@@ -2,10 +2,12 @@
 // Le frasi mancanti restano in italiano. Il pannello degli amministratori è solo in italiano.
 (() => {
   const texts = `
-Guide gratuite|Free guides|Guías gratuitas|Guias gratuitos|Guides gratuits|أدلة مجانية
-Guide gratuite per i tornei|Free tournament guides (in Italian)|Guías gratis para torneos (en italiano)|Guias grátis para torneios (em italiano)|Guides gratuits pour les tournois (en italien)|أدلة مجانية للبطولات (بالإيطالية)
-Crea il calendario di un torneo|Create a tournament schedule (in Italian)|Crea el calendario de un torneo (en italiano)|Crie o calendário de um torneio (em italiano)|Crée le calendrier d’un tournoi (en italien)|أنشئ جدول بطولة (بالإيطالية)
-Chi siamo e contatti|About us and contacts|Quiénes somos y contacto|Quem somos e contato|Qui sommes-nous et contact|من نحن وكيف تتواصل معنا
+Link utili|Useful links|Enlaces útiles|Links úteis|Liens utiles|روابط مفيدة
+Chi siamo|About us|Quiénes somos|Quem somos|Qui sommes-nous|من نحن
+Guide|Guides|Guías|Guias|Guides|أدلة
+Crea calendario|Create schedule|Crear calendario|Criar calendário|Créer un calendrier|إنشاء جدول
+Per i negozi|For shops|Para tiendas|Para lojas|Pour les boutiques|للمتاجر
+Termini|Terms|Términos|Termos|Conditions|الشروط
 Prima della partita: 15 minuti di riscaldamento|Before the match: a 15-minute warm-up|Antes del partido: 15 minutos de calentamiento|Antes do jogo: 15 minutos de aquecimento|Avant le match : 15 minutes d’échauffement|قبل المباراة: 15 دقيقة من الإحماء
 4 minuti: corsa leggera e passi laterali.|4 minutes: light running and side steps.|4 minutos: carrera suave y pasos laterales.|4 minutos: corrida leve e passos laterais.|4 minutes : course légère et pas chassés.|4 دقائق: جري خفيف وخطوات جانبية.
 4 minuti: movimenti di caviglie, anche e spalle.|4 minutes: ankle, hip and shoulder movements.|4 minutos: movimientos de tobillos, caderas y hombros.|4 minutos: movimentos de tornozelos, quadris e ombros.|4 minutes : mouvements des chevilles, des hanches et des épaules.|4 دقائق: حركات للكاحلين والوركين والكتفين.
