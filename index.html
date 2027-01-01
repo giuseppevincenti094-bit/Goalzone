@@ -4633,7 +4633,7 @@ function postSigner(post){
   const open = cup?.official ? `openOfficial('${cup.id}')` : cup ? `openTournamentPage('${cup.id}')` : post.author ? `openPerson('${post.author.id}')` : '';
   return `<div class="post-feed-author" ${open ? `role="button" tabindex="0" style="cursor:pointer" onclick="${open}"` : ''}>
           <div class="post-avatar${photo ? ' has-photo' : ''}">${cup?.official ? `<span data-raw>${escapePostHtml(cup.icon)}</span>` : cup && !photo ? sportIcon(cup.sport) : avatarContent(name, photo)}</div>
-          <div><div style="font-size:11px;font-weight:900" ${cup && !cup.official ? 'data-raw' : ''}>${escapePostHtml(name)}</div><div style="font-size:8.5px;color:var(--muted);margin-top:2px">${cup?.official ? `<b>${cup.manager_id ? 'Pagina della community' : 'A cura di The Stadium'}</b> • ` : cup ? '<span>🏆 Torneo</span> • ' : ''}<span>${escapePostHtml(formatPostTime(post.createdAt))}</span>${post.managed && post.author ? ` • <span data-raw>@${escapePostHtml(post.author.username)}</span>` : ''}</div>${placeHtml(post.place)}</div>
+          <div><div style="font-size:11px;font-weight:900" ${cup && !cup.official ? 'data-raw' : ''}>${escapePostHtml(name)}</div><div style="font-size:8.5px;color:var(--muted);margin-top:2px">${cup?.official ? '' : cup ? '<span>🏆 Torneo</span> • ' : ''}<span>${escapePostHtml(formatPostTime(post.createdAt))}</span>${post.managed && post.author ? ` • <span data-raw>@${escapePostHtml(post.author.username)}</span>` : ''}</div>${placeHtml(post.place)}</div>
         </div>`;
 }
 

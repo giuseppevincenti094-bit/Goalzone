@@ -434,7 +434,7 @@ globalThis.createStadiumApi = function(client){
   const POST_COLUMNS = `id,text,page,place,link,created_at,author_id,
     author:profiles!posts_author_id_fkey${AUTHOR},
     tournament:tournaments(id,name,sport,avatar_path),
-    official:official_pages(id,name,icon,sport,position,manager_id),
+    official:official_pages(id,name,icon,sport,position),
     attachments:post_attachments(path,type,name,position),
     likes:post_likes(user_id),
     comments:post_comments(id,text,created_at,author:profiles!post_comments_author_id_fkey${AUTHOR})`;

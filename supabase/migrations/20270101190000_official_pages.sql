@@ -16,16 +16,16 @@ grant select on public.official_pages to authenticated;
 alter table public.official_pages enable row level security;
 create policy "official_pages: lettura" on public.official_pages for select to authenticated using (true);
 insert into public.official_pages (slug, name, icon, sport, description, position) values
-  ('calcio', 'Calcio tra amici', '⚽', 'calcio', 'Calcio a 5, a 7 e a 11: domande, regole e storie di chi gioca.', 1),
-  ('basket', 'Quelli del campetto', '🏀', 'basket', 'Campetti, palestre e tornei di basket.', 2),
-  ('pallavolo', 'Volley che passione', '🏐', 'pallavolo', 'Pallavolo in palestra e sulla spiaggia.', 3),
-  ('padel', 'Padel per tutti', '🏓', 'padel', 'Regole semplici e compagni di gioco per il padel.', 4),
-  ('tennis', 'Game set tennis', '🎾', 'tennis', 'Curiosità e regole del tennis spiegate facili.', 5),
-  ('cricket', 'Pianeta cricket', '🏏', 'cricket', 'Il cricket per chi lo ama e per chi lo scopre.', 6),
-  ('tornei', 'Vita da torneo', '🏆', null, 'Idee e consigli per chi organizza tornei.', 7),
-  ('campi', 'Campi del mondo', '🏟️', null, 'I campi sportivi da scoprire, in ogni Paese.', 8),
-  ('allenamento', 'Pronti a giocare', '💪', null, 'Consigli generali per giocare meglio e con prudenza.', 9),
-  ('foto', 'Scatti di sport', '📸', null, 'Le vostre foto di sport, scelte ogni settimana.', 10);
+  ('calcio', 'Calcio', '⚽', 'calcio', 'Calcio a 5, a 7 e a 11: domande, regole e storie di chi gioca.', 1),
+  ('basket', 'Basket', '🏀', 'basket', 'Campetti, palestre e tornei di basket.', 2),
+  ('pallavolo', 'Pallavolo', '🏐', 'pallavolo', 'Pallavolo in palestra e sulla spiaggia.', 3),
+  ('padel', 'Padel', '🏓', 'padel', 'Regole semplici e compagni di gioco per il padel.', 4),
+  ('tennis', 'Tennis', '🎾', 'tennis', 'Curiosità e regole del tennis spiegate facili.', 5),
+  ('cricket', 'Cricket', '🏏', 'cricket', 'Il cricket per chi lo ama e per chi lo scopre.', 6),
+  ('tornei', 'Tornei', '🏆', null, 'Idee e consigli per chi organizza tornei.', 7),
+  ('campi', 'Campi', '🏟️', null, 'I campi sportivi da scoprire, in ogni Paese.', 8),
+  ('allenamento', 'Allenamento', '💪', null, 'Consigli generali per giocare meglio e con prudenza.', 9),
+  ('foto', 'Foto', '📸', null, 'Le vostre foto di sport, scelte ogni settimana.', 10);
 
 create function public.manages_official(p_page uuid)
 returns boolean language sql stable security definer set search_path = ''

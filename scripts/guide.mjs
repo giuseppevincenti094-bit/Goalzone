@@ -112,6 +112,7 @@ Leoni</textarea></label>
 <h2>Cosa si può fare</h2><p>Chi organizza un torneo può creare gratis la sua pagina, pubblicare partite e risultati, condividere foto e video e seguire altri sportivi. Il sito è nato alla fine del 2026 ed è ancora agli inizi: aggiungiamo funzioni e contenuti un po’ alla volta.</p>
 <h2>Chi lo gestisce</h2><p>Il sito è gestito da Giuseppe Vincenti, dall’Italia. Non siamo una federazione.</p>
 <h2>Non organizziamo noi i tornei</h2><p>The Stadium mette a disposizione gli strumenti: la pagina del torneo, le squadre, il calendario, i risultati e la classifica. Ogni torneo è creato e gestito dal suo organizzatore, che si occupa di campo, iscrizioni, quote, assicurazione, sicurezza e premi.</p>
+<h2>Chi scrive nelle pagine</h2><p>I post delle pagine Calcio, Basket, Pallavolo, Padel, Tennis, Cricket, Tornei, Campi, Allenamento e Foto sono curati da The Stadium. Se una pagina è affidata a un iscritto, il suo nome è scritto sulla pagina.</p>
 <h2>Come prepariamo le guide</h2><p>Le guide sono scritte per The Stadium, con l’aiuto di strumenti di intelligenza artificiale. Esempi, tabelle e calcoli sono nostri. Le regole degli sport possono cambiare: per le gare ufficiali vale sempre il regolamento della federazione. Se trovi un errore lo correggiamo.</p>
 <h2>Come si sostiene il sito</h2><p>The Stadium è gratuito. Può ospitare pubblicità, sempre riconoscibile. Gli inserzionisti non decidono che cosa scriviamo nelle guide.</p>
 <h2>Contatti</h2><p>Email: <a href="mailto:info@thestadium.live">info@thestadium.live</a></p><p>Gestisci un campo sportivo? Parti dalla pagina <a href="/campi.html">Per i campi</a>.</p></article>` });
@@ -123,8 +124,8 @@ Leoni</textarea></label>
 
 // Home pubblica: la Home come un social per chi non ha ancora fatto l'accesso. Mostra solo contenuti nostri, mai utenti o numeri finti.
 const ORDER = ['regole-calcio-a-5', 'CALENDARIO', 'padel-americano', 'riscaldamento-prima-della-partita', 'regole-basket-3x3', 'organizzare-torneo-calcetto', 'torneo-pallavolo-amatoriale', 'foto-e-video-del-torneo', 'cricket-per-principianti', 'squadre-a-pari-punti'];
-// Ogni post esce a nome della pagina a tema più adatta, sempre con scritto chi la cura.
-const PAGES = { calcio: ['Calcio tra amici', '⚽'], basket: ['Quelli del campetto', '🏀'], volley: ['Volley che passione', '🏐'], padel: ['Padel per tutti', '🏓'], cricket: ['Pianeta cricket', '🏏'], tornei: ['Vita da torneo', '🏆'], gym: ['Pronti a giocare', '💪'], foto: ['Scatti di sport', '📸'] };
+// Ogni post esce a nome della pagina a tema più adatta, chi le cura è scritto in «Chi siamo».
+const PAGES = { calcio: ['Calcio', '⚽'], basket: ['Basket', '🏀'], volley: ['Pallavolo', '🏐'], padel: ['Padel', '🏓'], cricket: ['Cricket', '🏏'], tornei: ['Tornei', '🏆'], gym: ['Allenamento', '💪'], foto: ['Foto', '📸'] };
 const OWNER = { 'regole-calcio-a-5': 'calcio', 'organizzare-torneo-calcetto': 'calcio', 'regole-basket-3x3': 'basket', 'torneo-pallavolo-amatoriale': 'volley', 'padel-americano': 'padel', 'cricket-per-principianti': 'cricket', 'riscaldamento-prima-della-partita': 'gym', 'foto-e-video-del-torneo': 'foto' };
 const svg = (d, size = 22) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">${d}</svg>`;
 const ICON = {
@@ -142,7 +143,7 @@ export function publicHome(guides) {
 <div class="ph-feed">
 <button type="button" class="ph-write" onclick="leavePublicHome('register')"><span>+</span>A cosa giochi oggi?</button>
 ${posts.map((post, i) => `<article class="ph-post" lang="it">
-<div class="ph-author"><span aria-hidden="true">${PAGES[OWNER[post.slug] || 'tornei'][1]}</span><div><b>${PAGES[OWNER[post.slug] || 'tornei'][0]}</b><small>A cura di The Stadium</small></div></div>
+<div class="ph-author"><span aria-hidden="true">${PAGES[OWNER[post.slug] || 'tornei'][1]}</span><div><b>${PAGES[OWNER[post.slug] || 'tornei'][0]}</b></div></div>
 <a class="ph-cover c${i % 5}" href="${post.href}" data-raw><span aria-hidden="true">${post.icon}</span><h2>${esc(post.title)}</h2></a>
 <p data-raw>${esc(post.description)}</p><a class="ph-more" href="${post.href}">${post.more}</a>
 <div class="ph-actions">${join('Mi piace', ICON.like)}${join('Commenta', ICON.comment)}<button type="button" onclick="sharePublicPost(this)" data-path="${post.href}">${ICON.share}<span>Condividi</span></button></div>

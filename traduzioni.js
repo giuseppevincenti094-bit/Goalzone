@@ -20,16 +20,6 @@ Prima della partita: 15 minuti di riscaldamento|Before the match: a 15-minute wa
 4 minuti: scatti brevi e gesti con la palla.|4 minutes: short sprints and ball drills.|4 minutos: sprints cortos y gestos con el balón.|4 minutos: piques curtos e gestos com a bola.|4 minutes : courts sprints et gestes avec le ballon.|4 دقائق: انطلاقات قصيرة وحركات بالكرة.
 Se senti dolore, fermati. Se hai problemi di salute, parla prima con un medico.|If you feel pain, stop. If you have health problems, talk to a doctor first.|Si sientes dolor, para. Si tienes problemas de salud, habla antes con un médico.|Se sentir dor, pare. Se tiver problemas de saúde, fale antes com um médico.|Si tu as mal, arrête-toi. En cas de problème de santé, parle d’abord à un médecin.|إذا شعرت بألم فتوقف. إذا كانت لديك مشكلات صحية فتحدث أولًا مع طبيب.
 Leggi la guida completa|Read the full guide (in Italian)|Lee la guía completa (en italiano)|Leia o guia completo (em italiano)|Lire le guide complet (en italien)|اقرأ الدليل الكامل (بالإيطالية)
-Calcio tra amici|Football with friends|Fútbol entre amigos|Futebol entre amigos|Foot entre amis|كرة القدم مع الأصدقاء
-Quelli del campetto|Playground ballers|Los de la cancha|A turma da quadra|Ceux du playground|أبطال الملعب الصغير
-Volley che passione|Volleyball love|Pasión por el voleibol|Paixão por vôlei|Passion volley|شغف الكرة الطائرة
-Padel per tutti|Padel for everyone|Pádel para todos|Padel para todos|Le padel pour tous|البادل للجميع
-Game set tennis|Game set tennis|Game set tennis|Game set tennis|Game set tennis|Game set tennis
-Pianeta cricket|Planet cricket|Planeta críquet|Planeta críquete|Planète cricket|كوكب الكريكت
-Vita da torneo|Tournament life|Vida de torneo|Vida de torneio|La vie en tournoi|حياة البطولات
-Campi del mondo|Venues of the world|Canchas del mundo|Quadras do mundo|Terrains du monde|ملاعب العالم
-Pronti a giocare|Ready to play|Listos para jugar|Prontos para jogar|Prêts à jouer|جاهزون للعب
-Scatti di sport|Sports shots|Fotos de deporte|Cliques de esporte|Clichés de sport|لقطات رياضية
 Calcio a 5, a 7 e a 11: domande, regole e storie di chi gioca.|5, 7 and 11-a-side football: questions, rules and stories from players.|Fútbol 5, 7 y 11: preguntas, reglas e historias de quienes juegan.|Futebol de 5, 7 e 11: perguntas, regras e histórias de quem joga.|Football à 5, à 7 et à 11 : questions, règles et histoires de joueurs.|كرة القدم الخماسية والسباعية و11: أسئلة وقواعد وقصص اللاعبين.
 Campetti, palestre e tornei di basket.|Basketball courts, gyms and tournaments.|Canchas, pabellones y torneos de baloncesto.|Quadras, ginásios e torneios de basquete.|Terrains, gymnases et tournois de basket.|ملاعب وصالات وبطولات كرة السلة.
 Pallavolo in palestra e sulla spiaggia.|Indoor and beach volleyball.|Voleibol en pabellón y en la playa.|Vôlei no ginásio e na praia.|Volley en salle et sur la plage.|الكرة الطائرة في الصالة وعلى الشاطئ.
@@ -41,10 +31,8 @@ I campi sportivi da scoprire, in ogni Paese.|Sports venues to discover, in every
 Consigli generali per giocare meglio e con prudenza.|General tips to play better and safely.|Consejos generales para jugar mejor y con prudencia.|Dicas gerais para jogar melhor e com cuidado.|Conseils généraux pour mieux jouer, avec prudence.|نصائح عامة للعب أفضل وبحذر.
 Le vostre foto di sport, scelte ogni settimana.|Your sports photos, chosen every week.|Vuestras fotos de deporte, elegidas cada semana.|Suas fotos de esporte, escolhidas toda semana.|Vos photos de sport, choisies chaque semaine.|صوركم الرياضية، نختارها كل أسبوع.
 Pagine da seguire|Pages to follow|Páginas para seguir|Páginas para seguir|Pages à suivre|صفحات للمتابعة
-A cura di The Stadium|Curated by The Stadium|A cargo de The Stadium|Por The Stadium|Proposé par The Stadium|بإشراف The Stadium
 Pagina a cura di The Stadium|Page curated by The Stadium|Página a cargo de The Stadium|Página mantida por The Stadium|Page animée par The Stadium|صفحة بإشراف The Stadium
 Gestita da|Managed by|Gestionada por|Administrada por|Gérée par|يديرها
-Pagina della community|Community page|Página de la comunidad|Página da comunidade|Page de la communauté|صفحة من المجتمع
 📣 Pubblichi nella pagina:|📣 Posting on the page:|📣 Publicas en la página:|📣 Você publica na página:|📣 Tu publies sur la page :|📣 تنشر في الصفحة:
 Post pubblicato nella pagina|Post published on the page|Publicación añadida a la página|Post publicado na página|Publication ajoutée à la page|تم النشر في الصفحة
 La pagina che segui ha pubblicato un nuovo post.|The page you follow has a new post.|La página que sigues ha publicado algo nuevo.|A página que você segue publicou um novo post.|La page que tu suis a publié quelque chose de nouveau.|نشرت الصفحة التي تتابعها منشورًا جديدًا.
