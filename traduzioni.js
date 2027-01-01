@@ -2,6 +2,33 @@
 // Le frasi mancanti restano in italiano. Il pannello degli amministratori è solo in italiano.
 (() => {
   const texts = `
+2. Giocatori|2. Players|2. Jugadores|2. Jogadores|2. Joueurs|2. اللاعبون
+Completa il torneo|Complete your tournament|Completa el torneo|Complete o torneio|Complète le tournoi|أكمل البطولة
+➕ Aggiungi|➕ Add|➕ Añadir|➕ Adicionar|➕ Ajouter|➕ إضافة
+Giocatori|Players|Jugadores|Jogadores|Joueurs|اللاعبون
+Partite|Matches|Partidos|Jogos|Matchs|المباريات
+Qui cambi nome, date e premio. Squadre, giocatori e partite si aggiungono dalla pagina del torneo.|Here you change name, dates and prize. Add teams, players and matches from the tournament page.|Aquí cambias nombre, fechas y premio. Los equipos, jugadores y partidos se añaden desde la página del torneo.|Aqui você muda nome, datas e prêmio. Times, jogadores e jogos são adicionados na página do torneio.|Ici tu changes le nom, les dates et le prix. Les équipes, joueurs et matchs s’ajoutent depuis la page du tournoi.|هنا تغيّر الاسم والتواريخ والجائزة. تُضاف الفرق واللاعبون والمباريات من صفحة البطولة.
+Il torneo è già iniziato? Va bene: dopo averlo creato puoi aggiungere squadre, giocatori e anche le partite già giocate con il risultato.|Has the tournament already started? That’s fine: once created, you can add teams, players and even matches already played with their results.|¿El torneo ya ha empezado? No pasa nada: después de crearlo puedes añadir equipos, jugadores e incluso los partidos ya jugados con su resultado.|O torneio já começou? Tudo bem: depois de criá-lo você pode adicionar times, jogadores e até os jogos já realizados com o resultado.|Le tournoi a déjà commencé ? Pas de souci : une fois créé, tu peux ajouter équipes, joueurs et même les matchs déjà joués avec leur résultat.|هل بدأت البطولة بالفعل؟ لا بأس: بعد إنشائها يمكنك إضافة الفرق واللاعبين وحتى المباريات التي لُعبت مع نتائجها.
+➕ Aggiungi giocatori|➕ Add players|➕ Añadir jugadores|➕ Adicionar jogadores|➕ Ajouter des joueurs|➕ إضافة لاعبين
+➕ Aggiungi partite|➕ Add matches|➕ Añadir partidos|➕ Adicionar jogos|➕ Ajouter des matchs|➕ إضافة مباريات
+Prima aggiungi almeno una squadra.|First add at least one team.|Primero añade al menos un equipo.|Primeiro adicione pelo menos um time.|Ajoute d’abord au moins une équipe.|أضف فريقًا واحدًا على الأقل أولًا.
+Scrivi tu i nomi, anche di chi non è iscritto al sito. Chi è iscritto può anche chiedere di entrare nella squadra.|Write the names yourself, even for people not on the site. Members can also ask to join the team.|Escribe tú los nombres, también de quienes no están registrados. Los registrados también pueden pedir unirse al equipo.|Escreva você os nomes, inclusive de quem não está cadastrado. Quem está cadastrado também pode pedir para entrar no time.|Écris toi-même les noms, même de ceux qui ne sont pas inscrits. Les inscrits peuvent aussi demander à rejoindre l’équipe.|اكتب الأسماء بنفسك، حتى لغير المسجلين في الموقع. ويمكن للمسجلين أيضًا طلب الانضمام إلى الفريق.
+Giocatori (uno per riga)|Players (one per line)|Jugadores (uno por línea)|Jogadores (um por linha)|Joueurs (un par ligne)|اللاعبون (واحد في كل سطر)
+Puoi mettere il numero di maglia prima del nome. Scrivi solo persone che sono d’accordo; per i minorenni usa solo il nome o un soprannome.|You can put the shirt number before the name. Only add people who agree; for minors use just a first name or nickname.|Puedes poner el dorsal antes del nombre. Escribe solo a personas que estén de acuerdo; para menores usa solo el nombre o un apodo.|Você pode colocar o número da camisa antes do nome. Escreva só pessoas que concordam; para menores use só o primeiro nome ou um apelido.|Tu peux mettre le numéro de maillot avant le nom. N’écris que des personnes d’accord ; pour les mineurs, utilise seulement le prénom ou un surnom.|يمكنك وضع رقم القميص قبل الاسم. اكتب فقط أسماء من يوافقون؛ وللقاصرين استخدم الاسم الأول أو لقبًا فقط.
+Aggiungi giocatori|Add players|Añadir jugadores|Adicionar jogadores|Ajouter les joueurs|إضافة لاعبين
+Campo (facoltativo)|Venue (optional)|Campo (opcional)|Quadra (opcional)|Terrain (facultatif)|الملعب (اختياري)
+Punti prima squadra|First team’s score|Puntos del primer equipo|Pontos do primeiro time|Score de la première équipe|نتيجة الفريق الأول
+Punti seconda squadra|Second team’s score|Puntos del segundo equipo|Pontos do segundo time|Score de la deuxième équipe|نتيجة الفريق الثاني
+Se la partita non è ancora stata giocata, lascia vuoto il risultato.|If the match has not been played yet, leave the result empty.|Si el partido aún no se ha jugado, deja el resultado vacío.|Se o jogo ainda não aconteceu, deixe o resultado vazio.|Si le match n’a pas encore été joué, laisse le résultat vide.|إذا لم تُلعب المباراة بعد، فاترك النتيجة فارغة.
+Aggiungi partita|Add match|Añadir partido|Adicionar jogo|Ajouter le match|إضافة المباراة
+Scrivi almeno un giocatore.|Write at least one player.|Escribe al menos un jugador.|Escreva pelo menos um jogador.|Écris au moins un joueur.|اكتب لاعبًا واحدًا على الأقل.
+Giocatori aggiunti|Players added|Jugadores añadidos|Jogadores adicionados|Joueurs ajoutés|تمت إضافة اللاعبين
+Rimuovere questo giocatore?|Remove this player?|¿Quitar a este jugador?|Remover este jogador?|Retirer ce joueur ?|هل تريد إزالة هذا اللاعب؟
+Partita non aggiunta.|Match not added.|Partido no añadido.|Jogo não adicionado.|Match non ajouté.|لم تتم إضافة المباراة.
+Giocatori non aggiunti.|Players not added.|Jugadores no añadidos.|Jogadores não adicionados.|Joueurs non ajoutés.|لم تتم إضافة اللاعبين.
+In questa squadra c’è già un giocatore con questo nome.|This team already has a player with this name.|En este equipo ya hay un jugador con ese nombre.|Este time já tem um jogador com esse nome.|Cette équipe a déjà un joueur de ce nom.|يوجد في هذا الفريق لاعب بهذا الاسم بالفعل.
+Puoi avere al massimo 40 giocatori per squadra.|You can have at most 40 players per team.|Puedes tener como máximo 40 jugadores por equipo.|Você pode ter no máximo 40 jogadores por time.|Tu peux avoir au maximum 40 joueurs par équipe.|الحد الأقصى 40 لاعبًا لكل فريق.
+Possono farlo solo gli amministratori di un torneo in corso.|Only administrators of an ongoing tournament can do this.|Solo pueden hacerlo los administradores de un torneo en curso.|Só os administradores de um torneio em andamento podem fazer isso.|Seuls les administrateurs d’un tournoi en cours peuvent le faire.|يمكن لمسؤولي البطولات الجارية فقط القيام بذلك.
 Profili che gestisci|Profiles you manage|Perfiles que gestionas|Perfis que você administra|Profils que tu gères|الملفات التي تديرها
 Aprine uno per pubblicare, cambiare foto o descrizione.|Open one to post or change its photo or description.|Abre uno para publicar o cambiar la foto o la descripción.|Abra um para publicar ou mudar a foto ou a descrição.|Ouvre-en un pour publier ou changer la photo ou la description.|افتح أحدها للنشر أو لتغيير الصورة أو الوصف.
 ✏️ Modifica descrizione|✏️ Edit description|✏️ Editar descripción|✏️ Editar descrição|✏️ Modifier la description|✏️ تعديل الوصف
@@ -230,12 +257,12 @@ Giocatore accettato|Player accepted|Jugador aceptado|Jogador aceito|Joueur accep
 Richiesta rifiutata|Request declined|Solicitud rechazada|Pedido recusado|Demande refusée|تم رفض الطلب
 Risposta non registrata.|Reply not saved.|Respuesta no guardada.|Resposta não registrada.|Réponse non enregistrée.|لم يُحفظ الرد.
 La richiesta non c’è più.|The request is no longer there.|La solicitud ya no existe.|O pedido não existe mais.|La demande n’existe plus.|لم يعد الطلب موجودًا.
-1. Squadre e giocatori|1. Teams and players|1. Equipos y jugadores|1. Times e jogadores|1. Équipes et joueurs|1. الفرق واللاعبون
-2. Campionato|2. League|2. Liga|2. Campeonato|2. Championnat|2. الدوري
-3. Playoff a scontri diretti|3. Knockout playoffs|3. Playoffs de eliminación directa|3. Playoffs mata-mata|3. Playoffs à élimination directe|3. الأدوار الإقصائية
-4. Concludi il torneo|4. End the tournament|4. Terminar el torneo|4. Encerrar o torneio|4. Terminer le tournoi|4. إنهاء البطولة
+1. Squadre|1. Teams|1. Equipos|1. Times|1. Équipes|1. الفرق
+3. Partite di campionato|3. League matches|3. Partidos de liga|3. Jogos do campeonato|3. Matchs de championnat|3. مباريات الدوري
+4. Playoff a scontri diretti|4. Knockout playoffs|4. Playoffs de eliminación directa|4. Playoffs mata-mata|4. Playoffs à élimination directe|4. الأدوار الإقصائية
+5. Concludi il torneo|5. End the tournament|5. Terminar el torneo|5. Encerrar o torneio|5. Terminer le tournoi|5. إنهاء البطولة
 Aggiungi almeno 2 squadre.|Add at least 2 teams.|Añade al menos 2 equipos.|Adicione pelo menos 2 times.|Ajoute au moins 2 équipes.|أضف فريقين على الأقل.
-Aggiungi una singola partita|Add a single match|Añade un solo partido|Adicione uma única partida|Ajouter un seul match|إضافة مباراة واحدة
+Aggiungi una partita, anche già giocata|Add a match, even one already played|Añade un partido, aunque ya se haya jugado|Adicione um jogo, mesmo já realizado|Ajouter un match, même déjà joué|أضف مباراة، حتى لو لُعبت بالفعل
 I risultati si inseriscono dalla scheda «Calendario».|Results are entered from the “Schedule” tab.|Los resultados se ponen desde la pestaña «Calendario».|Os resultados são inseridos na aba “Calendário”.|Les résultats se saisissent depuis l’onglet « Calendrier ».|تُدخل النتائج من تبويب «المباريات».
 I risultati si inseriscono dalla scheda «Playoff»: chi vince passa da solo al turno successivo.|Results are entered from the “Playoffs” tab: winners move to the next round automatically.|Los resultados se ponen desde la pestaña «Playoffs»: quien gana pasa solo a la siguiente ronda.|Os resultados são inseridos na aba “Playoffs”: quem vence avança automaticamente.|Les résultats se saisissent depuis l’onglet « Playoffs » : le vainqueur passe automatiquement au tour suivant.|تُدخل النتائج من تبويب «الأدوار الإقصائية»: ينتقل الفائزون إلى الدور التالي تلقائيًا.
 Squadre che si qualificano|Teams that qualify|Equipos que se clasifican|Times que se classificam|Équipes qualifiées|الفرق المتأهلة
@@ -816,7 +843,7 @@ Password dimenticata?|Forgot your password?|¿Olvidaste tu contraseña?|Esqueceu
 Password troppo debole: scegline una più lunga o complessa.|Password too weak: choose a longer or more complex one.|Contraseña demasiado débil: elige una más larga o compleja.|Senha muito fraca: escolha uma mais longa ou complexa.|Mot de passe trop faible : choisis-en un plus long ou plus complexe.|كلمة المرور ضعيفة: اختر كلمة أطول أو أكثر تعقيدًا.
 Per correggerla scrivi a info@thestadium.live|To correct it write to info@thestadium.live|Para corregirla escribe a info@thestadium.live|Para corrigir, escreva para info@thestadium.live|Pour la corriger, écris à info@thestadium.live|لتصحيحه اكتب إلى info@thestadium.live
 Persone che segui|People you follow|Personas que sigues|Pessoas que você segue|Personnes que tu suis|أشخاص تتابعهم
-Posizioni indicative: i giocatori sono messi in campo nell’ordine in cui si sono iscritti.|Indicative positions: players are placed in the order they signed up.|Posiciones orientativas: los jugadores aparecen en el orden en que se inscribieron.|Posições indicativas: os jogadores aparecem na ordem em que se inscreveram.|Positions indicatives : les joueurs sont placés sur le terrain dans l’ordre de leur inscription.|المراكز تقريبية: يُوزَّع اللاعبون حسب ترتيب تسجيلهم.
+Posizioni indicative: i giocatori sono messi in campo nell’ordine dell’elenco.|Indicative positions: players are placed in list order.|Posiciones orientativas: los jugadores se colocan en el orden de la lista.|Posições indicativas: os jogadores entram na ordem da lista.|Positions indicatives : les joueurs sont placés dans l’ordre de la liste.|مراكز تقريبية: يوضع اللاعبون حسب ترتيب القائمة.
 Post aggiornato|Post updated|Publicación actualizada|Post atualizado|Publication mise à jour|تم تحديث المنشور
 Post eliminato|Post deleted|Publicación eliminada|Post excluído|Publication supprimée|تم حذف المنشور
 Post pubblicato nel feed e nel profilo|Posted to the feed and your profile|Publicado en el inicio y en tu perfil|Publicado no feed e no perfil|Publié sur le fil et sur ton profil|تم النشر في الصفحة الرئيسية وفي ملفك

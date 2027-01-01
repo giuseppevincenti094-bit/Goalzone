@@ -570,7 +570,7 @@ globalThis.createStadiumApi = function(client){
 
   async function listTournaments(text){
     const id = await currentUserId();
-    let query = client.from('tournaments').select('id,name,sport,city,country,prize,owner_id,avatar_path,season,finished_at,champion,sponsored_prize,teams:tournament_teams(count),players:tournament_players(count)');
+    let query = client.from('tournaments').select('id,name,sport,city,country,prize,owner_id,avatar_path,season,finished_at,champion,sponsored_prize,teams:tournament_teams(count),players:tournament_players(count),roster:tournament_roster(count)');
     for(const word of text.replace(/[^\p{L}\p{N}\p{M}\s-]/gu, ' ').split(/\s+/).filter(Boolean).slice(0, 5)) query = query.ilike('name', `%${word}%`);
     const [rows, joined, managed] = await Promise.all([
       runCup(query.order('created_at', {ascending:false}).limit(100), 'Impossibile caricare i tornei.'),
@@ -579,13 +579,13 @@ globalThis.createStadiumApi = function(client){
     ]);
     const playing = new Set([...joined, ...managed].map(row => row.tournament_id));
     const urls = await signPaths(rows.map(row => row.avatar_path));
-    return rows.map(row => ({...withAvatar(row, urls), teams:row.teams[0].count, players:row.players[0].count, mine:row.owner_id === id || playing.has(row.id)}));
+    return rows.map(row => ({...withAvatar(row, urls), teams:row.teams[0].count, players:row.players[0].count + row.roster[0].count, mine:row.owner_id === id || playing.has(row.id)}));
   }
 
   async function getTournament(id){
     const message = 'Impossibile caricare il torneo.';
     const of = (table, columns) => client.from(table).select(columns).eq('tournament_id', id);
-    const [cup, teams, players, matches, votes, own, admins, requests, asked, seasons, videos, gifts, gifted, disputes, names, followers, following, lives] = await Promise.all([
+    const [cup, teams, players, matches, votes, own, admins, requests, asked, seasons, videos, gifts, gifted, disputes, names, followers, following, lives, roster] = await Promise.all([
       runCup(client.from('tournaments').select(`*,owner:profiles!tournaments_owner_id_fkey${AUTHOR}`).eq('id', id).maybeSingle(), message),
       runCup(of('tournament_teams', 'id,name').order('name'), message),
       runCup(of('tournament_players', `user_id,team_id,role,can_stream,person:profiles!tournament_players_user_id_fkey${AUTHOR}`).order('created_at'), message),
@@ -603,9 +603,10 @@ globalThis.createStadiumApi = function(client){
       runCup(client.rpc('member_names', {p_tournament:id}), message),
       runCup(client.rpc('tournament_followers', {p_tournament:id}), message),
       runCup(of('tournament_follows', 'user_id').eq('user_id', await currentUserId()).maybeSingle(), message),
-      listLives(id)
+      listLives(id),
+      runCup(of('tournament_roster', 'id,team_id,name,number').order('number', {nullsFirst:false}).order('name'), message)
     ]);
-    return cup && {...withAvatar(cup, await signPaths([cup.avatar_path])), followers:Number(followers), following:!!following, lives, teams, players:players.map(player => ({...player, username:names.find(item => item.user_id === player.user_id)?.username})), admins, requests, seasons, myRequest:asked, gifts, matches:matches.map(match => ({...match, disputes:disputes.filter(item => item.match_id === match.id), live:videos.find(video => video.match_id === match.id), gifted:gifted.includes(match.id),
+    return cup && {...withAvatar(cup, await signPaths([cup.avatar_path])), followers:Number(followers), following:!!following, lives, teams, roster, players:players.map(player => ({...player, username:names.find(item => item.user_id === player.user_id)?.username})), admins, requests, seasons, myRequest:asked, gifts, matches:matches.map(match => ({...match, disputes:disputes.filter(item => item.match_id === match.id), live:videos.find(video => video.match_id === match.id), gifted:gifted.includes(match.id),
       votes:votes.filter(vote => vote.match_id === match.id), myVote:own.find(vote => vote.match_id === match.id)?.player_id}))};
   }
 
@@ -671,6 +672,16 @@ globalThis.createStadiumApi = function(client){
   const removePlayer = (id, user) => runCup(client.from('tournament_players').delete().eq('tournament_id', id).eq('user_id', user), 'Giocatore non rimosso.');
   const addMatches = (id, matches) => runCup(client.from('tournament_matches').insert(matches.map(match => ({
     tournament_id:id, round:match.round, home_team:match.home, away_team:match.away, played_at:match.playedAt}))), 'Partite non aggiunte.');
+  // Una partita sola, anche già giocata: il risultato si salva subito dopo.
+  async function addMatch(id, {round, home, away, playedAt, venue}, result){
+    const row = await runCup(client.from('tournament_matches').insert({tournament_id:id, round, home_team:home, away_team:away, played_at:playedAt, venue}).select('id').single(), 'Partita non aggiunta.');
+    if(!result) return;
+    try { await updateMatch(row.id, result); }
+    catch(error) { await client.from('tournament_matches').delete().eq('id', row.id); throw error; }
+  }
+  const addRoster = (id, team, people) => runCup(client.from('tournament_roster').insert(people.map(person => ({tournament_id:id, team_id:team, ...person}))), 'Giocatori non aggiunti.',
+    {'23505':'In questa squadra c’è già un giocatore con questo nome.', '23514':'Puoi avere al massimo 40 giocatori per squadra.', '42501':'Possono farlo solo gli amministratori di un torneo in corso.'});
+  const removeRoster = id => runCup(client.from('tournament_roster').delete().eq('id', id), 'Giocatore non rimosso.');
   const updateMatch = (id, values) => runCup(client.from('tournament_matches').update(values).eq('id', id), 'Partita non aggiornata.', {
     P0001:'Il turno successivo è già stato giocato: togli prima quel risultato.', '55000':'Questo risultato è stato confermato da The Stadium e non si può cambiare.'});
   const deleteMatch = id => runCup(client.from('tournament_matches').delete().eq('id', id), 'Partita non eliminata.');
@@ -756,7 +767,7 @@ globalThis.createStadiumApi = function(client){
   return {
     setTournamentFollow, tournamentFans, setTournamentPhoto,
     listTournaments, getTournament, saveTournament, deleteTournament, addTeams, deleteTeam, joinTeam, withdrawRequest, answerRequest, addTournamentAdmin, removeTournamentAdmin,
-    setRole, setStreamer, reportResult, listResultReports, resolveResult, setMatchLive, giveGift, giftedLives, liveTournaments, tournamentGifts, liveMatches, managesTournament, createPlayoffs, deletePlayoffs, finishTournament, renewTournament, removePlayer, addMatches, updateMatch, deleteMatch, voteMvp,
+    setRole, setStreamer, reportResult, listResultReports, resolveResult, setMatchLive, giveGift, giftedLives, liveTournaments, tournamentGifts, liveMatches, managesTournament, createPlayoffs, deletePlayoffs, finishTournament, renewTournament, removePlayer, addMatches, addMatch, addRoster, removeRoster, updateMatch, deleteMatch, voteMvp,
     setTimeZone, cupsLeft, cupTotals, giveCup, listVenues, addVenue, deleteVenue,
     follow, unfollow, removeFollower, withdrawFollow, answerFollow, listFollowRequests, newPeople,
     countryRules, reportContent, listReports, resolveReport, listSuspended, liftSuspension, mySuspension,

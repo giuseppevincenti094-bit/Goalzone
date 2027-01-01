@@ -427,15 +427,15 @@ Come creare la pagina del tuo torneo su The Stadium, passo per passo
 Squadre, calendario, risultati, playoff e dirette: dove si trova ogni cosa e cosa resta compito dell’organizzatore.
 Un gruppo di messaggi va bene finché non arrivano cinquanta notifiche e nessuno trova più l’orario della partita. Una pagina del torneo tiene tutto in un posto solo. Su The Stadium è gratuita: ecco come si prepara.
 ## Prima di iniziare
-Per creare un torneo serve un account e bisogna avere **almeno 18 anni**. La pagina è visibile a chi è iscritto al sito, quindi conviene avvisare subito squadre e giocatori di registrarsi. Tieni pronti quattro dati: nome del torneo, sport, città e data di inizio.
+Per creare un torneo serve un account e bisogna avere **almeno 18 anni**. La pagina è visibile a chi è iscritto al sito, quindi conviene avvisare squadre e giocatori di registrarsi. I nomi dei giocatori puoi comunque scriverli tu. Tieni pronti quattro dati: nome del torneo, sport, città e data di inizio.
 ## 1. Crea il torneo
 Apri **Tornei** e premi **Crea torneo**. Scegli lo sport con attenzione, perché dopo non si può cambiare. Controlla i punti per vittoria e pareggio: il sito li propone in base allo sport, ma puoi modificarli. Nello spazio **Regolamento e note** incolla le tue regole; se sono lunghe, scrivi le più importanti.
 ## 2. Aggiungi le squadre
-Nella scheda **Gestione** apri «Squadre e giocatori» e scrivi i nomi, uno per riga. I giocatori possono chiedere di entrare dalla pagina del torneo: tu accetti o rifiuti ogni richiesta. Nessuno entra in una squadra senza la tua conferma.
+Nella pagina del torneo premi **Squadre** e poi **Giocatori**: scrivi i nomi, uno per riga, anche di chi non è iscritto al sito. I giocatori possono chiedere di entrare dalla pagina del torneo: tu accetti o rifiuti ogni richiesta. Nessuno entra in una squadra senza la tua conferma.
 ## 3. Prepara il calendario
 | Tipo di torneo | Cosa usare
 | Campionato con una giornata a settimana | «Genera calendario»: crea tutte le partite, in andata oppure andata e ritorno
-| Torneo in un giorno solo | «Aggiungi una singola partita», con data e ora precise
+| Torneo in un giorno solo | «Aggiungi una partita», con data e ora precise. Se è già stata giocata, scrivi subito il risultato
 | Eliminazione diretta | «Crea i playoff», con 2, 4, 8, 16 o 32 squadre
 Ogni torneo ha **una sola classifica**. Se hai due gironi separati, la soluzione più semplice è creare un torneo per ciascun girone e dirlo nella descrizione.
 Per calcolare turni e orari di un torneo di un giorno puoi aiutarti con il [creatore di calendari](/guide/calendario/) e poi copiare le partite nella pagina.

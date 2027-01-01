@@ -1317,3 +1317,28 @@ test('pagine ufficiali: pubblica solo l’amministratore, tutti vedono, seguono 
   assert.ok((await db.query("select bool_and(position(chr(10) in text) > 0 and position('\\n' in text) = 0) as ok from posts where official_id is not null")).rows[0].ok);
   await db.query('delete from posts where official_id is not null'); await db.query('delete from app_admins');
 });
+
+test('giocatori scritti a mano: solo gli amministratori di un torneo in corso, al massimo 40 per squadra', async () => {
+  const [CAPO, ALTRA] = ['1', '2'].map(n => `00000000-0000-4000-8000-0000007020e${n}`);
+  await signUp(CAPO, 'capo_rosa', true); await signUp(ALTRA, 'altra_rosa', true);
+  const cup = '20000000-0000-4000-8000-000000702001', other = '20000000-0000-4000-8000-000000702002';
+  for(const [id, owner] of [[cup, CAPO], [other, ALTRA]]) await db.query("insert into tournaments (id, owner_id, name, sport) values ($1, $2, 'Torneo rosa', 'calcio')", [id, owner]);
+  const team = (await db.query("insert into tournament_teams (tournament_id, name) values ($1, 'Aquile') returning id", [cup])).rows[0].id;
+  const add = (user, name, number = null, tournament = cup) => as(user, 'insert into tournament_roster (tournament_id, team_id, name, number) values ($1, $2, $3, $4)', [tournament, team, name, number]);
+  await add(CAPO, 'Mario R.', 10);
+  await denied(add(CAPO, ' mario r. '), '23505');
+  await denied(add(ALTRA, 'Intruso'));
+  await denied(add(ALTRA, 'Intruso', null, other), '23503'); // squadra di un altro torneo
+  await denied(add(null, 'Anonimo'));
+  await denied(add(CAPO, 'x'), '23514');
+  assert.deepEqual((await as(ALTRA, 'select name, number from tournament_roster where tournament_id = $1', [cup])).rows, [{name:'Mario R.', number:10}]);
+  await as(ALTRA, 'delete from tournament_roster where tournament_id = $1', [cup]);
+  assert.equal((await db.query('select 1 from tournament_roster where tournament_id = $1', [cup])).rows.length, 1);
+  await as(CAPO, "insert into tournament_roster (tournament_id, team_id, name) select $1, $2, 'Gioc ' || n from generate_series(2, 40) n", [cup, team]);
+  await denied(add(CAPO, 'Di troppo'), '23514');
+  await as(CAPO, "delete from tournament_roster where name = 'Gioc 40'");
+  await db.query("update tournaments set finished_at = now(), champion = 'Aquile' where id = $1", [cup]);
+  await denied(add(CAPO, 'Tardi'));
+  await db.query('delete from tournaments where id in ($1, $2)', [cup, other]);
+  assert.equal((await db.query('select 1 from tournament_roster where team_id = $1', [team])).rows.length, 0);
+});
