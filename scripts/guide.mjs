@@ -57,7 +57,7 @@ ${schema ? `<script type="application/ld+json">${JSON.stringify(schema).replace(
 <nav aria-label="Navigazione">${NAV.map(([href, label]) => `<a href="${href}"${href === path ? ' aria-current="page"' : ''}>${label}</a>`).join('')}</nav>
 <a class="button" href="/">Entra o iscriviti</a></div></header>
 <main id="contenuto">${main}</main>
-<footer><div><p><strong>The Stadium</strong>: la community dello sport. Crea gratis il tuo torneo e pubblica partite, risultati, foto e video.</p>
+<footer><div><p><strong>The Stadium</strong>: la community dello sport. Chi organizza un torneo può gestirlo qui gratis: squadre, calendario, risultati, foto e video.</p>
 <p><a href="/guide/">Guide</a> <a href="/guide/calendario/">Crea calendario</a> <a href="/chi-siamo/">Chi siamo e contatti</a> <a href="/privacy.html">Privacy</a> <a href="/termini.html">Termini</a></p></div></footer>
 ${script}
 </body>
@@ -74,6 +74,7 @@ export function guidePages(guides, calendarScript) {
     description: 'Guide gratuite e in italiano semplice per organizzare tornei di calcetto, basket, pallavolo e padel, con regole, tabelle ed esempi pronti.',
     main: `<h1>Guide per chi gioca e per chi organizza</h1>
 <p class="lead">Regole spiegate facili, tabelle pronte ed esempi da copiare. Tutto gratis e senza iscrizione.</p>
+<p class="note">Queste guide sono per chi organizza un torneo per conto proprio. The Stadium non organizza i tornei: offre gli strumenti per gestirli online.</p>
 <a class="tool" href="/guide/calendario/"><span class="icon" aria-hidden="true">📅</span><span><strong>Crea il calendario del tuo torneo</strong><span>Scrivi le squadre e ottieni turni, campi e orari. Poi lo stampi o lo copi.</span></span></a>
 ${topics.map(topic => `<h2>${topic === 'Tornei' ? 'Organizzare un torneo' : topic === 'Sport' ? 'Conoscere gli sport' : topic}</h2><div class="guides">${guides.filter(guide => guide.topic === topic).map(card).join('')}</div>`).join('\n')}` });
   for (const guide of guides) {
@@ -84,7 +85,7 @@ ${topics.map(topic => `<h2>${topic === 'Tornei' ? 'Organizzare un torneo' : topi
       main: `<article><p class="crumb"><a href="/guide/">Guide</a> › ${guide.topic}</p><h1>${esc(guide.title)}</h1><p class="lead">${esc(guide.description)}</p>
 <p class="meta">A cura di <a href="/chi-siamo/">The Stadium</a> · Aggiornata il 1 gennaio 2027 · ${guide.minutes} min di lettura</p>
 ${toHtml(guide.body)}
-<p class="note">Hai trovato un errore o vuoi aggiungere un consiglio? Scrivi a <a href="mailto:info@thestadium.live">info@thestadium.live</a>.</p></article>
+<p class="note">The Stadium non organizza i tornei: offre gratis gli strumenti per gestirli online. Hai trovato un errore o vuoi aggiungere un consiglio? Scrivi a <a href="mailto:info@thestadium.live">info@thestadium.live</a>.</p></article>
 <section><h2>Continua a leggere</h2><div class="guides">${more.map(card).join('')}</div></section>` });
   }
   files['guide/calendario/index.html'] = page({ path: '/guide/calendario/', title: 'Crea il calendario di un torneo gratis: turni, campi e orari | The Stadium',
@@ -108,8 +109,9 @@ Leoni</textarea></label>
 <p class="note">I nomi che scrivi restano sul tuo dispositivo: non li riceviamo e non li salviamo.</p></article>` });
   files['chi-siamo/index.html'] = page({ path: '/chi-siamo/', title: 'Chi siamo e contatti | The Stadium', description: 'Che cos’è The Stadium, chi lo gestisce, come prepariamo le guide e come contattarci.',
     main: `<article><h1>Chi siamo</h1><p class="lead">The Stadium è una community italiana per chi fa sport, dal torneo tra amici alla squadra del quartiere.</p>
-<h2>Cosa si può fare</h2><p>Chi si iscrive può creare gratis un torneo, pubblicare partite e risultati, condividere foto e video e seguire altri sportivi. Il sito è nato alla fine del 2026 ed è ancora agli inizi: aggiungiamo funzioni e contenuti un po’ alla volta.</p>
-<h2>Chi lo gestisce</h2><p>Il sito è gestito da Giuseppe Vincenti, dall’Italia. Non siamo una federazione e non organizziamo campionati ufficiali.</p>
+<h2>Cosa si può fare</h2><p>Chi organizza un torneo può creare gratis la sua pagina, pubblicare partite e risultati, condividere foto e video e seguire altri sportivi. Il sito è nato alla fine del 2026 ed è ancora agli inizi: aggiungiamo funzioni e contenuti un po’ alla volta.</p>
+<h2>Chi lo gestisce</h2><p>Il sito è gestito da Giuseppe Vincenti, dall’Italia. Non siamo una federazione.</p>
+<h2>Non organizziamo noi i tornei</h2><p>The Stadium mette a disposizione gli strumenti: la pagina del torneo, le squadre, il calendario, i risultati e la classifica. Ogni torneo è creato e gestito dal suo organizzatore, che si occupa di campo, iscrizioni, quote, assicurazione, sicurezza e premi.</p>
 <h2>Come prepariamo le guide</h2><p>Le guide sono scritte per The Stadium, con l’aiuto di strumenti di intelligenza artificiale, e controllate da una persona prima della pubblicazione. Esempi, tabelle e calcoli sono nostri. Le regole degli sport possono cambiare: per le gare ufficiali vale sempre il regolamento della federazione. Se trovi un errore lo correggiamo.</p>
 <h2>Come si sostiene il sito</h2><p>The Stadium è gratuito. Può ospitare pubblicità, sempre riconoscibile. Gli inserzionisti non decidono che cosa scriviamo nelle guide.</p>
 <h2>Contatti</h2><p>Email: <a href="mailto:info@thestadium.live">info@thestadium.live</a></p><p>Gestisci un campo sportivo? Parti dalla pagina <a href="/campi.html">Per i campi</a>.</p></article>` });
