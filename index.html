@@ -1596,7 +1596,7 @@ body.in-messages{overflow:hidden}
 .public-home>header{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) max(14px,calc(50% - 300px)) 10px;background:var(--surface);border-bottom:1px solid var(--border)}.public-home>header img{border-radius:10px}.public-home>header h1{margin:0;margin-inline-end:auto;font-size:17px;letter-spacing:.1em}.public-home>header button{min-height:40px}
 .ph-feed{max-width:600px;margin:auto;padding:14px 12px 100px;display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
 .ph-write{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border:1px solid var(--border);border-radius:18px;background:var(--surface);color:var(--muted);font-size:14px;text-align:start}.ph-write span{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--gold-soft);color:var(--gold-deep);font-size:22px}
-.ph-post{overflow:hidden;border:1px solid var(--border);border-radius:18px;background:var(--surface)}.ph-author{display:flex;align-items:center;gap:10px;padding:12px 14px}.ph-author>span{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--gold-soft);border:1px solid var(--border-gold);font-size:20px}.ph-author b,.ph-author small{display:block;font-size:14px}.ph-author small{font-size:12px;color:var(--muted)}
+.ph-post{overflow:hidden;border:1px solid var(--border);border-radius:18px;background:var(--surface)}.ph-author{display:flex;align-items:center;gap:10px;padding:12px 14px}.ph-author img{border-radius:50%}.ph-author b,.ph-author small{display:block;font-size:14px}.ph-author small{font-size:12px;color:var(--muted)}
 .ph-cover{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;aspect-ratio:5/4;padding:24px;text-align:center;text-decoration:none;color:#fff;background:linear-gradient(150deg,#1d5c3f,#0c2b1e)}.ph-cover.c1{background:linear-gradient(150deg,#7a5a1c,#33240a)}.ph-cover.c2{background:linear-gradient(150deg,#1f5f86,#0c2a3e)}.ph-cover.c3{background:linear-gradient(150deg,#8a3b2a,#3a1510)}.ph-cover.c4{background:linear-gradient(150deg,#4a3f7d,#1e1938)}.ph-cover span{font-size:clamp(70px,22vw,110px);line-height:1}.ph-cover h2{margin:0;font-size:clamp(21px,5.6vw,28px);line-height:1.2;text-wrap:balance}
 .ph-post p{margin:12px 14px 0;font-size:14px;line-height:1.5}.ph-more{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;color:var(--gold-deep);font-size:14px;font-weight:800;text-decoration:none}
 .ph-actions{display:flex;justify-content:space-between;padding:2px 6px 6px;border-top:1px solid var(--border)}.ph-actions button{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 clamp(2px,1.8vw,8px);white-space:nowrap;border:0;background:none;color:var(--muted);font-size:13px;font-weight:700}
@@ -1608,13 +1608,6 @@ body.in-messages{overflow:hidden}
 /* Controllo anti-robot */
 .captcha-box{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:400}
 .captcha-box.open{padding:12px;border-radius:14px;background:var(--surface);box-shadow:0 0 0 100vmax rgba(0,0,0,.55)}
-/* Profili a tema */
-.official-head{display:flex;gap:14px;align-items:flex-start;margin:14px 0}.official-head .profile-avatar{flex-shrink:0;font-size:34px}
-
-.official-poster{display:grid;justify-items:center;align-content:center;gap:12px;min-height:210px;margin:10px 0;padding:24px 18px;border-radius:18px;color:#fff;text-align:center;background:linear-gradient(135deg,#14532d,#3f8f4f)}
-.official-poster span{font-size:58px;line-height:1}.official-poster b{font-size:25px;line-height:1.2;overflow-wrap:anywhere;color:#fff}
-.official-poster.p2{background:linear-gradient(135deg,#7c2d12,#b94f0a)}.official-poster.p0{background:linear-gradient(135deg,#1e3a8a,#2f6fb5)}.official-poster.p3{background:linear-gradient(135deg,#4a1d6a,#8a3f86)}.official-poster.p4{background:linear-gradient(135deg,#3b2f0b,#8a6a14)}
-
 /* Benvenuto */
 .welcome-box{position:relative;width:100%;max-width:380px;padding:30px 22px 20px;text-align:center}
 .welcome-close{position:absolute;top:12px;inset-inline-end:12px;padding:6px 11px}
@@ -2109,7 +2102,7 @@ body.in-messages{overflow:hidden}
           <div class="post-avatar" id="composerAvatar"></div>
           <div class="post-composer-main">
             <div id="postEditNotice" role="status" style="display:none;margin-bottom:8px;font-size:12px;font-weight:800">✏️ Stai modificando il tuo post: cambia il testo qui sotto e premi «Salva modifiche».</div>
-            <p id="postAsCup" class="cup-note" hidden><span data-as>🏆 Pubblichi come torneo:</span> <b data-raw></b></p>
+            <p id="postAsCup" class="cup-note" hidden><span>🏆 Pubblichi come torneo:</span> <b data-raw></b></p>
             <textarea id="postText" class="post-input" placeholder="Condividi una vittoria, una nota, una foto o un video..."></textarea>
             <div id="postAttachments" class="post-attachments"></div>
             <div class="post-composer-actions" data-emoji-row>
@@ -2421,7 +2414,7 @@ body.in-messages{overflow:hidden}
   <form class="card gallery-form" onsubmit="event.preventDefault();publishGalleryPost()">
     <div class="post-feed-head"><strong id="galleryFormTitle">Aggiungi alla Galleria</strong>
       <button type="button" class="btn-soft" onclick="closeGalleryForm()" aria-label="Chiudi">✕</button></div>
-    <p id="galleryAsCup" class="cup-note" hidden><span data-as>🏆 Pubblichi come torneo:</span> <b data-raw></b></p>
+    <p id="galleryAsCup" class="cup-note" hidden><span>🏆 Pubblichi come torneo:</span> <b data-raw></b></p>
     <input id="galleryFiles" type="file" accept="image/*,video/*" multiple hidden onchange="addGalleryFiles(event)">
     <div id="galleryDraft" class="gallery-grid"></div>
     <p class="cup-note">Da 1 a 10 foto o video. La prima è la copertina.</p>
@@ -2439,14 +2432,6 @@ body.in-messages{overflow:hidden}
   <div class="card gallery-open">
     <div><button class="btn-soft" onclick="closeGalleryPost()">‹ Indietro</button></div>
     <div id="galleryPost"></div>
-  </div>
-</div>
-
-<!-- PAGINA UFFICIALE -->
-<div id="officialModal" class="modal full" onclick="if(event.target===this)closeOfficial()">
-  <div class="card" style="padding:16px;width:100%;max-width:640px;height:86vh;overflow:auto">
-    <div><button class="btn-soft" onclick="closeOfficial()">‹ Indietro</button></div>
-    <div id="officialContent"></div>
   </div>
 </div>
 
@@ -3000,7 +2985,6 @@ function leaveAccount(){
   closePostShare();
   closeStory();
   closePerson();
-  clearOfficial();
   clearProfilePages();
   closeWelcome(false);
   adsAccountId = null;
@@ -3480,7 +3464,7 @@ function renderGlobalSearch(){
         wants('venues') ? stadiumApi.listVenues(query) : []
       ]);
       if(request !== globalSearchRequest) return;
-      $('#globalSearchResults').innerHTML = (wants('users') ? officialResults(query) : '') + people.map(person => `
+      $('#globalSearchResults').innerHTML = people.map(person => `
       <button class="search-result" onclick="openPerson('${person.id}')">
         ${personRow(person)}
         <span style="color:var(--gold-deep)">›</span>
@@ -3740,7 +3724,6 @@ function renderNotifications(){
     streamer_added:'ti ha delegato a trasmettere le partite del torneo', result_report:'ha segnalato un risultato sbagliato nel tuo torneo',
     result_review:'ha contestato un risultato: controlla la segnalazione', shop_request:'vuole inserire il suo negozio nella piattaforma'};
   const site = {
-    official_post:item => `<b>${escapePostHtml(item.detail)}</b> <span>ha pubblicato un nuovo post.</span>`,
     tournament_post:item => `<b data-raw>${escapePostHtml(item.detail)}</b> <span>Il torneo che segui ha pubblicato un nuovo post.</span>`,
     removed:item => `<b>The Stadium</b> <span>Un tuo contenuto è stato rimosso perché viola le regole.</span> <span data-raw>${escapePostHtml(item.detail)}</span>`,
     suspended:item => `<b>The Stadium</b> <span>Il tuo account è stato sospeso.</span> <span data-raw>${escapePostHtml(item.detail)}</span>`,
@@ -3766,7 +3749,6 @@ function openNotification(id){
   if(!item) return;
   if(item.kind === 'result_review') return openModeration();
   if(item.kind === 'shop_request') return openShop();
-  if(item.kind === 'official_post') return openOfficial(item.detail);
   if(item.kind === 'follow_request'){
     goTab('home');
     return showFriends(true);
@@ -4189,7 +4171,6 @@ async function openPerson(id){
   closeStoriesDrawer();
   closeComments();
   closeGlobalSearch();
-  closeOfficial();
   if(id === currentAccount.id){
     closePerson();
     goTab('profile');
@@ -4256,7 +4237,6 @@ function closePerson(){
 function messagePerson(){
   const {id, person} = openedPerson;
   closePerson();
-  closeOfficial();
   goTab('messages');
   openChat(id, person);
 }
@@ -4594,7 +4574,6 @@ async function publishUserPost(){
   }
   const id = isEditing ? editingPostId : crypto.randomUUID();
   const tournament = isEditing ? null : $('#postComposer').dataset.tournament || null;
-  const official = !!tournament && 'official' in $('#postComposer').dataset;
   const version = postDraftVersion;
   savingPost = true;
   setBusy($('#publishPostButton'), true);
@@ -4605,9 +4584,9 @@ async function publishUserPost(){
       attachments.push(item.file && item.type === 'image' && item.file.type !== 'image/gif'
         ? {...item, file:await preparePhoto(item.file, 2048)} : item);
     }
-    await stadiumApi.savePost({id, text, attachments, lang:stadiumLang(), tournament, official}, previous);
+    await stadiumApi.savePost({id, text, attachments, lang:stadiumLang(), tournament}, previous);
     if(version === postDraftVersion) resetPostDraft();
-    toast(isEditing ? 'Post aggiornato' : official ? 'Post pubblicato nel profilo' : tournament ? 'Post pubblicato nella pagina del torneo' : 'Post pubblicato nel feed e nel profilo');
+    toast(isEditing ? 'Post aggiornato' : tournament ? 'Post pubblicato nella pagina del torneo' : 'Post pubblicato nel feed e nel profilo');
     await refreshUserPosts();
   } catch(error) {
     console.error('Impossibile salvare il post:', error.cause || error);
@@ -4623,10 +4602,10 @@ function postSigner(post){
   const cup = post.tournament;
   const name = cup ? cup.name : personName(post.author);
   const photo = (cup || post.author)?.avatarUrl;
-  const open = cup?.official ? `openOfficial('${cup.id}')` : cup ? `openTournamentPage('${cup.id}')` : post.author ? `openPerson('${post.author.id}')` : '';
+  const open = cup ? `openTournamentPage('${cup.id}')` : post.author ? `openPerson('${post.author.id}')` : '';
   return `<div class="post-feed-author" ${open ? `role="button" tabindex="0" style="cursor:pointer" onclick="${open}"` : ''}>
-          <div class="post-avatar${photo ? ' has-photo' : ''}">${cup?.official ? `<span data-raw>${escapePostHtml(cup.icon)}</span>` : cup && !photo ? sportIcon(cup.sport) : avatarContent(name, photo)}</div>
-          <div><div style="font-size:11px;font-weight:900" ${cup && !cup.official ? 'data-raw' : ''}>${escapePostHtml(name)}</div><div style="font-size:8.5px;color:var(--muted);margin-top:2px">${cup?.official ? '' : cup ? '<span>🏆 Torneo</span> • ' : ''}<span>${escapePostHtml(formatPostTime(post.createdAt))}</span>${post.managed && post.author ? ` • <span data-raw>@${escapePostHtml(post.author.username)}</span>` : ''}</div>${placeHtml(post.place)}</div>
+          <div class="post-avatar${photo ? ' has-photo' : ''}">${cup && !photo ? sportIcon(cup.sport) : avatarContent(name, photo)}</div>
+          <div><div style="font-size:11px;font-weight:900" ${cup ? 'data-raw' : ''}>${escapePostHtml(name)}</div><div style="font-size:8.5px;color:var(--muted);margin-top:2px">${cup ? '<span>🏆 Torneo</span> • ' : ''}<span>${escapePostHtml(formatPostTime(post.createdAt))}</span>${post.managed && post.author ? ` • <span data-raw>@${escapePostHtml(post.author.username)}</span>` : ''}</div>${placeHtml(post.place)}</div>
         </div>`;
 }
 
@@ -4655,12 +4634,7 @@ document.addEventListener('scroll', event => {
 // Elenco di post, uguale nella Home, nei profili e nei tornei.
 // Con foto o video: nome dentro l'immagine, poi i pulsanti e il testo. Solo testo: nome, testo, pulsanti.
 function postsHtml(posts){
-  // I testi delle pagine ufficiali si traducono, quelli degli utenti restano come sono.
-  const body = post => {
-    const poster = post.tournament?.official && !post.attachments.length ? officialPoster(post) : null;
-    const text = poster ? poster.text : post.text;
-    return `${poster?.html || ''}${text ? `<div class="post-text" ${post.tournament?.official ? '' : 'data-raw'}>${linkedText(text)}</div>` : ''}${linkHtml(post.link)}`;
-  };
+  const body = post => `${post.text ? `<div class="post-text" data-raw>${linkedText(post.text)}</div>` : ''}${linkHtml(post.link)}`;
   return posts.map(post => `
     <article class="card post-feed-card feed-card" data-post="${post.id}" ${post.own ? 'data-own-post' : ''}>
       ${post.attachments.length ? `
@@ -4942,7 +4916,6 @@ function goTab(tab){
     if(homeFeed) homeFeed.style.display = 'block';
     scrollTopPage();
     refreshUserPosts();
-    refreshOfficial();
     refreshLives();
   } else if(tab === 'messages'){
     $('#bn-messages')?.classList.add('on');
@@ -4992,7 +4965,6 @@ renderConversations();
 <script src="sicurezza.js"></script>
 <script src="amici.js"></script>
 <script src="pagine.js"></script>
-<script src="ufficiali.js"></script>
 <script src="benvenuto.js"></script>
 <script src="negozio.js"></script>
 <script src="formazione.js"></script>
