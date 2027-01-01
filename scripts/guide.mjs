@@ -121,12 +121,44 @@ Leoni</textarea></label>
   return files;
 }
 
+// Home pubblica: la Home come un social per chi non ha ancora fatto l'accesso. Mostra solo contenuti nostri, mai utenti o numeri finti.
+const ORDER = ['regole-calcio-a-5', 'CALENDARIO', 'padel-americano', 'riscaldamento-prima-della-partita', 'regole-basket-3x3', 'organizzare-torneo-calcetto', 'torneo-pallavolo-amatoriale', 'foto-e-video-del-torneo', 'cricket-per-principianti', 'squadre-a-pari-punti'];
+const svg = (d, size = 22) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">${d}</svg>`;
+const ICON = {
+  like: svg('<path d="M12 20s-7-4.6-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.4-7 10-7 10z"/>', 20), comment: svg('<path d="M21 12a8 8 0 01-8 8H4l2-3a8 8 0 1115-5z"/>', 20), share: svg('<path d="M4 12v7a1 1 0 001 1h14a1 1 0 001-1v-7M12 15V4M8 8l4-4 4 4"/>', 20),
+  home: svg('<path d="M3 10.500L12 3l9 7.500V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/>'), chat: svg('<path d="M21 15a3 3 0 01-3 3H8l-5 3V6a3 3 0 013-3h12a3 3 0 013 3z"/>'), gym: svg('<path d="M7 6v12M17 6v12M3.500 9v6M20.500 9v6M7 12h10"/>'), cup: svg('<path d="M8 21h8M12 17v4M7 4h10v4a5 5 0 01-10 0zM7 6H3v2a4 4 0 004 4M17 6h4v2a4 4 0 01-4 4"/>'), me: svg('<circle cx="12" cy="8" r="4"/><path d="M4 20c1.800-4 5-6 8-6s6.200 2 8 6"/>')
+};
+export function publicHome(guides) {
+  const posts = [...guides.map(guide => ({ ...guide, href: `/guide/${guide.slug}/`, more: 'Leggi tutto' })),
+    { slug: 'CALENDARIO', topic: 'Tornei', icon: '📅', title: 'Crea il calendario del tuo torneo', description: 'Scrivi le squadre e ottieni turni, campi e orari. Poi lo stampi o lo copi.', href: '/guide/calendario/', more: 'Crea calendario' }];
+  const rank = post => { const i = ORDER.indexOf(post.slug); return i < 0 ? 99 : i; };
+  posts.sort((a, b) => rank(a) - rank(b));
+  const join = (label, icon, mode = 'register') => `<button type="button" onclick="leavePublicHome('${mode}')">${icon}<span>${label}</span></button>`;
+  return `<div id="publicHome" class="public-home">
+<header><img src="/icons/icona-64.png" alt="" width="36" height="36"><h1>STADIUM</h1><button type="button" class="btn-soft" onclick="leavePublicHome('login')">Accedi</button><button type="button" class="btn-gold" onclick="leavePublicHome('register')">Registrati</button></header>
+<div class="ph-feed">
+<button type="button" class="ph-write" onclick="leavePublicHome('register')"><span>+</span>A cosa giochi oggi?</button>
+${posts.map((post, i) => `<article class="ph-post" lang="it">
+<div class="ph-author"><img src="/icons/icona-64.png" alt="" width="36" height="36"><div><b data-raw>The Stadium</b><small>${post.topic}</small></div></div>
+<a class="ph-cover c${i % 5}" href="${post.href}" data-raw><span aria-hidden="true">${post.icon}</span><h2>${esc(post.title)}</h2></a>
+<p data-raw>${esc(post.description)}</p><a class="ph-more" href="${post.href}">${post.more}</a>
+<div class="ph-actions">${join('Mi piace', ICON.like)}${join('Commenta', ICON.comment)}<button type="button" onclick="sharePublicPost(this)" data-path="${post.href}">${ICON.share}<span>Condividi</span></button></div>
+</article>${i === 2 || i === 7 ? `\n<aside class="ph-ad" data-public-ad="${i === 2 ? 0 : 1}" aria-label="Pubblicità" hidden></aside>` : ''}`).join('\n')}
+<footer><a href="/chi-siamo/">Chi siamo</a><a href="/guide/">Guide</a><a href="/privacy.html">Privacy</a><a href="/termini.html">Termini</a></footer>
+</div>
+<nav aria-label="Navigazione principale"><button type="button" class="on" onclick="document.getElementById('publicHome').scrollTo({top:0,behavior:'smooth'})">${ICON.home}<span>Home</span></button>${join('Messaggi', ICON.chat)}${join('Allenamento', ICON.gym)}${join('Tornei', ICON.cup)}${join('Profilo', ICON.me)}</nav>
+</div>`;
+}
+
 export function writeGuides(target = 'dist') {
   const files = guidePages(readGuides(readFileSync('guide/testi.txt', 'utf8')), readFileSync('guide/calendario.js', 'utf8'));
   for (const [file, content] of Object.entries(files)) {
     mkdirSync(`${target}/${file}`.replace(/\/[^/]*$/, ''), { recursive: true });
     writeFileSync(`${target}/${file}`, content);
   }
+  const index = readFileSync(`${target}/index.html`, 'utf8');
+  if (!index.includes('<!-- HOME PUBBLICA -->')) throw new Error('Manca il segnaposto della Home pubblica in index.html');
+  writeFileSync(`${target}/index.html`, index.replace('<!-- HOME PUBBLICA -->', () => publicHome(readGuides(readFileSync('guide/testi.txt', 'utf8')))));
   copyFileSync('guide/stile.css', `${target}/guide/stile.css`);
   return Object.keys(files);
 }

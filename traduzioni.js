@@ -2,6 +2,10 @@
 // Le frasi mancanti restano in italiano. Il pannello degli amministratori è solo in italiano.
 (() => {
   const texts = `
+Leggi tutto|Read more|Leer todo|Ler tudo|Lire la suite|اقرأ المزيد
+A cosa giochi oggi?|What are you playing today?|¿A qué juegas hoy?|O que você vai jogar hoje?|Tu joues à quoi aujourd’hui ?|ماذا ستلعب اليوم؟
+Commenta|Comment|Comentar|Comentar|Commenter|تعليق
+‹ Torna alla Home|‹ Back to Home|‹ Volver al inicio|‹ Voltar ao início|‹ Retour à l’accueil|‹ العودة إلى الرئيسية
 Link utili|Useful links|Enlaces útiles|Links úteis|Liens utiles|روابط مفيدة
 Chi siamo|About us|Quiénes somos|Quem somos|Qui sommes-nous|من نحن
 Guide|Guides|Guías|Guias|Guides|أدلة
