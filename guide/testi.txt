@@ -325,3 +325,134 @@ Due minuti di corsa leggera, uno di mobilità e due di scatti progressivi. È me
 È la situazione più trascurata. Ogni dieci minuti alzati e fai un minuto di passi laterali e saltelli. Quando sai che stai per entrare, ripeti due o tre scatti a bordo campo.
 ## Quando fermarsi
 Un po’ di fatica è normale, il dolore no. Fermati se senti un dolore forte o improvviso, dolore al petto, capogiri o mancanza di respiro insolita, e chiedi subito aiuto. Questa guida contiene consigli generali: se hai problemi di salute, un infortunio recente o non ti alleni da molto tempo, parla prima con un medico.
+=== quanto-costa-un-torneo | Tornei | 💶
+Quanto costa organizzare un torneo di calcetto? Un esempio con tutti i conti
+Campo, arbitri, assicurazione e premi: come calcolare la quota per squadra senza rimetterci.
+La domanda arriva sempre troppo tardi: «Quanto facciamo pagare?». Molti scelgono una cifra tonda e sperano che basti. Meglio fare il contrario: prima le spese, poi la quota.
+## Un esempio completo
+I prezzi qui sotto sono **inventati** e servono solo per mostrare il calcolo. Cambiano molto da una città all’altra: sostituiscili con i tuoi preventivi. Immaginiamo otto squadre, 16 partite e 12 ore di campo in totale.
+| Spesa | Calcolo | Totale
+| Campo | 12 ore × 50 € | 600 €
+| Arbitri | 16 partite × 20 € | 320 €
+| Assicurazione | Preventivo unico | 100 €
+| Coppe e medaglie | Preventivo unico | 120 €
+| Acqua, ghiaccio e pronto soccorso | Stima | 40 €
+| Stampe e cartelli | Stima | 20 €
+| Imprevisti | 10% del totale | 120 €
+| **Totale** | | **1.320 €**
+Con otto squadre la quota è 1.320 ÷ 8 = **165 € a squadra**. Se ogni squadra ha otto giocatori, sono circa 21 € a testa.
+## E se due squadre si ritirano?
+È qui che si perdono i soldi. Con sei squadre le partite scendono a 10, quindi gli arbitri costano 200 € invece di 320. Ma se hai già prenotato 12 ore di campo, quelle le paghi lo stesso. Il totale diventa circa 1.190 €, cioè **198 € a squadra**. Se ne hai incassati 165, ti mancano 33 € per ognuna: quasi 200 € di tasca tua.
+Ci sono tre modi per proteggersi:
+- **Chiedi un acconto** al momento dell’iscrizione, e scrivi che non viene restituito dopo una certa data.
+- **Prenota il campo in due parti:** le ore sicure subito, le altre quando le squadre sono confermate.
+- **Tieni una squadra di riserva**, pronta a entrare anche all’ultimo momento.
+## Spese fisse e spese variabili
+Le spese **fisse** non cambiano con il numero di squadre: assicurazione, coppe, cartelli. Le spese **variabili** crescono con le partite: campo e arbitri. Più squadre hai, più le spese fisse si dividono. Ma ogni squadra in più porta anche altre partite, quindi la quota non scende quanto ti aspetti.
+## Dove risparmiare e dove no
+| Puoi risparmiare su | Non risparmiare su
+| Coppe molto grandi | Assicurazione
+| Magliette per tutti | Materiale di pronto soccorso
+| Finale per il terzo posto | Un arbitro almeno per semifinali e finale
+| Orari di punta | Tempo di pausa tra le partite
+## Sii trasparente
+Pubblica una tabella semplice con entrate e spese. Chi partecipa accetta più volentieri una quota quando vede dove vanno i soldi. Se alla fine avanza qualcosa, deciderlo insieme è il modo migliore per far tornare tutti: un rinfresco, un pallone nuovo, uno sconto sul prossimo torneo.
+## Prima di incassare
+Raccogliere quote o soldi dagli sponsor può avere conseguenze fiscali, soprattutto se organizzi tornei spesso. Se non è una semplice colletta tra amici, chiedi prima a un commercialista o a un ente di promozione sportiva.
+=== come-trovare-squadre | Tornei | 📣
+Come trovare squadre per il tuo torneo (e non perderle prima dell’inizio)
+Dove cercare, cosa scrivere nell’annuncio e come evitare i ritiri dell’ultimo momento.
+Un torneo senza squadre è solo un campo prenotato. La ricerca va iniziata presto: per un torneo di un giorno, quattro o sei settimane prima sono un buon anticipo.
+## Parti da chi conosci già
+Le prime due o tre squadre arrivano quasi sempre da amici, colleghi e compagni di allenamento. Non chiedere «Ti interessa?», perché tutti rispondono di sì. Chiedi: «Mi confermi la squadra entro venerdì?». Chi ha già le prime iscrizioni convince più facilmente gli altri.
+## Dove cercare le altre
+- **Il campo stesso:** il gestore conosce i gruppi che giocano ogni settimana. Chiedi di appendere una locandina e di mandare il messaggio ai clienti abituali.
+- **Luoghi di lavoro:** basta una persona entusiasta per azienda.
+- **Bar, palestre e negozi di sport** del quartiere.
+- **Università, oratori e associazioni** della zona.
+- **Chi ha già giocato** in un altro tuo torneo: è il contatto più prezioso.
+## Un annuncio che funziona
+Deve rispondere a sette domande: cosa, quando, dove, quante squadre, quanto costa, cosa è compreso ed entro quando iscriversi. Ecco un esempio da adattare:
+> **Torneo di calcio a 5 – sabato 15 maggio, dalle 14**
+> Campo Aurora, via Roma 10. 8 squadre, almeno 3 partite garantite.
+> Quota: 165 € a squadra, con campo, arbitri e assicurazione compresi.
+> Iscrizioni entro il 1 maggio con 50 € di acconto.
+> Posti rimasti: 3. Scrivi a Marco: [il tuo numero].
+Due dettagli contano più degli altri. **«Almeno 3 partite garantite»** convince chi teme di pagare per mezz’ora di gioco. **«Posti rimasti: 3»** aiuta a decidere, ma scrivilo solo se è vero.
+## Equilibrare le squadre
+Chiedi a ogni referente di descrivere la squadra con una sola parola: principianti, amatori o esperti. Usa le risposte per formare i gironi, mettendo le squadre più forti in gruppi diversi. Un 15-0 alla prima partita fa perdere la voglia a entrambe.
+## Singoli senza squadra
+Ci sono sempre persone che vorrebbero giocare ma non hanno una squadra. Raccogli i loro nomi in una lista: con sette o otto puoi creare una squadra mista, oppure darli a chi resta con un giocatore in meno.
+## Come evitare i ritiri
+| Quando | Cosa fare
+| All’iscrizione | Chiedi un acconto e un solo referente
+| Due settimane prima | Chiedi la lista dei giocatori
+| Una settimana prima | Manda calendario e regolamento
+| Il giorno prima | Manda orario, indirizzo e dove parcheggiare
+Ogni messaggio ha anche un secondo scopo: se qualcuno non risponde, te ne accorgi in tempo per chiamare la squadra di riserva.
+## Se le squadre non bastano
+Non annullare subito. Con quattro squadre puoi fare un girone e una finale; con cinque un tutti contro tutti da dieci partite. Accorcia l’orario, abbassa le spese e spiega a tutti la nuova formula. Un torneo piccolo ma riuscito porta più iscritti al successivo di uno grande e disorganizzato.
+=== regole-calcio-a-5 | Sport | 🥅
+Le regole del calcio a 5 spiegate facili (e le differenze con il calcetto tra amici)
+Falli, rimesse, portiere e cambi: cosa dicono le regole ufficiali e cosa puoi semplificare nel tuo torneo.
+Quasi tutti hanno giocato a calcetto, ma pochi conoscono le regole ufficiali del calcio a 5, chiamato anche **futsal**. Alcune sorprendono, e diverse sono utili anche in un torneo tra amici.
+## Le basi
+| Regola | Calcio a 5 ufficiale | Spesso nei tornei tra amici
+| Giocatori in campo | 5, portiere compreso | 5
+| Durata | 2 tempi da 20 minuti di gioco effettivo | 2 tempi da 15-25 minuti continuati
+| Cambi | Liberi e senza fermare il gioco | Liberi
+| Fuorigioco | Non c’è | Non c’è
+| Pallone | Misura 4, a rimbalzo ridotto | Quello del campo
+**Gioco effettivo** significa che il cronometro si ferma ogni volta che la palla esce. Per questo una partita ufficiale dura molto più di 40 minuti. In un torneo di un giorno conviene il tempo continuato.
+## La regola dei quattro secondi
+Rimesse, calci d’angolo e punizioni vanno battuti **entro quattro secondi** da quando il giocatore è pronto. Anche il portiere può tenere la palla nella propria metà campo solo per quattro secondi. È una regola perfetta contro chi perde tempo.
+## Rimessa laterale e rimessa dal fondo
+La rimessa laterale si batte **con i piedi**, con la palla ferma sulla linea o appena fuori. Non si può segnare direttamente. La rimessa dal fondo, invece, la fa il portiere **con le mani**.
+## I falli si sommano
+In ogni tempo si contano i falli di squadra che portano a una punizione diretta. Dal **sesto fallo** in poi, gli avversari tirano senza barriera, da 10 metri oppure dal punto del fallo se è più vicino alla porta. Chi fa tanti piccoli falli, quindi, prima o poi paga. Nell’intervallo il conto torna a zero.
+Il rigore normale, per un fallo in area, si tira da **6 metri**.
+## Espulsioni
+Chi viene espulso non rientra più. La sua squadra resta con un uomo in meno per **due minuti**, poi può inserire un altro giocatore. Se gli avversari, in superiorità numerica, segnano prima, di norma può rientrare subito.
+## Il portiere
+Dopo aver giocato la palla, il portiere non può riceverla di nuovo da un compagno **nella propria metà campo**, a meno che nel frattempo l’abbia toccata un avversario. Nella metà campo avversaria può invece giocare liberamente: è il «portiere di movimento», usato da chi sta perdendo.
+## Quali regole usare nel tuo torneo
+- **Tieni:** cambi liberi, niente fuorigioco, rimessa con i piedi e quattro secondi.
+- **Semplifica:** tempo continuato, con cronometro fermo solo negli ultimi due minuti della finale.
+- **Decidi prima:** conteggio dei falli sì o no. Senza un arbitro e una persona al tavolo è difficile tenerlo.
+- **Aggiungi:** niente scivolate sull’avversario. Nei tornei amatoriali evita molti infortuni.
+Le regole ufficiali vengono aggiornate nel tempo. Se organizzi gare con una federazione o un ente, usa sempre il regolamento in vigore.
+=== foto-e-video-del-torneo | Tornei | 📸
+Foto e video del torneo: consigli per il telefono e permessi da chiedere
+Come fare immagini belle senza attrezzatura e come pubblicarle rispettando chi si vede.
+Le foto sono ciò che resta di un torneo. Servono a ringraziare chi ha giocato, a far contenti gli sponsor e a trovare squadre per la prossima volta. Un telefono basta, se lo usi bene.
+## Otto consigli per il telefono
+- **Pulisci l’obiettivo.** Sembra banale, ma cambia tutto.
+- **Mettiti con il sole alle spalle** o di lato, mai davanti.
+- **Abbassati.** Le foto scattate all’altezza delle ginocchia rendono l’azione più grande.
+- **Avvicinati** invece di usare lo zoom, restando fuori dal campo e a distanza di sicurezza.
+- **Scatta a raffica** durante le azioni e tieni solo la foto migliore.
+- **Cerca le facce.** Un’esultanza vale più di dieci passaggi.
+- **Al chiuso** aumenta la luce toccando lo schermo sul soggetto, ed evita il flash: può dare fastidio a chi gioca.
+- **Per i video** tieni il telefono fermo e fai riprese di 5-10 secondi.
+## Le foto che non possono mancare
+| Momento | Cosa fotografare
+| Prima | Campo vuoto, coppe, squadre in posa
+| Durante | Un’azione per squadra, il pubblico, l’arbitro
+| Dopo | Abbracci, strette di mano, premiazione
+Fai la foto di gruppo di ogni squadra **prima** della sua prima partita. Dopo saranno stanchi, e chi perde spesso va via subito.
+## Chiedi il permesso, sempre prima
+Chi gioca non accetta automaticamente di finire su internet. Aggiungi una riga al modulo di iscrizione, separata dal resto, con una casella da spuntare:
+> ☐ Sono d’accordo che le foto e i video in cui compaio vengano pubblicati sulla pagina del torneo. Posso cambiare idea e chiederne la rimozione in qualsiasi momento.
+Chi non la spunta deve poter giocare lo stesso. Per riconoscerlo facilmente puoi usare un segno discreto, per esempio un elenco a portata di mano di chi fotografa.
+## Attenzione doppia con i minorenni
+Per ragazzi e bambini serve il consenso dei genitori, e le regole cambiano da Paese a Paese. In ogni caso:
+- non scrivere nome e cognome accanto alla foto;
+- non indicare scuola, indirizzo o orari di allenamento;
+- evita immagini negli spogliatoi, sempre;
+- preferisci foto di gruppo o da lontano;
+- se un genitore chiede di togliere una foto, toglila subito e senza discutere.
+## Musica e partite professionistiche
+Una canzone famosa sotto al video può farlo bloccare: usa musica libera o i suoni del campo. Non pubblicare riprese di partite professionistiche: di solito i diritti sono di altri.
+## Pubblicare bene
+Scegli 20 foto buone invece di 200 quasi uguali. Mettile in ordine, dalla prima partita alla premiazione, e pubblicale entro il giorno dopo. Scrivi una frase per ogni squadra: anche chi è arrivato ultimo condividerà la sua.
+Questa guida dà indicazioni generali e non sostituisce un parere legale. Per eventi grandi, o con molti minorenni, chiedi consiglio a un professionista.

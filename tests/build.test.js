@@ -84,7 +84,7 @@ test('pagine pubbliche: guide complete, link interni validi, calendario corretto
   const script = readFileSync('guide/calendario.js', 'utf8');
   const guides = readGuides(readFileSync('guide/testi.txt', 'utf8'));
   const files = guidePages(guides, script);
-  assert.ok(guides.length >= 11);
+  assert.ok(guides.length >= 15);
   const paths = new Set(['/', '/campi.html', '/privacy.html', '/termini.html', '/guide/stile.css', ...Object.keys(files).map(file => '/' + file.replace('index.html', ''))]);
   for (const [file, html] of Object.entries(files)) {
     for (const [, href] of html.matchAll(/href="(\/[^"#]*)"/g)) assert.ok(paths.has(href) || href.startsWith('/icons/'), `${file}: ${href}`);
