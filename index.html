@@ -1610,6 +1610,7 @@ body.in-messages{overflow:hidden}
 .captcha-box.open{padding:12px;border-radius:14px;background:var(--surface);box-shadow:0 0 0 100vmax rgba(0,0,0,.55)}
 /* Profili a tema */
 .official-head{display:flex;gap:14px;align-items:flex-start;margin:14px 0}.official-head .profile-avatar{flex-shrink:0;font-size:34px}
+.managed-profiles{margin-top:16px}.managed-profiles[hidden]{display:none}#managedList{display:flex;gap:8px;overflow-x:auto;padding:8px 0;scrollbar-width:thin}#managedList button{flex:0 0 auto;display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 14px 6px 8px;border:1px solid var(--border);border-radius:14px;background:var(--surface);color:var(--text);font-size:13px;font-weight:800}#managedList .search-result-avatar{width:32px;height:32px;font-size:17px}
 
 .official-poster{display:grid;justify-items:center;align-content:center;gap:12px;min-height:210px;margin:10px 0;padding:24px 18px;border-radius:18px;color:#fff;text-align:center;background:linear-gradient(135deg,#14532d,#3f8f4f)}
 .official-poster span{font-size:58px;line-height:1}.official-poster b{font-size:25px;line-height:1.2;overflow-wrap:anywhere;color:#fff}
@@ -1986,6 +1987,9 @@ body.in-messages{overflow:hidden}
           <div class="profile-row"><div class="profile-row-left"><span style="color:var(--live)">●</span>Grand Open</div><b class="profile-row-right">Semifinale</b></div>
         </div>
       </div>
+
+      <div id="managedProfiles" class="managed-profiles" hidden><b>Profili che gestisci</b><p class="cup-note">Aprine uno per pubblicare, cambiare foto o descrizione.</p><div id="managedList"></div></div>
+      <input id="officialPhoto" type="file" accept="image/*" hidden onchange="changeOfficialPhoto(event)">
 
       <div style="margin-top:16px">
         <div id="ownPages"></div>
@@ -4625,7 +4629,7 @@ function postSigner(post){
   const photo = (cup || post.author)?.avatarUrl;
   const open = cup?.official ? `openOfficial('${cup.id}')` : cup ? `openTournamentPage('${cup.id}')` : post.author ? `openPerson('${post.author.id}')` : '';
   return `<div class="post-feed-author" ${open ? `role="button" tabindex="0" style="cursor:pointer" onclick="${open}"` : ''}>
-          <div class="post-avatar${photo ? ' has-photo' : ''}">${cup?.official ? `<span data-raw>${escapePostHtml(cup.icon)}</span>` : cup && !photo ? sportIcon(cup.sport) : avatarContent(name, photo)}</div>
+          <div class="post-avatar${photo ? ' has-photo' : ''}">${cup?.official && !photo ? `<span data-raw>${escapePostHtml(cup.icon)}</span>` : cup && !photo ? sportIcon(cup.sport) : avatarContent(name, photo)}</div>
           <div><div style="font-size:11px;font-weight:900" ${cup && !cup.official ? 'data-raw' : ''}>${escapePostHtml(name)}</div><div style="font-size:8.5px;color:var(--muted);margin-top:2px">${cup?.official ? '' : cup ? '<span>🏆 Torneo</span> • ' : ''}<span>${escapePostHtml(formatPostTime(post.createdAt))}</span>${post.managed && post.author ? ` • <span data-raw>@${escapePostHtml(post.author.username)}</span>` : ''}</div>${placeHtml(post.place)}</div>
         </div>`;
 }

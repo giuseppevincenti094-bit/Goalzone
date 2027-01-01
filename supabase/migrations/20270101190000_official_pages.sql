@@ -6,7 +6,8 @@ create table public.official_pages (
   name text not null,
   icon text not null,
   sport text,
-  description text not null,
+  description text not null check (length(description) <= 200),
+  avatar_path text,
   position smallint not null,
   manager_id uuid references public.profiles (id) on delete set null
 );
@@ -35,6 +36,32 @@ as $$
 $$;
 revoke all on function public.manages_official(uuid) from public, anon;
 grant execute on function public.manages_official(uuid) to authenticated;
+
+-- Descrizione e foto del profilo: le cambia solo chi lo gestisce. La foto deve stare nella sua cartella.
+create function public.update_official_page(p_page uuid, p_description text)
+returns void language plpgsql security definer set search_path = ''
+as $$
+begin
+  if not public.manages_official(p_page) then raise exception 'Operazione non consentita' using errcode = '42501'; end if;
+  update public.official_pages set description = btrim(coalesce(p_description, '')) where id = p_page;
+end;
+$$;
+create function public.set_official_photo(p_page uuid, p_path text)
+returns void language plpgsql security definer set search_path = ''
+as $$
+begin
+  if not public.manages_official(p_page) or (p_path is not null and p_path not like (select auth.uid())::text || '/avatar/%') then
+    raise exception 'Operazione non consentita' using errcode = '42501';
+  end if;
+  update public.official_pages set avatar_path = p_path where id = p_page;
+end;
+$$;
+revoke all on function public.update_official_page(uuid, text) from public, anon;
+revoke all on function public.set_official_photo(uuid, text) from public, anon;
+grant execute on function public.update_official_page(uuid, text) to authenticated;
+grant execute on function public.set_official_photo(uuid, text) to authenticated;
+create policy "post-media: lettura foto dei profili a tema" on storage.objects for select to authenticated
+  using (bucket_id = 'post-media' and exists (select 1 from public.official_pages p where p.avatar_path = objects.name));
 
 alter table public.posts add column official_id uuid references public.official_pages (id) on delete cascade,
   add constraint posts_one_page check (tournament_id is null or official_id is null);
@@ -102,13 +129,13 @@ create policy "official_follows: creazione propria" on public.official_follows f
 create policy "official_follows: eliminazione propria" on public.official_follows for delete to authenticated using (user_id = (select auth.uid()));
 
 create function public.list_official_pages()
-returns table (id uuid, slug text, name text, icon text, sport text, description text, followers bigint, following boolean, manager text, managed boolean)
+returns table (id uuid, slug text, name text, icon text, sport text, description text, followers bigint, following boolean, manager text, managed boolean, avatar_path text)
 language sql stable security definer set search_path = ''
 as $$
   select p.id, p.slug, p.name, p.icon, p.sport, p.description,
     (select count(*) from public.official_follows f where f.page_id = p.id),
     exists (select 1 from public.official_follows f where f.page_id = p.id and f.user_id = (select auth.uid())),
-    (select m.username from public.profiles m where m.id = p.manager_id), public.manages_official(p.id)
+    (select m.username from public.profiles m where m.id = p.manager_id), public.manages_official(p.id), p.avatar_path
   from public.official_pages p order by p.position;
 $$;
 revoke all on function public.list_official_pages() from public, anon;

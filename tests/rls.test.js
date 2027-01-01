@@ -1296,6 +1296,15 @@ test('pagine ufficiali: pubblica solo l’amministratore, tutti vedono, seguono 
   const given = (await as(OTHER, 'select * from list_official_pages()')).rows;
   assert.deepEqual([given[0].manager, given[0].managed, given[1].manager, given[1].managed], ['curioso', true, null, false]);
   assert.equal((await as(USER, 'select * from list_official_pages()')).rows[0].managed, false);
+  await as(OTHER, 'select update_official_page($1, $2)', [page, ' Nuova descrizione ']);
+  await as(OTHER, 'select set_official_photo($1, $2)', [page, `${OTHER}/avatar/x.jpg`]);
+  await denied(as(OTHER, 'select set_official_photo($1, $2)', [page, `${USER}/avatar/x.jpg`]));
+  for(const user of [USER, null]){
+    await denied(as(user, 'select update_official_page($1, $2)', [page, 'x']));
+    await denied(as(user, 'select set_official_photo($1, null)', [page]));
+  }
+  const edited = (await as(USER, 'select * from list_official_pages()')).rows[0];
+  assert.deepEqual([edited.description, edited.avatar_path], ['Nuova descrizione', `${OTHER}/avatar/x.jpg`]);
   await db.query('update official_pages set manager_id = null');
   await denied(publish(OTHER, 7));
   await denied(as(null, 'select list_official_pages()'));

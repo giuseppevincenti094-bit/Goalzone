@@ -434,7 +434,7 @@ globalThis.createStadiumApi = function(client){
   const POST_COLUMNS = `id,text,page,place,link,created_at,author_id,
     author:profiles!posts_author_id_fkey${AUTHOR},
     tournament:tournaments(id,name,sport,avatar_path),
-    official:official_pages(id,name,icon,sport,position),
+    official:official_pages(id,name,icon,sport,position,avatar_path),
     attachments:post_attachments(path,type,name,position),
     likes:post_likes(user_id),
     comments:post_comments(id,text,created_at,author:profiles!post_comments_author_id_fkey${AUTHOR})`;
@@ -483,10 +483,10 @@ globalThis.createStadiumApi = function(client){
   }
 
   async function toPosts(rows, id){
-    const urls = await signPaths(rows.flatMap(post => [post.author?.avatar_path, post.tournament?.avatar_path, ...post.attachments.map(item => item.path)]));
+    const urls = await signPaths(rows.flatMap(post => [post.author?.avatar_path, post.tournament?.avatar_path, post.official?.avatar_path, ...post.attachments.map(item => item.path)]));
     return rows.map(post => ({
       id:post.id, text:post.text, page:post.page, place:post.place, link:post.link, createdAt:post.created_at, own:post.author_id === id,
-      author:withAvatar(post.author, urls), tournament:post.official ? {...post.official, official:true} : withAvatar(post.tournament, urls),
+      author:withAvatar(post.author, urls), tournament:post.official ? {...withAvatar(post.official, urls), official:true} : withAvatar(post.tournament, urls),
       likes:post.likes.length, liked:post.likes.some(like => like.user_id === id),
       attachments:post.attachments.map(item => ({
         type:item.type, name:item.name, path:item.path, url:urls[item.path] || ''
@@ -615,7 +615,12 @@ globalThis.createStadiumApi = function(client){
       'Torneo non salvato. Riprova.', {'42501':'I tornei possono essere creati solo da maggiorenni.'});
     return row.id;
   }
-  const listOfficialPages = async () => (await run(client.rpc('list_official_pages'), 'Impossibile caricare le pagine.')).map(row => ({...row, followers:Number(row.followers)}));
+  async function listOfficialPages(){
+    const rows = await run(client.rpc('list_official_pages'), 'Impossibile caricare i profili.');
+    const urls = await signPaths(rows.map(row => row.avatar_path));
+    return rows.map(row => ({...withAvatar(row, urls), followers:Number(row.followers)}));
+  }
+  const updateOfficialPage = (id, description) => run(client.rpc('update_official_page', {p_page:id, p_description:description}), 'Profilo non salvato. Riprova.');
   const setOfficialFollow = async (id, on) => on
     ? run(client.from('official_follows').insert({page_id:id}), FOLLOW_FAILED)
     : run(client.from('official_follows').delete().eq('page_id', id).eq('user_id', await currentUserId()), FOLLOW_FAILED);
@@ -631,10 +636,12 @@ globalThis.createStadiumApi = function(client){
     return people.map(person => withAvatar(person, urls));
   }
   // Sostituisce la foto del torneo; file null la toglie.
-  async function setTournamentPhoto(id, file, previousPath){
+  const setTournamentPhoto = (id, file, previousPath) => replacePhoto('set_tournament_photo', {p_tournament:id}, file, previousPath);
+  const setOfficialPhoto = (id, file, previousPath) => replacePhoto('set_official_photo', {p_page:id}, file, previousPath);
+  async function replacePhoto(command, target, file, previousPath){
     const path = file ? await uploadFile(`${await currentUserId()}/avatar`, file, 'Impossibile caricare la foto.') : null;
     try {
-      await run(client.rpc('set_tournament_photo', {p_tournament:id, p_path:path}), 'Impossibile salvare la foto.');
+      await run(client.rpc(command, {...target, p_path:path}), 'Impossibile salvare la foto.');
     } catch(error) {
       if(path) await removeFiles([path]);
       throw error;
@@ -753,7 +760,7 @@ globalThis.createStadiumApi = function(client){
     setTimeZone, cupsLeft, cupTotals, giveCup, listVenues, addVenue, deleteVenue,
     follow, unfollow, removeFollower, withdrawFollow, answerFollow, listFollowRequests, newPeople,
     countryRules, reportContent, listReports, resolveReport, listSuspended, liftSuspension, mySuspension,
-    listOfficialPages, setOfficialFollow,
+    listOfficialPages, setOfficialFollow, updateOfficialPage, setOfficialPhoto,
     listNotifications, readNotifications, recordVisit, isAdmin, setSponsorship, siteStats,
     sendShopRequest, myShopRequests, withdrawShopRequest, listShopRequests, closeShopRequest,
     signOutEverywhere, changePassword, changeEmail, deleteAccount, exportData, setMutedNotifications, listBlocked,

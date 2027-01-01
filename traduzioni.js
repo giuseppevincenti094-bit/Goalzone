@@ -2,6 +2,13 @@
 // Le frasi mancanti restano in italiano. Il pannello degli amministratori è solo in italiano.
 (() => {
   const texts = `
+Profili che gestisci|Profiles you manage|Perfiles que gestionas|Perfis que você administra|Profils que tu gères|الملفات التي تديرها
+Aprine uno per pubblicare, cambiare foto o descrizione.|Open one to post or change its photo or description.|Abre uno para publicar o cambiar la foto o la descripción.|Abra um para publicar ou mudar a foto ou a descrição.|Ouvre-en un pour publier ou changer la photo ou la description.|افتح أحدها للنشر أو لتغيير الصورة أو الوصف.
+✏️ Modifica descrizione|✏️ Edit description|✏️ Editar descripción|✏️ Editar descrição|✏️ Modifier la description|✏️ تعديل الوصف
+📷 Cambia foto|📷 Change photo|📷 Cambiar foto|📷 Mudar foto|📷 Changer la photo|📷 تغيير الصورة
+Descrizione aggiornata|Description updated|Descripción actualizada|Descrição atualizada|Description mise à jour|تم تحديث الوصف
+Impossibile caricare i profili.|Could not load the profiles.|No se pudieron cargar los perfiles.|Não foi possível carregar os perfis.|Impossible de charger les profils.|تعذر تحميل الملفات.
+Profilo non salvato. Riprova.|Profile not saved. Try again.|Perfil no guardado. Inténtalo de nuevo.|Perfil não salvo. Tente novamente.|Profil non enregistré. Réessaie.|لم يتم حفظ الملف. حاول مرة أخرى.
 Pubblicità|Advertisement|Publicidad|Publicidade|Publicité|إعلان
 Scrivici|Write to us|Escríbenos|Escreva para nós|Écris-nous|راسلنا
 Leggi tutto|Read more|Leer todo|Ler tudo|Lire la suite|اقرأ المزيد
