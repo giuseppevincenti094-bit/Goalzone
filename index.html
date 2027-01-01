@@ -1592,6 +1592,8 @@ body.in-messages{overflow:hidden}
 .shop-box small{color:var(--muted);font-size:12px}.shop-icon{font-size:30px}
 .shop-box.first{border-color:var(--gold);background:var(--gold-soft);cursor:pointer}.shop-box.empty{border-style:dashed}.shop-box.empty .shop-icon{opacity:.45}
 #shopContent input,#shopContent textarea{font-weight:400}
+.signup-guides{display:grid;gap:4px;margin-top:18px}.signup-guides a{display:inline-flex;align-items:center;min-height:40px;color:inherit;font-size:14px;font-weight:800;text-underline-offset:4px}
+.training-box ol{margin:12px 0;padding-inline-start:22px;line-height:1.6;font-size:14px}.training-box li{margin-bottom:6px}.training-box .btn-gold{display:flex;justify-content:center;margin-top:12px;text-decoration:none}
 .work-box{padding:34px 18px;text-align:center;font-size:18px}
 /* Controllo anti-robot */
 .captcha-box{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:400}
@@ -1678,6 +1680,7 @@ body.in-messages{overflow:hidden}
       </div>
       <p>THE WORLD PLAYS HERE.</p>
       <p>Entra nella community sportiva mondiale: segue atleti, partecipa ai tornei e condividi i tuoi risultati.</p>
+      <nav class="signup-guides" aria-label="Guide gratuite"><a href="/guide/">📖 Guide gratuite per i tornei</a><a href="/guide/calendario/">📅 Crea il calendario di un torneo</a><a href="/chi-siamo/">Chi siamo e contatti</a></nav>
     </aside>
     <main class="signup-form">
       <div class="language-selector">
@@ -2265,7 +2268,10 @@ body.in-messages{overflow:hidden}
 <div id="trainingModal" class="modal full">
   <div class="card" role="dialog" aria-modal="true" aria-labelledby="trainingTitle">
     <div class="sec-head"><button class="btn-soft" onclick="closeTraining()">‹ Indietro</button><b id="trainingTitle" style="font-size:17px">Il tuo allenamento</b></div>
-    <div class="card feed-card work-box"><span class="welcome-icon" aria-hidden="true">🏋️</span><b>Pagina in fase di lavorazione</b><p class="cup-note">Stiamo preparando questa sezione. Torna presto!</p></div>
+    <div class="card feed-card training-box"><b>Prima della partita: 15 minuti di riscaldamento</b>
+      <ol><li>4 minuti: corsa leggera e passi laterali.</li><li>4 minuti: movimenti di caviglie, anche e spalle.</li><li>3 minuti: mezzi squat, affondi ed equilibrio.</li><li>4 minuti: scatti brevi e gesti con la palla.</li></ol>
+      <p class="cup-note">Se senti dolore, fermati. Se hai problemi di salute, parla prima con un medico.</p>
+      <a class="btn-gold" href="/guide/riscaldamento-prima-della-partita/" target="_blank" rel="noopener">Leggi la guida completa</a></div>
   </div>
 </div>
 

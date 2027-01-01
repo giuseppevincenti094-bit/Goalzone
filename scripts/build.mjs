@@ -3,6 +3,7 @@
 // Preview e Production possono usare progetti Supabase diversi.
 import { createHash } from 'node:crypto';
 import { copyFileSync, cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { writeGuides } from './guide.mjs';
 
 // Chiave pubblica del controllo anti-robot di thestadium.live (Cloudflare Turnstile). La chiave segreta sta solo in Supabase.
 export const TURNSTILE_SITE_KEY = '0x4AAAAAAHJT3wFzITt4FzRX';
@@ -60,6 +61,7 @@ if (import.meta.main ?? process.argv[1]?.endsWith('build.mjs')) {
   for (const file of ['index.html', 'supabase-api.js', 'verifica.js', 'supabase-config.js', 'campi.html', 'prova-antirobot.html', 'tornei.js', 'dirette.js', 'coppe.js', 'emoji.js', 'fotocamera.js', 'impostazioni.js', 'formazione.js', 'paesi.js', 'i18n.js', 'traduzioni.js', 'sicurezza.js', 'amici.js', 'pagine.js', 'benvenuto.js', 'negozio.js', 'legale.js', 'app.js', 'schermo.js', 'sw.js', 'manifest.webmanifest', ...legal]) copyFileSync(file, `dist/${file}`);
   cpSync('icons', 'dist/icons', { recursive: true });
   cpSync('fonts', 'dist/fonts', { recursive: true });
+  writeGuides('dist');
   try {
     const response = await fetch(LIBRARY.url);
     if (!response.ok) throw new Error(`Libreria di Supabase non scaricata (${response.status}).`);

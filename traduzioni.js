@@ -2,6 +2,17 @@
 // Le frasi mancanti restano in italiano. Il pannello degli amministratori è solo in italiano.
 (() => {
   const texts = `
+Guide gratuite|Free guides|Guías gratuitas|Guias gratuitos|Guides gratuits|أدلة مجانية
+Guide gratuite per i tornei|Free tournament guides (in Italian)|Guías gratis para torneos (en italiano)|Guias grátis para torneios (em italiano)|Guides gratuits pour les tournois (en italien)|أدلة مجانية للبطولات (بالإيطالية)
+Crea il calendario di un torneo|Create a tournament schedule (in Italian)|Crea el calendario de un torneo (en italiano)|Crie o calendário de um torneio (em italiano)|Crée le calendrier d’un tournoi (en italien)|أنشئ جدول بطولة (بالإيطالية)
+Chi siamo e contatti|About us and contacts|Quiénes somos y contacto|Quem somos e contato|Qui sommes-nous et contact|من نحن وكيف تتواصل معنا
+Prima della partita: 15 minuti di riscaldamento|Before the match: a 15-minute warm-up|Antes del partido: 15 minutos de calentamiento|Antes do jogo: 15 minutos de aquecimento|Avant le match : 15 minutes d’échauffement|قبل المباراة: 15 دقيقة من الإحماء
+4 minuti: corsa leggera e passi laterali.|4 minutes: light running and side steps.|4 minutos: carrera suave y pasos laterales.|4 minutos: corrida leve e passos laterais.|4 minutes : course légère et pas chassés.|4 دقائق: جري خفيف وخطوات جانبية.
+4 minuti: movimenti di caviglie, anche e spalle.|4 minutes: ankle, hip and shoulder movements.|4 minutos: movimientos de tobillos, caderas y hombros.|4 minutos: movimentos de tornozelos, quadris e ombros.|4 minutes : mouvements des chevilles, des hanches et des épaules.|4 دقائق: حركات للكاحلين والوركين والكتفين.
+3 minuti: mezzi squat, affondi ed equilibrio.|3 minutes: half squats, lunges and balance.|3 minutos: medias sentadillas, zancadas y equilibrio.|3 minutos: meio agachamento, avanços e equilíbrio.|3 minutes : demi-squats, fentes et équilibre.|3 دقائق: نصف قرفصاء واندفاعات وتوازن.
+4 minuti: scatti brevi e gesti con la palla.|4 minutes: short sprints and ball drills.|4 minutos: sprints cortos y gestos con el balón.|4 minutos: piques curtos e gestos com a bola.|4 minutes : courts sprints et gestes avec le ballon.|4 دقائق: انطلاقات قصيرة وحركات بالكرة.
+Se senti dolore, fermati. Se hai problemi di salute, parla prima con un medico.|If you feel pain, stop. If you have health problems, talk to a doctor first.|Si sientes dolor, para. Si tienes problemas de salud, habla antes con un médico.|Se sentir dor, pare. Se tiver problemas de saúde, fale antes com um médico.|Si tu as mal, arrête-toi. En cas de problème de santé, parle d’abord à un médecin.|إذا شعرت بألم فتوقف. إذا كانت لديك مشكلات صحية فتحدث أولًا مع طبيب.
+Leggi la guida completa|Read the full guide (in Italian)|Lee la guía completa (en italiano)|Leia o guia completo (em italiano)|Lire le guide complet (en italien)|اقرأ الدليل الكامل (بالإيطالية)
 Foto e video|Photos and videos|Fotos y vídeos|Fotos e vídeos|Photos et vidéos|الصور والفيديو
 Leggi, accetta e firma|Read, accept and sign|Lee, acepta y firma|Leia, aceite e assine|Lis, accepte et signe|اقرأ ووافق ووقّع
 Apri i documenti, spunta le tre caselle e firma con il tuo nome.|Open the documents, tick the three boxes and sign with your name.|Abre los documentos, marca las tres casillas y firma con tu nombre.|Abra os documentos, marque as três caixas e assine com seu nome.|Ouvre les documents, coche les trois cases et signe avec ton nom.|افتح المستندات، وحدد المربعات الثلاثة، ووقّع باسمك.

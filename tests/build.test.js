@@ -78,3 +78,28 @@ test('la versione dei documenti firmata all’iscrizione è la data di termini e
   const date = new Date(Date.UTC(year, month - 1, day)).toLocaleDateString('it-IT', {day:'numeric', month:'long', year:'numeric', timeZone:'UTC'});
   for (const page of ['termini.html', 'privacy.html']) assert.ok(readFileSync(page, 'utf8').includes(date), page);
 });
+
+test('pagine pubbliche: guide complete, link interni validi, calendario corretto', async () => {
+  const { guidePages, readGuides } = await import('../scripts/guide.mjs');
+  const script = readFileSync('guide/calendario.js', 'utf8');
+  const guides = readGuides(readFileSync('guide/testi.txt', 'utf8'));
+  const files = guidePages(guides, script);
+  assert.ok(guides.length >= 11);
+  const paths = new Set(['/', '/campi.html', '/privacy.html', '/termini.html', '/guide/stile.css', ...Object.keys(files).map(file => '/' + file.replace('index.html', ''))]);
+  for (const [file, html] of Object.entries(files)) {
+    for (const [, href] of html.matchAll(/href="(\/[^"#]*)"/g)) assert.ok(paths.has(href) || href.startsWith('/icons/'), `${file}: ${href}`);
+    if (file.endsWith('.html')) { assert.equal(html.match(/<h1/g).length, 1, file); assert.ok(!/\*\*|^## /m.test(html), file); }
+  }
+  for (const guide of guides) assert.ok(guide.body.join(' ').split(/\s+/).length > 380 && guide.description.length < 170, guide.slug);
+  const roundRobin = new Function(script + ';return roundRobin;')();
+  for (let n = 3; n <= 20; n++) {
+    const teams = Array.from({ length: n }, (_, i) => 'S' + i), rounds = roundRobin(teams, false), met = new Set();
+    assert.equal(rounds.length, n % 2 ? n : n - 1);
+    for (const { matches, rest } of rounds) {
+      assert.deepEqual([...matches.flat(), ...(rest ? [rest] : [])].sort(), [...teams].sort());
+      for (const pair of matches) met.add([...pair].sort().join());
+    }
+    assert.equal(met.size, n * (n - 1) / 2);
+    assert.equal(roundRobin(teams, true).length, rounds.length * 2);
+  }
+});

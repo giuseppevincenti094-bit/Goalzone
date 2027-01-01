@@ -1,0 +1,327 @@
+=== organizzare-torneo-calcetto | Tornei | ⚽
+Come organizzare un torneo di calcetto: la guida passo per passo
+Dal campo alle premiazioni: tutto quello che serve per un torneo di calcio a 5 fatto bene, anche se è la prima volta.
+Organizzare un torneo di calcetto sembra facile: un campo, qualche squadra e una coppa. I problemi arrivano dopo, quando due squadre giocano alla stessa ora, qualcuno si ritira e nessuno sa chi passa il turno. Con un po’ di preparazione si evitano quasi tutti.
+## 1. Parti dal campo, non dalle squadre
+Il campo decide quante partite puoi giocare, quindi decide anche quante squadre puoi accettare. Prima di aprire le iscrizioni chiedi al gestore:
+- quante ore hai a disposizione e in quali giorni;
+- se spogliatoi, luci e palloni sono compresi nel prezzo;
+- cosa succede in caso di pioggia;
+- quale assicurazione copre chi gioca e chi guarda.
+Fatti confermare tutto per iscritto, anche con un semplice messaggio.
+## 2. Scegli quante squadre invitare
+Per il primo torneo otto squadre sono un buon numero. Con due gironi da quattro giochi 12 partite, poi due semifinali, la finale e la finale per il terzo posto: in tutto 16. Ogni squadra gioca almeno tre volte, quindi nessuno torna a casa dopo mezz’ora.
+## 3. Calcola le spese prima di decidere la quota
+| Voce | Cosa controllare
+| Campo | Prezzo all’ora per tutte le ore, riscaldamento compreso
+| Arbitri | Costo per partita e chi li trova
+| Assicurazione | Chi la fa e che cosa copre
+| Premi | Coppe, medaglie o materiale sportivo
+| Imprevisti | Tieni da parte circa il 10% del totale
+Somma le spese e dividile per il numero minimo di squadre, non per quello che speri di avere. Se aspetti otto squadre ma potresti fermarti a sei, fai i conti su sei.
+## 4. Scrivi le regole e mandale a tutti
+Bastano una o due pagine: durata delle partite, numero di giocatori, cambi, cartellini, ritardi e criteri in caso di parità. Mandale prima delle iscrizioni. Una regola comunicata a torneo iniziato sembra sempre fatta contro qualcuno.
+## 5. Chiudi le iscrizioni una settimana prima
+Ti serve tempo per fare i gironi e il calendario. Chiedi a ogni squadra un solo referente, con un numero di telefono: tutte le comunicazioni passano da lui. Tieni anche una squadra di riserva, pronta a entrare se qualcuno rinuncia.
+## 6. Il giorno del torneo
+- Arriva almeno un’ora prima.
+- Appendi il calendario in un posto visibile.
+- Dai a una sola persona il compito di segnare i risultati.
+- Tieni acqua, ghiaccio e una cassetta di pronto soccorso vicino al campo, e sappi dove si trova il defibrillatore.
+- Lascia cinque minuti tra una partita e l’altra: i ritardi si sommano.
+## 7. Dopo la finale
+Pubblica classifica, risultati e foto entro il giorno dopo, quando tutti ne parlano ancora. Poi chiedi ai referenti una cosa che ha funzionato e una da cambiare. È il modo più semplice per avere le stesse squadre anche la prossima volta.
+## L’errore più comune
+Fare un programma troppo stretto. Se pensi che una partita occupi il campo per 30 minuti, mettine in calendario 40. Un torneo che finisce in anticipo lascia tutti contenti; uno che finisce a mezzanotte no.
+=== girone-o-eliminazione | Tornei | 🏆
+Girone o eliminazione diretta? Come scegliere la formula del torneo
+Quante partite si giocano con ogni formula, con una tabella pronta per 6, 8, 12 e 16 squadre.
+La formula cambia tutto: il numero di partite, il costo del campo e quanto si diverte chi perde subito. Le possibilità principali sono tre.
+## Girone all’italiana
+Tutti giocano contro tutti. È la formula più giusta, perché una giornata storta non ti elimina. Il numero di partite si calcola così: **squadre × (squadre − 1) ÷ 2**. Con 6 squadre sono 6 × 5 ÷ 2 = 15 partite. Il difetto è che cresce in fretta: con 16 squadre diventano 120.
+## Eliminazione diretta
+Chi perde esce. Le partite sono sempre **una in meno delle squadre**: con 8 squadre ne servono 7, più una se vuoi la finale per il terzo posto. È veloce ed emozionante, ma metà delle squadre gioca una volta sola. Funziona bene con 4, 8, 16 o 32 squadre; con altri numeri qualcuno deve saltare il primo turno.
+## Gironi e poi fase finale
+È la via di mezzo, ed è la scelta più comune nei tornei amatoriali. Prima i gironi, così tutti giocano almeno due o tre partite, poi semifinali e finale.
+## Quante partite servono
+| Squadre | Tutti contro tutti | Eliminazione diretta | Gironi e fase finale
+| 6 | 15 | 5 | 9 (2 gironi da 3, semifinali e finale)
+| 8 | 28 | 7 | 15 (2 gironi da 4, semifinali e finale)
+| 12 | 66 | 11 | 25 (3 gironi da 4, quarti, semifinali e finale)
+| 16 | 120 | 15 | 31 (4 gironi da 4, quarti, semifinali e finale)
+Aggiungi una partita se giochi anche la finale per il terzo posto.
+Con 12 squadre e tre gironi ai quarti passano le prime due di ogni girone e le due migliori terze: scrivilo nel regolamento, perché è il punto che crea più domande.
+## Come decidere in un minuto
+- **Hai un solo giorno?** Gironi piccoli e fase finale.
+- **Hai più settimane?** Tutti contro tutti, una o due partite a settimana.
+- **Hai pochissime ore?** Eliminazione diretta, magari con un torneo di consolazione per chi perde subito.
+- **Ci sono bambini o principianti?** Evita l’eliminazione diretta: devono giocare, non guardare.
+## E se le squadre sono dispari?
+In un girone con un numero dispari di squadre, a ogni turno una riposa. Con 5 squadre servono 5 turni da due partite, e ognuna riposa una volta. Non è un problema, basta dirlo prima.
+## Il torneo di consolazione
+Se scegli l’eliminazione diretta, fai continuare chi perde al primo turno in un secondo tabellone. Servono poche partite in più, e chi ha pagato l’iscrizione gioca almeno due volte.
+=== regolamento-torneo | Tornei | 📋
+Il regolamento di un torneo amatoriale: cosa scrivere, con un esempio
+Le dieci cose da decidere prima di iniziare e un modello breve da copiare e adattare.
+Un buon regolamento non deve essere lungo. Deve rispondere alle domande che qualcuno farà di sicuro, di solito nel momento peggiore: con il risultato in parità e l’arbitro circondato.
+## Le dieci cose da decidere
+- **Chi può giocare:** età, tesserati, squadre miste.
+- **La rosa:** numero minimo e massimo di giocatori e fino a quando si può aggiungere qualcuno.
+- **La durata** delle partite e dell’intervallo.
+- **I cambi:** liberi o limitati.
+- **I punti:** per vittoria, pareggio e sconfitta.
+- **La parità in classifica:** i criteri, in ordine.
+- **La parità nella fase finale:** supplementari, rigori o altro.
+- **I ritardi:** dopo quanti minuti si perde la partita, e con quale risultato.
+- **Le sanzioni:** cosa succede con un’espulsione.
+- **I reclami:** chi decide, entro quando e come.
+## Un modello breve da adattare
+Questo esempio è pensato per un torneo di calcio a 5 tra amici. Cambia i numeri secondo le tue esigenze.
+> **Partecipazione.** Ogni squadra iscrive da 5 a 10 giocatori maggiorenni. La lista si chiude prima della prima partita. Nessuno può giocare in due squadre.
+> **Partite.** Due tempi da 15 minuti, con 5 minuti di intervallo. I cambi sono liberi.
+> **Ritardi.** La squadra che non è pronta entro 10 minuti dall’orario perde la partita 3-0.
+> **Punti.** Vittoria 3 punti, pareggio 1, sconfitta 0.
+> **Parità.** Contano nell’ordine: scontro diretto, differenza reti, reti segnate, sorteggio.
+> **Fase finale.** In caso di parità si tirano tre rigori per squadra, poi a oltranza.
+> **Espulsioni.** Chi viene espulso salta la partita successiva. Per gesti violenti è escluso dal torneo.
+> **Reclami.** Il referente li presenta entro 15 minuti dalla fine della partita. Decide l’organizzatore, e la decisione è definitiva.
+## Soldi, premi e rinunce
+Scrivi quanto costa iscriversi, che cosa comprende la quota e se viene restituita a chi rinuncia. Se ci sono premi, indica quali sono e come verranno divisi. Per premi in denaro o di valore informati prima sulle regole del tuo Paese: possono esserci obblighi da rispettare.
+## Salute e sicurezza
+Chiarisci chi si occupa dell’assicurazione e quali certificati medici servono. Le regole cambiano in base al Paese, all’età e al tipo di attività: chiedi al gestore del campo o a un ente di promozione sportiva della tua zona.
+## Come farlo leggere davvero
+Mandalo a tutti i referenti insieme al modulo di iscrizione e chiedi una risposta con scritto «letto e accettato». Il giorno del torneo tienine una copia stampata vicino al campo. Quando nasce una discussione, leggere la regola insieme chiude la questione molto prima di una lite.
+=== squadre-a-pari-punti | Tornei | 🔢
+Due squadre a pari punti: chi passa? I criteri spiegati con un esempio
+Scontro diretto o differenza reti: lo stesso girone può avere due vincitori diversi. Ecco perché va deciso prima.
+Ultima partita del girone, due squadre a pari punti e tutti che guardano te. Se il criterio non è scritto, qualunque scelta sembrerà un favore a qualcuno.
+## Un girone, due vincitori possibili
+Immagina quattro squadre con questi risultati, e 3 punti per la vittoria e 1 per il pareggio:
+| Partita | Risultato
+| Aquile – Lupi | 1-0
+| Aquile – Falchi | 0-2
+| Aquile – Tigri | 3-1
+| Lupi – Falchi | 2-1
+| Lupi – Tigri | 2-0
+| Falchi – Tigri | 0-0
+La classifica diventa questa:
+| Squadra | Punti | Reti fatte | Reti subite | Differenza
+| Aquile | 6 | 4 | 3 | +1
+| Lupi | 6 | 4 | 2 | +2
+| Falchi | 4 | 3 | 2 | +1
+| Tigri | 1 | 1 | 5 | −4
+Aquile e Lupi hanno 6 punti. Se conta prima lo **scontro diretto**, vincono le Aquile, che hanno battuto i Lupi 1-0. Se conta prima la **differenza reti**, vincono i Lupi, con +2 contro +1. Stessi risultati, vincitori diversi: per questo l’ordine dei criteri va scritto prima.
+## Quale criterio scegliere
+- **Scontro diretto:** è facile da capire e premia chi ha vinto sul campo.
+- **Differenza reti:** tiene conto di tutto il girone, ma può spingere una squadra forte a segnare dieci gol a una debole.
+- **Reti segnate:** premia chi attacca, ed è utile come terzo criterio.
+- **Classifica del fair play:** meno cartellini, più in alto. Bella idea nei tornei tra amici.
+- **Sorteggio:** solo se tutto il resto è uguale.
+## Attenzione a tre squadre a pari punti
+Con tre squadre lo scontro diretto può non bastare: A batte B, B batte C e C batte A. In questo caso si fa una **classifica a tre**, contando solo le partite tra loro: prima i punti, poi la differenza reti in quelle partite. Se sono ancora pari, si passa al criterio successivo su tutto il girone.
+## Limitare le goleade
+Se scegli la differenza reti, puoi mettere un tetto: per la classifica contano al massimo 5 gol di scarto. Una partita finita 12-0 vale come un 5-0. Le squadre più deboli ti ringrazieranno.
+## Una frase pronta per il regolamento
+> In caso di parità contano, nell’ordine: punti negli scontri diretti, differenza reti negli scontri diretti, differenza reti generale, reti segnate, minor numero di cartellini, sorteggio.
+=== quante-ore-di-campo | Tornei | ⏱️
+Quante ore di campo servono per un torneo? Il calcolo in tre passaggi
+Una formula semplice per non prenotare troppo poco, e un esempio completo con otto squadre.
+Il campo è quasi sempre la spesa più alta. Prenotare troppe ore costa, prenotarne poche rovina la finale. Per fortuna il calcolo è semplice.
+## Passaggio 1: quanto dura davvero una partita
+Non contare solo il gioco. Somma anche intervallo, cambio squadre e piccoli ritardi.
+| Parte | Minuti
+| Due tempi da 15 minuti | 30
+| Intervallo | 5
+| Cambio squadre e riscaldamento veloce | 5
+| **Totale sul campo** | **40**
+## Passaggio 2: quante partite giochi
+Con 8 squadre in due gironi da quattro hai 12 partite di girone, due semifinali, la finale per il terzo posto e la finale: 16 partite.
+## Passaggio 3: la formula
+> **Ore di campo = partite × minuti per partita ÷ 60**
+Nel nostro esempio 16 × 40 ÷ 60 fa circa 10 ore e 40 minuti. Con un solo campo è una giornata pesante; con due campi scendi a circa 5 ore e 20.
+## Aggiungi sempre un margine
+Metti in conto un 10-15% in più per infortuni, discussioni e premiazione. Da 10 ore e 40 passi a circa 12 ore totali, cioè 6 ore su due campi.
+## Attenzione al riposo
+Il calcolo dice quante ore servono, non se le squadre riescono a riposare. Controlla che nessuna giochi due partite di fila e lascia almeno una partita di pausa tra un impegno e l’altro. In semifinale e in finale il riposo deve essere simile per entrambe le squadre.
+## Come risparmiare ore
+- **Accorcia i tempi dei gironi** e lasciali più lunghi solo in finale.
+- **Usa il tempo continuato**, con il cronometro che si ferma solo per gli infortuni.
+- **Salta la finale per il terzo posto** e sostituiscila con i rigori.
+- **Dividi il torneo in due serate**: spesso di sera i campi si riempiono, ma a metà pomeriggio possono costare meno.
+- **Chiedi un prezzo a pacchetto:** un gestore che affitta sei ore di fila può farti uno sconto.
+## Se il tempo finisce prima del torneo
+Decidi in anticipo cosa tagliare. Di solito si accorciano le semifinali e si salta la finale per il terzo posto. Scrivilo nel regolamento: «In caso di ritardo l’organizzatore può ridurre la durata delle partite, in modo uguale per tutte le gare dello stesso turno».
+Quando hai i numeri, puoi usare il nostro [creatore di calendari](/guide/calendario/): inserisci le squadre, i campi e la durata, e ti dà turni e orari.
+=== regole-basket-3x3 | Sport | 🏀
+Basket 3x3: le regole spiegate in modo semplice
+Punti, tempo, cambio di possesso e falli: quello che cambia rispetto al basket classico e come organizzare un torneo.
+Nel 3x3 si gioca con tre giocatori per squadra su metà campo e un solo canestro. Sembra la partitella del campetto, ma ha regole ufficiali sue ed è anche uno sport olimpico.
+## Le regole di base
+| Cosa | Basket 3x3 | Basket 5 contro 5
+| Giocatori in campo | 3, più 1 riserva | 5, più le riserve
+| Durata | 10 minuti | 4 quarti da 10 minuti
+| Vittoria anticipata | Sì, a 21 punti | No
+| Tempo per tirare | 12 secondi | 24 secondi
+| Canestro da dentro l’arco | 1 punto | 2 punti
+| Canestro da fuori | 2 punti | 3 punti
+| Tiro libero | 1 punto | 1 punto
+Vince chi arriva per primo a 21 punti oppure chi è avanti dopo 10 minuti. Se il tempo finisce in parità si va al supplementare: vince la prima squadra che segna due punti.
+## Cosa succede dopo un canestro
+Il gioco non si ferma. Chi ha subito il canestro prende la palla sotto, senza rimessa dal fondo, e deve portarla fuori dall’arco con un passaggio o un palleggio prima di poter tirare. Lo stesso vale dopo un rimbalzo difensivo o una palla rubata. È la regola che i principianti dimenticano più spesso.
+## I falli
+Si contano i falli di squadra. Dal settimo al nono, chi subisce il fallo tira due liberi. Dal decimo in poi tira due liberi e tiene anche la palla. Per questo conviene non sprecare falli all’inizio.
+## Perché è bello da organizzare
+- Basta **metà campo**: su un campo intero si giocano due partite insieme.
+- Servono solo **quattro persone** per fare una squadra.
+- Le partite durano circa 15-20 minuti, con le pause.
+- In un pomeriggio giocano facilmente 12 squadre.
+## Un torneo in un pomeriggio
+Con 12 squadre, quattro gironi da tre e due mezzi campi giochi 12 partite di girone. Poi passa la prima di ogni girone: due semifinali e una finale, in tutto 15 partite. Con 20 minuti a partita sono circa due ore e mezza su due mezzi campi.
+## Consigli per chi inizia
+- Usate il fischio solo quando serve: nei tornei tra amici spesso i falli si chiamano da soli.
+- Tenete un cronometro visibile, perché 10 minuti volano.
+- Segnate i punti ad alta voce dopo ogni canestro: evita metà delle discussioni.
+- Portate più palloni. Quello ufficiale del 3x3 ha la misura 6 ma il peso di un 7; per giocare tra amici va bene quello che avete.
+=== torneo-pallavolo-amatoriale | Sport | 🏐
+Torneo di pallavolo amatoriale: formula, tempi e squadre miste
+Come adattare le regole della pallavolo a un torneo di un giorno, in palestra, sull’erba o sulla sabbia.
+Una partita di pallavolo non ha una durata fissa: finisce quando una squadra vince i set. Per chi organizza è il problema principale, ma si risolve con una formula adatta.
+## Le regole classiche in breve
+In palestra si gioca in sei, su un campo di 18 metri per 9. Un set si vince a 25 punti con almeno due di vantaggio. Chi vince tre set vince la partita, e l’eventuale quinto set arriva a 15. Ogni squadra può toccare la palla al massimo tre volte prima di mandarla di là, e il tocco del muro non si conta.
+## Perché non puoi usarle in un torneo di un giorno
+Una partita al meglio dei cinque set può durare da poco più di un’ora a oltre due ore. Con otto squadre non finiresti mai. Le soluzioni sono due.
+| Formula | Come funziona | Quando usarla
+| Set fissi | Si giocano sempre 2 set a 21 o 25 punti; ogni set vinto vale un punto in classifica | Gironi
+| A tempo | Si gioca per 20 minuti e vince chi è avanti | Quando il campo costa molto
+| Due set su tre | Il terzo set si gioca a 15 | Semifinali e finale
+Con i set fissi la durata è più prevedibile, e tutte le squadre giocano più o meno lo stesso numero di punti.
+## Squadre miste
+Nei tornei amatoriali sono la norma. Decidi prima:
+- quante donne e quanti uomini devono stare in campo, per esempio almeno due donne su sei;
+- l’altezza della rete. Le misure ufficiali sono 2,43 metri per gli uomini e 2,24 per le donne: nel misto si sceglie spesso una via di mezzo;
+- se gli uomini possono schiacciare dalla prima linea. Molti tornei mettono un limite per equilibrare il gioco.
+## Palestra, erba o sabbia
+Sull’**erba** si gioca spesso in tre o in quattro, su un campo più piccolo: basta una rete e qualche nastro per le linee. Sulla **sabbia** il beach volley ufficiale è due contro due, ma tra amici funziona bene anche il quattro contro quattro. Lì ci si stanca prima, quindi accorcia i set.
+## Chi arbitra?
+Il sistema più economico è l’autoarbitraggio a turno: la squadra che riposa mette a disposizione un arbitro e una persona per il punteggio. Scrivilo nel regolamento e appendilo accanto al calendario, altrimenti al momento giusto non si trova nessuno.
+## Un esempio pronto
+Otto squadre, due palestre o due reti, due gironi da quattro. Ogni partita di girone è di due set a 21, circa 35-40 minuti. Dodici partite su due campi occupano circa quattro ore. Dopo una pausa, semifinali e finale al meglio dei tre set. Inizi alle 9 e premi i vincitori nel tardo pomeriggio.
+=== padel-americano | Sport | 🏓
+Torneo di padel «americano»: come funziona e tabella per 8 giocatori
+Si cambia compagno a ogni partita e vince il singolo. La tabella completa dei sette turni è pronta da usare.
+L’americano è il modo più divertente per far giocare insieme persone che non si conoscono. Non ti serve una coppia: ti iscrivi da solo, cambi compagno a ogni turno e accumuli punti per te.
+## Le regole base del padel
+Si gioca in quattro, due contro due, su un campo di 20 metri per 10 chiuso da pareti. Il servizio si fa dal basso, dopo un rimbalzo, in diagonale. La palla può colpire le pareti, ma solo dopo aver toccato terra nel campo di chi la riceve. I punti normalmente si contano come nel tennis.
+## Come cambia il punteggio nell’americano
+Niente giochi e niente set. Ogni partita ha un numero fisso di punti in palio, per esempio 24. Se finisce 14-10, i due vincitori aggiungono 14 punti ciascuno alla propria classifica e gli altri due ne aggiungono 10. Alla fine vince chi ha più punti personali. Anche quando perdi, quindi, ogni punto conta.
+## La tabella per 8 giocatori e 2 campi
+In sette turni ognuno gioca **una volta con ciascuno degli altri** come compagno e **due volte contro ciascuno** come avversario. Assegna un numero a ogni giocatore e segui la tabella.
+| Turno | Campo 1 | Campo 2
+| 1 | 1-3 contro 5-7 | 2-4 contro 6-8
+| 2 | 1-2 contro 5-6 | 3-4 contro 7-8
+| 3 | 1-5 contro 4-8 | 2-6 contro 3-7
+| 4 | 1-4 contro 2-3 | 5-8 contro 6-7
+| 5 | 1-6 contro 3-8 | 2-5 contro 4-7
+| 6 | 1-8 contro 2-7 | 3-6 contro 4-5
+| 7 | 1-7 contro 4-6 | 2-8 contro 3-5
+## Quanto dura
+Una partita da 24 punti dura in media 12-15 minuti. Con sette turni e due minuti per cambiare campo sei sotto le due ore. Se hai i campi solo per 90 minuti, scendi a 16 punti a partita.
+## E con altri numeri?
+- **4 giocatori, 1 campo:** tre turni, e hai giocato con tutti.
+- **12 giocatori, 3 campi:** undici turni per incontrare tutti come compagni; in una serata di solito se ne giocano sei o sette.
+- **Numero non multiplo di quattro:** a ogni turno qualcuno riposa. Dagli la media dei punti del turno, così non è svantaggiato.
+## Consigli pratici
+- Scegli giocatori di livello simile, oppure fai due gruppi.
+- Fai servire ogni giocatore quattro volte di fila, poi si cambia.
+- Segna i punteggi subito dopo ogni turno, su un foglio visibile a tutti.
+- Fai suonare un segnale quando finisce il turno: se un campo resta indietro, rallenta anche gli altri.
+## L’americano e il mexicano
+Nel «mexicano» le coppie non sono fisse dall’inizio: dopo ogni turno si formano in base alla classifica, così le partite restano equilibrate. È più adatto a gruppi di livello diverso, ma serve qualcuno che faccia i conti in fretta.
+=== cricket-per-principianti | Sport | 🏏
+Il cricket spiegato a chi non ha mai visto una partita
+Overs, wicket, run e boundary: le parole che servono per capire il gioco in dieci minuti.
+Il cricket è tra gli sport più seguiti al mondo, ma in Italia pochi ne conoscono le regole. La buona notizia è che l’idea di base è semplice: **una squadra prova a segnare punti, l’altra prova a fermarla. Poi si scambiano.**
+## Il campo e le squadre
+Si gioca in undici contro undici su un grande campo ovale. Al centro c’è una striscia lunga circa 20 metri, il **pitch**. A ogni estremità ci sono tre paletti di legno con sopra due traversine: è il **wicket**.
+## Chi fa cosa
+In campo ci sono sempre due battitori della squadra che attacca, uno per lato. L’altra squadra ha tutti i suoi undici giocatori in campo: uno lancia la palla (**bowler**), uno sta dietro al wicket (**wicketkeeper**) e gli altri cercano di prenderla.
+## Come si segnano i punti
+I punti si chiamano **run**.
+| Azione | Punti
+| I due battitori corrono e si scambiano di posto | 1 per ogni scambio
+| La palla esce dal campo dopo aver toccato terra | 4
+| La palla esce dal campo al volo | 6
+## Come si elimina un battitore
+- **Bowled:** il lancio colpisce il wicket e fa cadere le traversine.
+- **Caught:** un avversario prende la palla al volo dopo la battuta.
+- **Run out:** il wicket viene colpito mentre i battitori stanno ancora correndo.
+- **LBW:** la palla avrebbe colpito il wicket, ma il battitore l’ha fermata con il corpo.
+- **Stumped:** il battitore esce dalla sua zona e il wicketkeeper fa cadere le traversine.
+Quando dieci battitori sono eliminati, il turno finisce: l’undicesimo resterebbe senza compagno.
+## Che cos’è un over
+Un **over** è una serie di sei lanci validi dello stesso bowler. Poi lancia un altro giocatore, dall’altra estremità. Nelle partite a overs limitati ogni squadra ha un numero fisso di overs per segnare più punti possibile.
+## Le partite possono durare tre ore o cinque giorni
+| Formato | Durata
+| T20 | 20 overs per squadra, circa tre ore
+| One Day | 50 overs per squadra, quasi tutta la giornata
+| Test | Fino a cinque giorni
+Per iniziare guarda una partita **T20**: è veloce e si capisce subito chi sta vincendo.
+## Come leggere il punteggio
+«145/6» significa che la squadra ha segnato 145 run e ha perso 6 battitori. Se l’altra squadra aveva fatto 150, ne mancano 6 per vincere.
+## Provarlo tra amici
+Non serve un campo vero. Bastano una mazza, una palla morbida e una cassetta come wicket. Giocate in sei contro sei, cinque overs per squadra, e fate battere tutti. Nei parchi di molte città italiane si gioca già così, soprattutto nelle comunità che vengono dall’Asia meridionale: spesso chi gioca è felice di spiegarti le regole.
+=== fair-play-e-discussioni | Tornei | 🤝
+Fair play nei tornei amatoriali: come evitare liti e gestire le proteste
+Cosa fare prima, durante e dopo una discussione, e un premio che funziona meglio delle minacce.
+Nei tornei tra amici le liti non nascono quasi mai da un fallo. Nascono da una regola poco chiara, da un ritardo o da una persona lasciata sola a decidere. Si può fare molto prima ancora del fischio d’inizio.
+## Prima: togli i motivi di discussione
+- Scrivi le regole e mandale a tutti.
+- Riunisci i referenti per cinque minuti prima della prima partita e ripeti le tre regole più importanti.
+- Di’ chiaramente **chi decide**. Una persona sola, con un nome.
+- Scegli un arbitro che non abbia parenti o amici stretti in campo. Se non è possibile, dillo prima e chiedi se va bene a tutti.
+## Durante: parla con una persona sola
+Quando scoppia una protesta, la cosa peggiore è discutere con dieci giocatori insieme. Stabilisci che solo il referente può parlare con l’arbitro. Se gli animi si scaldano:
+- ferma il gioco e il cronometro;
+- allontana le due persone più agitate, senza cercare subito il colpevole;
+- ascolta un referente alla volta, per un minuto ciascuno;
+- prendi una decisione, spiegala in una frase e fai riprendere la partita.
+Una decisione veloce e spiegata bene viene accettata più facilmente di una perfetta che arriva dopo venti minuti.
+## Quando bisogna essere severi
+Insulti razzisti, minacce e gesti violenti non sono «cose di campo». Chi li commette esce dal torneo, anche se è il più forte e anche se è un amico. Se lasci passare il primo episodio, il secondo sarà peggiore. In caso di pericolo chiama i numeri di emergenza.
+## Dopo: chiudi la questione
+A fine partita passa a salutare entrambe le squadre. Se hai sbagliato tu, dillo: «Ho valutato male, la prossima volta faremo così». Ammettere un errore toglie forza alla polemica molto più che difenderlo.
+## Il premio fair play
+I premi funzionano meglio delle minacce. Dopo ogni partita chiedi a ciascuna squadra di dare un voto da 1 a 5 al comportamento degli avversari. La squadra con la media più alta vince il premio fair play, consegnato **prima** della coppa del primo posto.
+| Cosa valutare | Domanda da fare
+| Rispetto dell’arbitro | Hanno accettato le decisioni?
+| Rispetto degli avversari | Hanno aiutato chi era a terra?
+| Puntualità | Erano pronti all’orario?
+| Tifo | Il loro pubblico è stato corretto?
+## I genitori a bordo campo
+Nei tornei dei più giovani spesso il problema è fuori dal campo. Un cartello semplice aiuta: «Qui giocano ragazzi, arbitrano volontari e oggi non si vince la Champions». Chiedi agli allenatori di parlare con i genitori prima della partita, non dopo.
+=== riscaldamento-prima-della-partita | Allenamento | 💪
+Riscaldamento prima della partita: una routine semplice di 15 minuti
+Quattro fasi per arrivare pronti al fischio d’inizio, adatte a calcetto, basket e pallavolo.
+Nelle partite tra amici il riscaldamento spesso consiste in due tiri in porta e quattro chiacchiere. Poi si parte al massimo con i muscoli freddi. Bastano 15 minuti per iniziare meglio.
+## Perché scaldarsi
+Muoversi in modo graduale alza la temperatura dei muscoli, fa salire il battito poco alla volta e ti aiuta a entrare in partita. Non elimina il rischio di farsi male, ma ti prepara agli sforzi veloci che questi sport richiedono.
+## La routine in quattro fasi
+| Fase | Minuti | Cosa fare
+| 1. Attivazione | 4 | Corsa leggera, passi laterali, corsa all’indietro
+| 2. Mobilità | 4 | Movimenti controllati di caviglie, anche e spalle
+| 3. Forza ed equilibrio | 3 | Mezzi squat, affondi, equilibrio su una gamba
+| 4. Ritmo partita | 4 | Scatti brevi, cambi di direzione, gesti con la palla
+## Fase 1: parti piano
+Corri a un ritmo che ti permette di parlare. Alterna passi laterali e corsa all’indietro, guardando sempre dove vai. Alla fine devi sentirti caldo, non stanco.
+## Fase 2: muovi le articolazioni
+Fai circonduzioni delle caviglie, slanci controllati delle gambe in avanti e di lato, e cerchi con le braccia. Dieci ripetizioni per lato bastano. Evita di restare fermo a lungo in allungamento prima di giocare: gli esercizi in movimento sono più adatti a questo momento.
+## Fase 3: prepara gambe ed equilibrio
+Dieci mezzi squat, sei affondi per gamba e venti secondi in equilibrio su ciascun piede. Per chi salta, come nel basket e nella pallavolo, aggiungi cinque saltelli leggeri e cura l’atterraggio: ginocchia morbide e in linea con i piedi.
+## Fase 4: avvicinati al ritmo della partita
+Tre o quattro scatti da dieci metri, ogni volta un po’ più veloci. Poi i gesti del tuo sport: passaggi e tiri nel calcetto, terzi tempi nel basket, palleggi e attacchi nella pallavolo.
+## Se hai solo cinque minuti
+Due minuti di corsa leggera, uno di mobilità e due di scatti progressivi. È meno di quanto serve, ma è meglio di niente. Nei primi minuti della partita gioca con un po’ più di calma.
+## Chi entra dalla panchina
+È la situazione più trascurata. Ogni dieci minuti alzati e fai un minuto di passi laterali e saltelli. Quando sai che stai per entrare, ripeti due o tre scatti a bordo campo.
+## Quando fermarsi
+Un po’ di fatica è normale, il dolore no. Fermati se senti un dolore forte o improvviso, dolore al petto, capogiri o mancanza di respiro insolita, e chiedi subito aiuto. Questa guida contiene consigli generali: se hai problemi di salute, un infortunio recente o non ti alleni da molto tempo, parla prima con un medico.
