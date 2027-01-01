@@ -32,6 +32,70 @@
     ? anchor('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(place), '📍 ' + place, 'class="post-place" data-raw onclick="event.stopPropagation()"') : '';
   globalThis.linkHtml = link => /^https?:\/\//i.test(link || '')
     ? anchor(link, '🔗 ' + link.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, ''), 'class="post-link" data-raw') : '';
+
+  // ---- Video e foto di Instagram e YouTube ----
+  // Si vedono nel riquadro ufficiale del servizio: il file resta loro e non viene copiato.
+  // Il servizio viene contattato solo dopo il tocco; con «Mostra sempre» la scelta resta su questo dispositivo.
+  const SITES = {instagram:'Instagram', youtube:'YouTube'};
+  const shownEmbeds = new Set();
+  const always = site => { try { return localStorage.getItem('stadium-embed-' + site) === '1'; } catch { return false; } };
+  function parseEmbed(link){
+    let url;
+    try { url = new URL(link); } catch { return null; }
+    const host = url.hostname.toLowerCase().replace(/^(www|m)\./, '');
+    const parts = url.pathname.split('/').filter(Boolean);
+    if(host === 'instagram.com'){
+      const at = parts.findIndex(part => /^(reels?|p|tv)$/.test(part));
+      const code = at >= 0 && at <= 1 ? parts[at + 1] : '';
+      return /^[A-Za-z0-9_-]{5,40}$/.test(code || '') ? {site:'instagram', ref:(parts[at] === 'p' ? 'p/' : 'reel/') + code} : null;
+    }
+    const code = host === 'youtu.be' ? parts[0] : host !== 'youtube.com' ? '' : parts[0] === 'watch' ? url.searchParams.get('v') : parts[0] === 'shorts' ? parts[1] : '';
+    return /^[A-Za-z0-9_-]{11}$/.test(code || '') ? {site:'youtube', ref:code, tall:parts[0] === 'shorts'} : null;
+  }
+  // Il primo link del post che si può mostrare; rest è il testo senza quell'indirizzo.
+  globalThis.postEmbed = post => {
+    for(const url of [post.link, ...(post.text.match(/https?:\/\/[^\s<>"']+/gi) || [])]){
+      const media = url && parseEmbed(url);
+      if(media) return {...media, url, rest:post.text.replace(url, '').trim()};
+    }
+    return null;
+  };
+  const embedFrame = media => `<iframe loading="lazy" title="${SITES[media.site]}" allow="autoplay; fullscreen; encrypted-media; picture-in-picture; clipboard-write" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"
+      src="${media.site === 'instagram' ? `https://www.instagram.com/${media.ref}/embed/` : `https://www.youtube-nocookie.com/embed/${media.ref}?playsinline=1`}"></iframe>`;
+  globalThis.embedHtml = media => {
+    const name = SITES[media.site], kept = always(media.site);
+    const open = kept || shownEmbeds.has(media.ref);
+    return `<div class="embed ${media.site}${media.tall ? ' tall' : ''}" data-site="${media.site}" data-ref="${esc(media.ref)}"${media.tall ? ' data-tall' : ''}>
+      ${open ? embedFrame(media) : `<div class="embed-cover"><button type="button" class="embed-play" data-embed="once"><span aria-hidden="true">▶</span>Guarda</button>
+        <button type="button" class="embed-always" data-embed="always">Mostra sempre</button><small>Guardando, ${name} riceve i tuoi dati tecnici e può usare cookie.</small></div>`}
+      <div class="embed-foot"><a href="${esc(media.url)}" target="_blank" rel="noopener noreferrer nofollow ugc">Apri su ${name}</a>${kept ? '<button type="button" data-embed="never">Non mostrare più da soli</button>' : ''}</div></div>`;
+  };
+  document.addEventListener('click', event => {
+    const button = event.target.closest('[data-embed]');
+    if(!button) return;
+    const box = button.closest('.embed');
+    const {site, ref} = box.dataset;
+    const mode = button.dataset.embed;
+    if(mode !== 'once'){
+      try { localStorage.setItem('stadium-embed-' + site, mode === 'always' ? '1' : '0'); } catch { /* memoria non disponibile */ }
+      if(mode === 'never') shownEmbeds.clear();
+    }
+    if(mode !== 'never') shownEmbeds.add(ref);
+    if(mode === 'once') box.querySelector('.embed-cover').outerHTML = embedFrame({site, ref, tall:'tall' in box.dataset});
+    else document.querySelectorAll(`.embed[data-site="${site}"]`).forEach(item => {
+      item.outerHTML = embedHtml({site, ref:item.dataset.ref, tall:'tall' in item.dataset, url:item.querySelector('.embed-foot a').href});
+    });
+  });
+  // Instagram comunica l'altezza giusta del suo riquadro.
+  addEventListener('message', event => {
+    if(event.origin !== 'https://www.instagram.com') return;
+    let height;
+    try { const data = typeof event.data === 'string' ? JSON.parse(event.data) : event.data; height = data?.type === 'MEASURE' && Number(data.details?.height); } catch { return; }
+    if(!(height > 200 && height < 2000)) return;
+    const frame = [...document.querySelectorAll('.embed.instagram iframe')].find(item => item.contentWindow === event.source);
+    if(frame) frame.style.height = height + 'px';
+  });
+
   globalThis.shareText = post => [post.text, post.place && '📍 ' + post.place, post.link].filter(Boolean).join('\n');
 
   // Restituisce l'indirizzo completo, '' se vuoto, null se non valido.

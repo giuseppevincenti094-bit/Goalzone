@@ -1608,6 +1608,12 @@ body.in-messages{overflow:hidden}
 /* Controllo anti-robot */
 .captcha-box{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:400}
 .captcha-box.open{padding:12px;border-radius:14px;background:var(--surface);box-shadow:0 0 0 100vmax rgba(0,0,0,.55)}
+/* Video di Instagram e YouTube */
+.embed{margin:10px 0 8px}.embed iframe{display:block;width:100%;max-width:540px;margin:auto;border:0;border-radius:16px;background:#111}.embed.instagram iframe{height:min(calc(100vw * 1.45),760px);background:#fff}.embed.youtube iframe{aspect-ratio:16/9}.embed.youtube.tall iframe{max-width:360px;aspect-ratio:9/16}
+.embed-cover{display:grid;justify-items:center;align-content:center;gap:10px;min-height:300px;padding:24px;border-radius:16px;text-align:center;color:#fff;background:linear-gradient(145deg,#2a2150,#8a2d5c 60%,#c2562c)}.embed.youtube .embed-cover{background:linear-gradient(145deg,#1b1d22,#7a1d1d)}
+.embed-play{display:grid;justify-items:center;gap:8px;border:0;background:none;color:#fff;font-size:16px;font-weight:800}.embed-play span{display:grid;place-items:center;width:72px;height:72px;padding-inline-start:5px;border-radius:50%;background:rgba(255,255,255,.95);color:#15171b;font-size:28px}
+.embed-always{min-height:40px;padding:0 16px;border:1px solid rgba(255,255,255,.55);border-radius:99px;background:none;color:#fff;font-size:13px;font-weight:700}.embed-cover small{max-width:36ch;font-size:11px;line-height:1.45;opacity:.9}
+.embed-foot{display:flex;justify-content:space-between;gap:12px;max-width:540px;margin:4px auto 0;font-size:11px}.embed-foot a,.embed-foot button{display:inline-flex;align-items:center;min-height:30px;padding:0;border:0;background:none;color:var(--muted);font-size:11px;text-decoration:none}
 /* Profili a tema */
 .official-head{display:flex;gap:14px;align-items:flex-start;margin:14px 0}.official-head .profile-avatar{flex-shrink:0;font-size:34px}
 .managed-profiles{margin-top:16px}.managed-profiles[hidden]{display:none}#managedList{display:flex;gap:8px;overflow-x:auto;padding:8px 0;scrollbar-width:thin}#managedList button{flex:0 0 auto;display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 14px 6px 8px;border:1px solid var(--border);border-radius:14px;background:var(--surface);color:var(--text);font-size:13px;font-weight:800}#managedList .search-result-avatar{width:32px;height:32px;font-size:17px}
@@ -3190,7 +3196,7 @@ function finishSignupStep3(){
 }
 
 // Data dei documenti accettati: va aggiornata insieme a termini.html e privacy.html (lo controlla un test).
-const LEGAL_VERSION = '2026-12-30';
+const LEGAL_VERSION = '2027-01-01';
 
 async function completeSignup(){
  const signature = $('#signupSignature').value.trim().replace(/\s+/g, ' ');
@@ -4661,9 +4667,10 @@ document.addEventListener('scroll', event => {
 function postsHtml(posts){
   // I testi delle pagine ufficiali si traducono, quelli degli utenti restano come sono.
   const body = post => {
-    const poster = post.tournament?.official && !post.attachments.length ? officialPoster(post) : null;
-    const text = poster ? poster.text : post.text;
-    return `${poster?.html || ''}${text ? `<div class="post-text" ${post.tournament?.official ? '' : 'data-raw'}>${linkedText(text)}</div>` : ''}${linkHtml(post.link)}`;
+    const embed = post.attachments.length ? null : postEmbed(post);
+    const poster = !embed && post.tournament?.official && !post.attachments.length ? officialPoster(post) : null;
+    const text = poster ? poster.text : embed ? embed.rest : post.text;
+    return `${poster?.html || ''}${embed ? embedHtml(embed) : ''}${text ? `<div class="post-text" ${post.tournament?.official ? '' : 'data-raw'}>${linkedText(text)}</div>` : ''}${embed?.url === post.link ? '' : linkHtml(post.link)}`;
   };
   return posts.map(post => `
     <article class="card post-feed-card feed-card" data-post="${post.id}" ${post.own ? 'data-own-post' : ''}>

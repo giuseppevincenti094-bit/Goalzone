@@ -2,6 +2,13 @@
 // Le frasi mancanti restano in italiano. Il pannello degli amministratori è solo in italiano.
 (() => {
   const texts = `
+Guarda|Watch|Ver|Assistir|Regarder|شاهد
+Mostra sempre|Always show|Mostrar siempre|Mostrar sempre|Toujours afficher|العرض دائمًا
+Non mostrare più da soli|Stop showing automatically|No mostrar automáticamente|Não mostrar automaticamente|Ne plus afficher automatiquement|إيقاف العرض التلقائي
+Guardando, Instagram riceve i tuoi dati tecnici e può usare cookie.|By watching, Instagram receives your technical data and may use cookies.|Al verlo, Instagram recibe tus datos técnicos y puede usar cookies.|Ao assistir, o Instagram recebe seus dados técnicos e pode usar cookies.|En regardant, Instagram reçoit tes données techniques et peut utiliser des cookies.|عند المشاهدة، يتلقى Instagram بياناتك التقنية وقد يستخدم ملفات تعريف الارتباط.
+Apri su Instagram|Open on Instagram|Abrir en Instagram|Abrir no Instagram|Ouvrir sur Instagram|افتح على Instagram
+Guardando, YouTube riceve i tuoi dati tecnici e può usare cookie.|By watching, YouTube receives your technical data and may use cookies.|Al verlo, YouTube recibe tus datos técnicos y puede usar cookies.|Ao assistir, o YouTube recebe seus dados técnicos e pode usar cookies.|En regardant, YouTube reçoit tes données techniques et peut utiliser des cookies.|عند المشاهدة، يتلقى YouTube بياناتك التقنية وقد يستخدم ملفات تعريف الارتباط.
+Apri su YouTube|Open on YouTube|Abrir en YouTube|Abrir no YouTube|Ouvrir sur YouTube|افتح على YouTube
 Profili che gestisci|Profiles you manage|Perfiles que gestionas|Perfis que você administra|Profils que tu gères|الملفات التي تديرها
 Aprine uno per pubblicare, cambiare foto o descrizione.|Open one to post or change its photo or description.|Abre uno para publicar o cambiar la foto o la descripción.|Abra um para publicar ou mudar a foto ou a descrição.|Ouvre-en un pour publier ou changer la photo ou la description.|افتح أحدها للنشر أو لتغيير الصورة أو الوصف.
 ✏️ Modifica descrizione|✏️ Edit description|✏️ Editar descripción|✏️ Editar descrição|✏️ Modifier la description|✏️ تعديل الوصف
