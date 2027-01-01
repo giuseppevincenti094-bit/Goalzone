@@ -325,40 +325,6 @@ Due minuti di corsa leggera, uno di mobilità e due di scatti progressivi. È me
 È la situazione più trascurata. Ogni dieci minuti alzati e fai un minuto di passi laterali e saltelli. Quando sai che stai per entrare, ripeti due o tre scatti a bordo campo.
 ## Quando fermarsi
 Un po’ di fatica è normale, il dolore no. Fermati se senti un dolore forte o improvviso, dolore al petto, capogiri o mancanza di respiro insolita, e chiedi subito aiuto. Questa guida contiene consigli generali: se hai problemi di salute, un infortunio recente o non ti alleni da molto tempo, parla prima con un medico.
-=== quanto-costa-un-torneo | Tornei | 💶
-Quanto costa organizzare un torneo di calcetto? Un esempio con tutti i conti
-Campo, arbitri, assicurazione e premi: come calcolare la quota per squadra senza rimetterci.
-La domanda arriva sempre troppo tardi: «Quanto facciamo pagare?». Molti scelgono una cifra tonda e sperano che basti. Meglio fare il contrario: prima le spese, poi la quota.
-## Un esempio completo
-I prezzi qui sotto sono **inventati** e servono solo per mostrare il calcolo. Cambiano molto da una città all’altra: sostituiscili con i tuoi preventivi. Immaginiamo otto squadre, 16 partite e 12 ore di campo in totale.
-| Spesa | Calcolo | Totale
-| Campo | 12 ore × 50 € | 600 €
-| Arbitri | 16 partite × 20 € | 320 €
-| Assicurazione | Preventivo unico | 100 €
-| Coppe e medaglie | Preventivo unico | 120 €
-| Acqua, ghiaccio e pronto soccorso | Stima | 40 €
-| Stampe e cartelli | Stima | 20 €
-| Imprevisti | 10% del totale | 120 €
-| **Totale** | | **1.320 €**
-Con otto squadre la quota è 1.320 ÷ 8 = **165 € a squadra**. Se ogni squadra ha otto giocatori, sono circa 21 € a testa.
-## E se due squadre si ritirano?
-È qui che si perdono i soldi. Con sei squadre le partite scendono a 10, quindi gli arbitri costano 200 € invece di 320. Ma se hai già prenotato 12 ore di campo, quelle le paghi lo stesso. Il totale diventa circa 1.190 €, cioè **198 € a squadra**. Se ne hai incassati 165, ti mancano 33 € per ognuna: quasi 200 € di tasca tua.
-Ci sono tre modi per proteggersi:
-- **Chiedi un acconto** al momento dell’iscrizione, e scrivi che non viene restituito dopo una certa data.
-- **Prenota il campo in due parti:** le ore sicure subito, le altre quando le squadre sono confermate.
-- **Tieni una squadra di riserva**, pronta a entrare anche all’ultimo momento.
-## Spese fisse e spese variabili
-Le spese **fisse** non cambiano con il numero di squadre: assicurazione, coppe, cartelli. Le spese **variabili** crescono con le partite: campo e arbitri. Più squadre hai, più le spese fisse si dividono. Ma ogni squadra in più porta anche altre partite, quindi la quota non scende quanto ti aspetti.
-## Dove risparmiare e dove no
-| Puoi risparmiare su | Non risparmiare su
-| Coppe molto grandi | Assicurazione
-| Magliette per tutti | Materiale di pronto soccorso
-| Finale per il terzo posto | Un arbitro almeno per semifinali e finale
-| Orari di punta | Tempo di pausa tra le partite
-## Sii trasparente
-Pubblica una tabella semplice con entrate e spese. Chi partecipa accetta più volentieri una quota quando vede dove vanno i soldi. Se alla fine avanza qualcosa, deciderlo insieme è il modo migliore per far tornare tutti: un rinfresco, un pallone nuovo, uno sconto sul prossimo torneo.
-## Prima di incassare
-Raccogliere quote o soldi dagli sponsor può avere conseguenze fiscali, soprattutto se organizzi tornei spesso. Se non è una semplice colletta tra amici, chiedi prima a un commercialista o a un ente di promozione sportiva.
 === come-trovare-squadre | Tornei | 📣
 Come trovare squadre per il tuo torneo (e non perderle prima dell’inizio)
 Dove cercare, cosa scrivere nell’annuncio e come evitare i ritiri dell’ultimo momento.
@@ -375,8 +341,8 @@ Le prime due o tre squadre arrivano quasi sempre da amici, colleghi e compagni d
 Deve rispondere a sette domande: cosa, quando, dove, quante squadre, quanto costa, cosa è compreso ed entro quando iscriversi. Ecco un esempio da adattare:
 > **Torneo di calcio a 5 – sabato 15 maggio, dalle 14**
 > Campo Aurora, via Roma 10. 8 squadre, almeno 3 partite garantite.
-> Quota: 165 € a squadra, con campo, arbitri e assicurazione compresi.
-> Iscrizioni entro il 1 maggio con 50 € di acconto.
+> Quota: [la tua quota] a squadra, con campo, arbitri e assicurazione compresi.
+> Iscrizioni entro il 1 maggio.
 > Posti rimasti: 3. Scrivi a Marco: [il tuo numero].
 Due dettagli contano più degli altri. **«Almeno 3 partite garantite»** convince chi teme di pagare per mezz’ora di gioco. **«Posti rimasti: 3»** aiuta a decidere, ma scrivilo solo se è vero.
 ## Equilibrare le squadre
@@ -456,3 +422,39 @@ Una canzone famosa sotto al video può farlo bloccare: usa musica libera o i suo
 ## Pubblicare bene
 Scegli 20 foto buone invece di 200 quasi uguali. Mettile in ordine, dalla prima partita alla premiazione, e pubblicale entro il giorno dopo. Scrivi una frase per ogni squadra: anche chi è arrivato ultimo condividerà la sua.
 Questa guida dà indicazioni generali e non sostituisce un parere legale. Per eventi grandi, o con molti minorenni, chiedi consiglio a un professionista.
+=== pagina-del-torneo-su-the-stadium | Tornei | 🖥️
+Come creare la pagina del tuo torneo su The Stadium, passo per passo
+Squadre, calendario, risultati, playoff e dirette: dove si trova ogni cosa e cosa resta compito dell’organizzatore.
+Un gruppo di messaggi va bene finché non arrivano cinquanta notifiche e nessuno trova più l’orario della partita. Una pagina del torneo tiene tutto in un posto solo. Su The Stadium è gratuita: ecco come si prepara.
+## Prima di iniziare
+Per creare un torneo serve un account e bisogna avere **almeno 18 anni**. La pagina è visibile a chi è iscritto al sito, quindi conviene avvisare subito squadre e giocatori di registrarsi. Tieni pronti quattro dati: nome del torneo, sport, città e data di inizio.
+## 1. Crea il torneo
+Apri **Tornei** e premi **Crea torneo**. Scegli lo sport con attenzione, perché dopo non si può cambiare. Controlla i punti per vittoria e pareggio: il sito li propone in base allo sport, ma puoi modificarli. Nello spazio **Regolamento e note** incolla le tue regole; se sono lunghe, scrivi le più importanti.
+## 2. Aggiungi le squadre
+Nella scheda **Gestione** apri «Squadre e giocatori» e scrivi i nomi, uno per riga. I giocatori possono chiedere di entrare dalla pagina del torneo: tu accetti o rifiuti ogni richiesta. Nessuno entra in una squadra senza la tua conferma.
+## 3. Prepara il calendario
+| Tipo di torneo | Cosa usare
+| Campionato con una giornata a settimana | «Genera calendario»: crea tutte le partite, in andata oppure andata e ritorno
+| Torneo in un giorno solo | «Aggiungi una singola partita», con data e ora precise
+| Eliminazione diretta | «Crea i playoff», con 2, 4, 8, 16 o 32 squadre
+Ogni torneo ha **una sola classifica**. Se hai due gironi separati, la soluzione più semplice è creare un torneo per ciascun girone e dirlo nella descrizione.
+Per calcolare turni e orari di un torneo di un giorno puoi aiutarti con il [creatore di calendari](/guide/calendario/) e poi copiare le partite nella pagina.
+## 4. Inserisci i risultati
+Dalla scheda **Calendario** scrivi il risultato appena finisce la partita: la classifica si aggiorna da sola. Nei playoff chi vince passa automaticamente al turno dopo.
+Attenzione ai pari punti: il sito guarda prima la differenza e poi i punti o i gol segnati. **Non usa lo scontro diretto.** Scrivi lo stesso criterio nel tuo regolamento, così classifica e regole dicono la stessa cosa.
+## 5. Fatti aiutare
+Puoi nominare altri amministratori: al massimo tre persone in tutto, compreso chi ha creato il torneo. Possono accettare i giocatori e modificare squadre, partite e risultati. Scegli persone affidabili, e dai a una sola il compito di scrivere i risultati: eviterai correzioni a vicenda.
+## 6. Fai conoscere il torneo
+- Aggiungi una **foto o un logo**: la pagina si riconosce subito.
+- Usa **Condividi** per copiare il link e mandarlo alle squadre.
+- Pubblica un post prima di ogni giornata e uno con i risultati. Chi segue il torneo riceve un avviso.
+- Se vuoi trasmettere una partita, puoi collegare una diretta di **YouTube o Twitch**. Servono il permesso di chi gioca e, per i minorenni, dei genitori.
+## 7. Chiudi e riparti
+Dopo la finale premi **Concludi il torneo** e compare il vincitore. L’anno dopo puoi **rinnovarlo**: restano squadre, giocatori e follower, e i risultati passati finiscono nell’albo d’oro.
+## Cosa fa il sito e cosa fai tu
+| The Stadium | L’organizzatore
+| Pagina, calendario e classifica | Campo, orari e arbitri
+| Richieste dei giocatori | Scelta di chi partecipa
+| Spazio per foto, video e dirette | Permessi delle persone riprese
+| Nessuna raccolta di quote | Quote, premi, assicurazione e sicurezza
+Se ti blocchi in un passaggio, scrivi a info@thestadium.live e raccontaci che tipo di torneo stai preparando.
