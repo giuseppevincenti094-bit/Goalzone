@@ -30,13 +30,12 @@ Idee e consigli per chi organizza tornei.|Ideas and tips for tournament organise
 I campi sportivi da scoprire, in ogni Paese.|Sports venues to discover, in every country.|Las canchas por descubrir, en cada país.|As quadras para descobrir, em cada país.|Les terrains de sport à découvrir, dans chaque pays.|ملاعب رياضية لاكتشافها في كل بلد.
 Consigli generali per giocare meglio e con prudenza.|General tips to play better and safely.|Consejos generales para jugar mejor y con prudencia.|Dicas gerais para jogar melhor e com cuidado.|Conseils généraux pour mieux jouer, avec prudence.|نصائح عامة للعب أفضل وبحذر.
 Le vostre foto di sport, scelte ogni settimana.|Your sports photos, chosen every week.|Vuestras fotos de deporte, elegidas cada semana.|Suas fotos de esporte, escolhidas toda semana.|Vos photos de sport, choisies chaque semaine.|صوركم الرياضية، نختارها كل أسبوع.
-Pagine da seguire|Pages to follow|Páginas para seguir|Páginas para seguir|Pages à suivre|صفحات للمتابعة
-Pagina a cura di The Stadium|Page curated by The Stadium|Página a cargo de The Stadium|Página mantida por The Stadium|Page animée par The Stadium|صفحة بإشراف The Stadium
-Gestita da|Managed by|Gestionada por|Administrada por|Gérée par|يديرها
-📣 Pubblichi nella pagina:|📣 Posting on the page:|📣 Publicas en la página:|📣 Você publica na página:|📣 Tu publies sur la page :|📣 تنشر في الصفحة:
-Post pubblicato nella pagina|Post published on the page|Publicación añadida a la página|Post publicado na página|Publication ajoutée à la page|تم النشر في الصفحة
-La pagina che segui ha pubblicato un nuovo post.|The page you follow has a new post.|La página que sigues ha publicado algo nuevo.|A página que você segue publicou um novo post.|La page que tu suis a publié quelque chose de nouveau.|نشرت الصفحة التي تتابعها منشورًا جديدًا.
-Questa pagina non ha ancora post.|This page has no posts yet.|Esta página aún no tiene publicaciones.|Esta página ainda não tem posts.|Cette page n’a pas encore de publications.|لا توجد منشورات في هذه الصفحة بعد.
+Profilo a cura di The Stadium|Profile run by The Stadium|Perfil a cargo de The Stadium|Perfil mantido por The Stadium|Profil animé par The Stadium|ملف بإشراف The Stadium
+Gestito da|Managed by|Gestionado por|Administrado por|Géré par|يديره
+📣 Pubblichi come:|📣 Posting as:|📣 Publicas como:|📣 Você publica como:|📣 Tu publies en tant que :|📣 تنشر باسم:
+Post pubblicato nel profilo|Post published on the profile|Publicación añadida al perfil|Post publicado no perfil|Publication ajoutée au profil|تم النشر في الملف
+ha pubblicato un nuovo post.|published a new post.|ha publicado algo nuevo.|publicou um novo post.|a publié quelque chose de nouveau.|نشر منشورًا جديدًا.
+Questo profilo non ha ancora post.|This profile has no posts yet.|Este perfil aún no tiene publicaciones.|Este perfil ainda não tem posts.|Ce profil n’a pas encore de publications.|لا توجد منشورات في هذا الملف بعد.
 A 5, a 7 o a 11?|5, 7 or 11 a side?|¿De 5, de 7 o de 11?|De 5, de 7 ou de 11?|À 5, à 7 ou à 11 ?|خماسي أم سباعي أم 11 لاعبًا؟
 A 5 tocchi di più la palla, a 11 corri di più. Tu quale preferisci? Scrivilo nei commenti!|In 5-a-side you touch the ball more, in 11-a-side you run more. Which do you prefer? Tell us in the comments!|En fútbol 5 tocas más el balón, en fútbol 11 corres más. ¿Cuál prefieres? ¡Escríbelo en los comentarios!|No de 5 você toca mais na bola, no de 11 corre mais. Qual você prefere? Escreva nos comentários!|À 5 on touche plus le ballon, à 11 on court plus. Tu préfères lequel ? Dis-le en commentaire !|في الخماسي تلمس الكرة أكثر، وفي لعبة 11 تركض أكثر. أيهما تفضّل؟ اكتب ذلك في التعليقات!
 Il campetto del cuore|Your favourite court|La cancha de tu vida|A quadra do coração|Le terrain de ton cœur|ملعبك المفضل
@@ -123,7 +122,7 @@ Nuovi amici|New friends|Nuevos amigos|Novos amigos|Nouveaux amis|أصدقاء ج
 👥 Nuovi amici|👥 New friends|👥 Nuevos amigos|👥 Novos amigos|👥 Nouveaux amis|👥 أصدقاء جدد
 ← Torna ai post|← Back to posts|← Volver a las publicaciones|← Voltar às publicações|← Retour aux publications|→ العودة إلى المنشورات
 Vogliono seguirti|They want to follow you|Quieren seguirte|Querem seguir você|Ils veulent te suivre|يريدون متابعتك
-Persone che non conosci ancora|People you don’t know yet|Personas que aún no conoces|Pessoas que você ainda não conhece|Personnes que tu ne connais pas encore|أشخاص لا تعرفهم بعد
+Profili che non conosci ancora|Profiles you don’t know yet|Perfiles que aún no conoces|Perfis que você ainda não conhece|Profils que tu ne connais pas encore|ملفات لا تعرفها بعد
 Conosci già tutti! Torna più tardi: qui compaiono i nuovi iscritti.|You already know everyone! Come back later: new members appear here.|¡Ya conoces a todos! Vuelve más tarde: aquí aparecen los nuevos miembros.|Você já conhece todo mundo! Volte mais tarde: os novos membros aparecem aqui.|Tu connais déjà tout le monde ! Reviens plus tard : les nouveaux membres apparaissent ici.|أنت تعرف الجميع بالفعل! عد لاحقًا: يظهر هنا الأعضاء الجدد.
 ➕ Invia richiesta|➕ Send request|➕ Enviar solicitud|➕ Enviar pedido|➕ Envoyer une demande|➕ إرسال طلب
 Richiesta inviata|Request sent|Solicitud enviada|Pedido enviado|Demande envoyée|تم إرسال الطلب

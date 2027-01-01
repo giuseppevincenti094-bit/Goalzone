@@ -1608,15 +1608,9 @@ body.in-messages{overflow:hidden}
 /* Controllo anti-robot */
 .captcha-box{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:400}
 .captcha-box.open{padding:12px;border-radius:14px;background:var(--surface);box-shadow:0 0 0 100vmax rgba(0,0,0,.55)}
-/* Pagine da seguire */
-.official-strip{margin-bottom:14px}.official-strip h3{margin:0 0 8px;font-size:14px}
-.official-list{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}
-.official-chip{flex:0 0 88px;display:grid;justify-items:center;align-content:start;gap:6px;padding:0;border:0;background:none;color:var(--text);font-size:11px;font-weight:700;line-height:1.25;text-align:center;cursor:pointer;overflow-wrap:anywhere}
-.official-icon{display:grid;place-items:center;width:60px;height:60px;border-radius:50%;background:var(--gold-soft);border:2px solid var(--border-gold);font-size:28px}
-.official-icon.big{flex:0 0 auto;width:72px;height:72px;font-size:36px}
-.official-head{display:flex;gap:14px;align-items:flex-start;margin:14px 0}.official-head h2{margin:0 0 4px;font-size:19px;line-height:1.25}
-.official-badge{display:inline-block;padding:3px 9px;border-radius:99px;background:var(--gold-soft);border:1px solid var(--border-gold);font-size:11px;font-weight:800}
-#officialFollow{width:100%;justify-content:center;min-height:44px;margin-bottom:14px;font-size:14px}
+/* Profili a tema */
+.official-head{display:flex;gap:14px;align-items:flex-start;margin:14px 0}.official-head .profile-avatar{flex-shrink:0;font-size:34px}
+
 .official-poster{display:grid;justify-items:center;align-content:center;gap:12px;min-height:210px;margin:10px 0;padding:24px 18px;border-radius:18px;color:#fff;text-align:center;background:linear-gradient(135deg,#14532d,#3f8f4f)}
 .official-poster span{font-size:58px;line-height:1}.official-poster b{font-size:25px;line-height:1.2;overflow-wrap:anywhere;color:#fff}
 .official-poster.p2{background:linear-gradient(135deg,#7c2d12,#b94f0a)}.official-poster.p0{background:linear-gradient(135deg,#1e3a8a,#2f6fb5)}.official-poster.p3{background:linear-gradient(135deg,#4a1d6a,#8a3f86)}.official-poster.p4{background:linear-gradient(135deg,#3b2f0b,#8a6a14)}
@@ -2110,7 +2104,6 @@ body.in-messages{overflow:hidden}
       <div class="quick-actions">
         <button class="btn-soft" onclick="openStoriesDrawer()">Guarda le storie</button>
       </div>
-      <div id="officialStrip" class="official-strip" hidden><h3>Pagine da seguire</h3><div id="officialList" class="official-list"></div></div>
       <div id="homeComposerSlot"><div class="card post-composer" id="postComposer">
         <div class="post-composer-row">
           <div class="post-avatar" id="composerAvatar"></div>
@@ -3487,7 +3480,7 @@ function renderGlobalSearch(){
         wants('venues') ? stadiumApi.listVenues(query) : []
       ]);
       if(request !== globalSearchRequest) return;
-      $('#globalSearchResults').innerHTML = people.map(person => `
+      $('#globalSearchResults').innerHTML = (wants('users') ? officialResults(query) : '') + people.map(person => `
       <button class="search-result" onclick="openPerson('${person.id}')">
         ${personRow(person)}
         <span style="color:var(--gold-deep)">›</span>
@@ -3747,7 +3740,7 @@ function renderNotifications(){
     streamer_added:'ti ha delegato a trasmettere le partite del torneo', result_report:'ha segnalato un risultato sbagliato nel tuo torneo',
     result_review:'ha contestato un risultato: controlla la segnalazione', shop_request:'vuole inserire il suo negozio nella piattaforma'};
   const site = {
-    official_post:item => `<b>${escapePostHtml(item.detail)}</b> <span>La pagina che segui ha pubblicato un nuovo post.</span>`,
+    official_post:item => `<b>${escapePostHtml(item.detail)}</b> <span>ha pubblicato un nuovo post.</span>`,
     tournament_post:item => `<b data-raw>${escapePostHtml(item.detail)}</b> <span>Il torneo che segui ha pubblicato un nuovo post.</span>`,
     removed:item => `<b>The Stadium</b> <span>Un tuo contenuto è stato rimosso perché viola le regole.</span> <span data-raw>${escapePostHtml(item.detail)}</span>`,
     suspended:item => `<b>The Stadium</b> <span>Il tuo account è stato sospeso.</span> <span data-raw>${escapePostHtml(item.detail)}</span>`,
@@ -4614,7 +4607,7 @@ async function publishUserPost(){
     }
     await stadiumApi.savePost({id, text, attachments, lang:stadiumLang(), tournament, official}, previous);
     if(version === postDraftVersion) resetPostDraft();
-    toast(isEditing ? 'Post aggiornato' : official ? 'Post pubblicato nella pagina' : tournament ? 'Post pubblicato nella pagina del torneo' : 'Post pubblicato nel feed e nel profilo');
+    toast(isEditing ? 'Post aggiornato' : official ? 'Post pubblicato nel profilo' : tournament ? 'Post pubblicato nella pagina del torneo' : 'Post pubblicato nel feed e nel profilo');
     await refreshUserPosts();
   } catch(error) {
     console.error('Impossibile salvare il post:', error.cause || error);

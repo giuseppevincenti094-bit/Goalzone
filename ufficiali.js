@@ -1,5 +1,5 @@
-// Pagine a tema curate da The Stadium: striscia nella Home e finestra di ogni pagina.
-// Pubblicano gli amministratori del sito e chi ha ricevuto una pagina in gestione.
+// Profili a tema curati da The Stadium: si aprono, si cercano e si seguono come gli altri profili.
+// Pubblicano gli amministratori del sito e chi ne ha ricevuto uno in gestione.
 // Usa le funzioni comuni di index.html ($, toast, setBusy, escapePostHtml) e openProfilePages di pagine.js.
 (() => {
   const esc = escapePostHtml;
@@ -8,11 +8,16 @@
   let current = null;
   let request = 0;
 
-  function strip(){
-    $('#officialStrip').hidden = !pages.length;
-    $('#officialList').innerHTML = pages.map(page => `<button class="official-chip" onclick="openOfficial('${page.id}')">
-      <span class="official-icon" aria-hidden="true" data-raw>${esc(page.icon)}</span><span>${esc(page.name)}</span></button>`).join('');
-  }
+  const about = page => page.manager ? `<span>Gestito da</span> <span data-raw>@${esc(page.manager)}</span>` : '<span>Profilo a cura di The Stadium</span>';
+  const person = page => `<span class="search-result-person"><span class="search-result-avatar" data-raw>${esc(page.icon)}</span><span><span class="search-result-name">${esc(page.name)}</span><span class="search-result-meta" style="display:block">${about(page)}</span></span></span>`;
+  // Nella ricerca si trovano con il nome italiano, con quello tradotto o con la descrizione.
+  globalThis.officialResults = query => pages.filter(page => [page.name, translateText(page.name), page.description].some(text => text.toLowerCase().includes(query)))
+    .map(page => `<button class="search-result" onclick="openOfficial('${page.id}')">${person(page)}<span style="color:var(--gold-deep)">›</span></button>`).join('');
+  // In «Nuovi amici» compaiono insieme agli altri profili non ancora seguiti.
+  globalThis.officialFriends = () => pages.filter(page => !page.following).map(page => `<div class="friend-row">
+    <button type="button" class="friend-open" onclick="openOfficial('${page.id}')">${person(page)}</button>
+    <div class="friend-actions"><button class="btn-gold" data-topic="${page.id}">Segui</button></div></div>`).join('');
+
   globalThis.refreshOfficial = async function(){
     const mine = ++request;
     const account = currentAccount?.id;
@@ -21,7 +26,7 @@
       const rows = await stadiumApi.listOfficialPages();
       if(mine !== request || currentAccount?.id !== account) return;
       pages = rows;
-      strip();
+      refreshFriendsList();
     } catch(error) {
       console.error('Pagine non caricate:', error.cause || error);
     }
@@ -30,7 +35,6 @@
     request++;
     pages = [];
     closeOfficial();
-    strip();
   };
 
   function head(){
@@ -47,11 +51,12 @@
     if(!page) return toast('Contenuto non disponibile');
     closeOfficial();
     closeGalleryPost();
+    closeGlobalSearch();
     current = page;
-    $('#officialContent').innerHTML = `<div class="official-head"><span class="official-icon big" aria-hidden="true" data-raw>${esc(page.icon)}</span>
-      <div><h2>${esc(page.name)}</h2><span class="official-badge">${page.manager ? `<span>Gestita da</span> <span data-raw>@${esc(page.manager)}</span>` : '<span>Pagina a cura di The Stadium</span>'}</span><p class="cup-note">${esc(page.description)}</p>
-      <p class="cup-note"><b id="officialFollowers"></b> <span>follower</span></p></div></div>
-      <button id="officialFollow" onclick="followOfficial()"></button><div id="officialPages"></div>`;
+    $('#officialContent').innerHTML = `<div class="official-head"><div class="profile-avatar" aria-hidden="true" data-raw>${esc(page.icon)}</div>
+      <div><div class="profile-name">${esc(page.name)}</div><div class="profile-meta">${about(page)}</div><div class="profile-meta">${esc(page.description)}</div>
+      <div class="profile-meta"><b id="officialFollowers"></b> <span>follower</span></div></div></div>
+      <div class="quick-actions"><button id="officialFollow" onclick="followOfficial()"></button></div><div id="officialPages"></div>`;
     head();
     modal.classList.add('open');
     openProfilePages('official', $('#officialPages'), null, {id:page.id, name:page.name, sport:page.sport, official:true, manager:page.managed});
@@ -65,22 +70,18 @@
     modal.classList.remove('open');
     $('#officialContent').replaceChildren();
   };
-  globalThis.followOfficial = async function(){
-    const page = current;
-    const button = $('#officialFollow');
+  globalThis.followOfficial = (id = current?.id, button = $('#officialFollow')) => {
+    const page = pages.find(item => item.id === id);
     if(!page || button.disabled) return;
     const on = !page.following;
     setBusy(button, true);
-    try {
-      await stadiumApi.setOfficialFollow(page.id, on);
+    return stadiumApi.setOfficialFollow(page.id, on).then(() => {
       page.following = on;
       page.followers += on ? 1 : -1;
       if(current === page) head();
-    } catch(error) {
-      toast(error.message);
-    } finally {
-      setBusy(button, false);
-    }
+      refreshFriendsList();
+      if(on) toast('Ora lo segui');
+    }).catch(error => toast(error.message)).finally(() => setBusy(button, false));
   };
 
   // Senza foto la prima riga del post diventa il titolo di un cartello colorato.

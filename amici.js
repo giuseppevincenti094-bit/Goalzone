@@ -57,6 +57,8 @@
     return person.requested ? 'Richiesta inviata' : person.is_public ? 'Segui' : 'Invia richiesta';
   }
 
+  // Ridisegna l'elenco senza chiedere di nuovo i dati.
+  globalThis.refreshFriendsList = () => { if(open) render(); };
   function render(){
     const button = $('#friendsButton');
     button.setAttribute('aria-expanded', String(open));
@@ -71,14 +73,15 @@
     }
     $('#friendsPanel').innerHTML = (requests.length ? card('Vogliono seguirti', requests.map(person => row(person,
         `<button class="btn-gold" data-accept="${person.id}">Accetta</button><button class="btn-soft" data-decline="${person.id}">Rifiuta</button>`)).join('')) : '')
-      + card('Persone che non conosci ancora', people.map(person => row(person,
+      + card('Profili che non conosci ancora', officialFriends() + people.map(person => row(person,
         `<button class="${person.requested ? 'btn-soft' : 'btn-gold'}" data-${person.requested ? 'withdraw' : 'follow'}="${person.id}">${followLabel(person)}</button>`)).join('')
-        || '<p class="cup-note">Conosci già tutti! Torna più tardi: qui compaiono i nuovi iscritti.</p>');
+        || (officialFriends() ? '' : '<p class="cup-note">Conosci già tutti! Torna più tardi: qui compaiono i nuovi iscritti.</p>'));
   }
 
   $('#friendsPanel').addEventListener('click', async event => {
-    const button = event.target.closest('[data-accept],[data-decline],[data-follow],[data-withdraw]');
+    const button = event.target.closest('[data-accept],[data-decline],[data-follow],[data-withdraw],[data-topic]');
     if(!button || !currentAccount) return;
+    if(button.dataset.topic) return followOfficial(button.dataset.topic, button);
     const {accept, decline, follow, withdraw} = button.dataset;
     if(withdraw && !confirm('Ritirare la richiesta?')) return;
     setBusy(button, true);

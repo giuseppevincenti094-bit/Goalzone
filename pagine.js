@@ -74,7 +74,7 @@
     showPage(view, view.page);
     if(view.pages[view.page].loaded) loadPage(view, view.page);
   };
-  const signAs = (box, cup) => { $(box + ' [data-as]').textContent = cup?.official ? '📣 Pubblichi nella pagina:' : '🏆 Pubblichi come torneo:'; };
+  const signAs = (box, cup) => { $(box + ' [data-as]').textContent = cup?.official ? '📣 Pubblichi come:' : '🏆 Pubblichi come torneo:'; };
   // Chi firma il prossimo post: l'utente oppure il torneo che amministra.
   function composeAs(cup){
     const box = $('#postComposer');
@@ -155,8 +155,8 @@
     if(view.page === 'gallery'){
       const add = own ? '<button class="gallery-tile gallery-add" data-gallery-new>＋ Aggiungi</button>' : '';
       html = add || posts.length ? `<div class="gallery-grid gallery-pages">${add}${posts.map(tileHtml).join('')}</div>` : '';
-      if(!posts.length) html += `<p class="cup-note" style="padding:14px 2px">${view.cup?.official ? 'Questa pagina non ha ancora post.' : own ? view.cup ? 'La Galleria del torneo è vuota: aggiungi la prima foto o il primo video.' : 'La tua Galleria è vuota: aggiungi la prima foto o il primo video.' : 'Non ha ancora aggiunto foto o video.'}</p>`;
-    } else html = postsHtml(posts) || note(view.cup?.official ? 'Questa pagina non ha ancora post.' : own ? view.cup ? 'Il torneo non ha ancora post: scrivi il primo.' : 'Non hai ancora pubblicato post.' : 'Non ha ancora pubblicato post.');
+      if(!posts.length) html += `<p class="cup-note" style="padding:14px 2px">${view.cup?.official ? 'Questo profilo non ha ancora post.' : own ? view.cup ? 'La Galleria del torneo è vuota: aggiungi la prima foto o il primo video.' : 'La tua Galleria è vuota: aggiungi la prima foto o il primo video.' : 'Non ha ancora aggiunto foto o video.'}</p>`;
+    } else html = postsHtml(posts) || note(view.cup?.official ? 'Questo profilo non ha ancora post.' : own ? view.cup ? 'Il torneo non ha ancora post: scrivi il primo.' : 'Non hai ancora pubblicato post.' : 'Non ha ancora pubblicato post.');
     keepStrips(box, () => { box.innerHTML = html + (more ? '<button class="btn-soft" data-page-more style="width:100%;margin-top:10px">Mostra altri</button>' : ''); });
   }
 
