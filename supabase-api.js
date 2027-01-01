@@ -434,6 +434,7 @@ globalThis.createStadiumApi = function(client){
   const POST_COLUMNS = `id,text,page,place,link,created_at,author_id,
     author:profiles!posts_author_id_fkey${AUTHOR},
     tournament:tournaments(id,name,sport,avatar_path),
+    official:official_pages(id,name,icon,sport,position,manager_id),
     attachments:post_attachments(path,type,name,position),
     likes:post_likes(user_id),
     comments:post_comments(id,text,created_at,author:profiles!post_comments_author_id_fkey${AUTHOR})`;
@@ -460,10 +461,11 @@ globalThis.createStadiumApi = function(client){
 
   // Una pagina di un profilo o di un torneo: 'wall' (Bacheca) o 'gallery' (Galleria). before: data dell'ultimo post già caricato.
   // I post dei tornei stanno solo nella pagina del torneo, non in quella di chi li ha scritti.
-  async function listPostsBy(authorId, page, {before, limit, tournament}){
+  async function listPostsBy(authorId, page, {before, limit, tournament, official}){
     const id = await currentUserId();
     let query = postsQuery().eq('page', page).limit(limit);
-    query = tournament ? query.eq('tournament_id', tournament) : query.eq('author_id', authorId).is('tournament_id', null);
+    query = official ? query.eq('official_id', tournament) : tournament ? query.eq('tournament_id', tournament)
+      : query.eq('author_id', authorId).is('tournament_id', null).is('official_id', null);
     if(before) query = query.lt('created_at', before);
     return toPosts(await run(query, 'Impossibile caricare i post.'), id);
   }
@@ -484,7 +486,7 @@ globalThis.createStadiumApi = function(client){
     const urls = await signPaths(rows.flatMap(post => [post.author?.avatar_path, post.tournament?.avatar_path, ...post.attachments.map(item => item.path)]));
     return rows.map(post => ({
       id:post.id, text:post.text, page:post.page, place:post.place, link:post.link, createdAt:post.created_at, own:post.author_id === id,
-      author:withAvatar(post.author, urls), tournament:withAvatar(post.tournament, urls),
+      author:withAvatar(post.author, urls), tournament:post.official ? {...post.official, official:true} : withAvatar(post.tournament, urls),
       likes:post.likes.length, liked:post.likes.some(like => like.user_id === id),
       attachments:post.attachments.map(item => ({
         type:item.type, name:item.name, path:item.path, url:urls[item.path] || ''
@@ -511,7 +513,7 @@ globalThis.createStadiumApi = function(client){
 
   // attachments: elementi nuovi {type,name,file} oppure già salvati {type,name,path}.
   // previous: il post prima della modifica, se esiste.
-  async function savePost({id, text, attachments, lang, page = 'wall', place = '', link = '', tournament = null}, previous){
+  async function savePost({id, text, attachments, lang, page = 'wall', place = '', link = '', tournament = null, official = false}, previous){
     const userId = await currentUserId();
     const uploaded = [];
     try {
@@ -526,7 +528,7 @@ globalThis.createStadiumApi = function(client){
         }
         rows.push({path, type:item.type, name:item.name.slice(0, 255)});
       }
-      await run(client.rpc('save_post', {p_id:id, p_text:text, p_attachments:rows, p_lang:lang || '', p_page:page, p_place:place, p_link:link, p_tournament:tournament}), 'Impossibile salvare il post.');
+      await run(client.rpc('save_post', {p_id:id, p_text:text, p_attachments:rows, p_lang:lang || '', p_page:page, p_place:place, p_link:link, p_tournament:official ? null : tournament, p_official:official ? tournament : null}), 'Impossibile salvare il post.');
     } catch(error) {
       await removeFiles(uploaded);
       throw error;
@@ -613,6 +615,10 @@ globalThis.createStadiumApi = function(client){
       'Torneo non salvato. Riprova.', {'42501':'I tornei possono essere creati solo da maggiorenni.'});
     return row.id;
   }
+  const listOfficialPages = async () => (await run(client.rpc('list_official_pages'), 'Impossibile caricare le pagine.')).map(row => ({...row, followers:Number(row.followers)}));
+  const setOfficialFollow = async (id, on) => on
+    ? run(client.from('official_follows').insert({page_id:id}), FOLLOW_FAILED)
+    : run(client.from('official_follows').delete().eq('page_id', id).eq('user_id', await currentUserId()), FOLLOW_FAILED);
   const setTournamentFollow = async (id, on) => on
     ? run(client.from('tournament_follows').insert({tournament_id:id}), FOLLOW_FAILED)
     : run(client.from('tournament_follows').delete().eq('tournament_id', id).eq('user_id', await currentUserId()), FOLLOW_FAILED);
@@ -747,6 +753,7 @@ globalThis.createStadiumApi = function(client){
     setTimeZone, cupsLeft, cupTotals, giveCup, listVenues, addVenue, deleteVenue,
     follow, unfollow, removeFollower, withdrawFollow, answerFollow, listFollowRequests, newPeople,
     countryRules, reportContent, listReports, resolveReport, listSuspended, liftSuspension, mySuspension,
+    listOfficialPages, setOfficialFollow,
     listNotifications, readNotifications, recordVisit, isAdmin, setSponsorship, siteStats,
     sendShopRequest, myShopRequests, withdrawShopRequest, listShopRequests, closeShopRequest,
     signOutEverywhere, changePassword, changeEmail, deleteAccount, exportData, setMutedNotifications, listBlocked,

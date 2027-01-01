@@ -74,11 +74,14 @@
     showPage(view, view.page);
     if(view.pages[view.page].loaded) loadPage(view, view.page);
   };
+  const signAs = (box, cup) => { $(box + ' [data-as]').textContent = cup?.official ? '📣 Pubblichi nella pagina:' : '🏆 Pubblichi come torneo:'; };
   // Chi firma il prossimo post: l'utente oppure il torneo che amministra.
   function composeAs(cup){
     const box = $('#postComposer');
     if((box.dataset.tournament || '') !== (cup?.id || '') && editingPostId !== null) resetPostDraft();
     if(cup) box.dataset.tournament = cup.id; else delete box.dataset.tournament;
+    if(cup?.official) box.dataset.official = ''; else delete box.dataset.official;
+    signAs('#postAsCup', cup);
     $('#postAsCup').hidden = !cup;
     $('#postAsCup b').textContent = cup?.name || '';
     $('#composerAvatar').hidden = !!cup;
@@ -110,7 +113,7 @@
     // Quando si aggiorna restano caricati tutti i post già mostrati.
     const limit = append ? LIMITS[name] : Math.min(200, Math.max(LIMITS[name], page.posts.length));
     try {
-      const posts = await stadiumApi.listPostsBy(view.userId, name, {limit, tournament:view.cup?.id, before:append ? page.posts.at(-1)?.createdAt : null});
+      const posts = await stadiumApi.listPostsBy(view.userId, name, {limit, tournament:view.cup?.id, official:view.cup?.official, before:append ? page.posts.at(-1)?.createdAt : null});
       if(request !== page.request || views.get(view.name) !== view) return;
       if(view.cup?.manager) posts.forEach(post => post.managed = true);
       page.posts = append ? [...page.posts, ...posts] : posts;
@@ -152,8 +155,8 @@
     if(view.page === 'gallery'){
       const add = own ? '<button class="gallery-tile gallery-add" data-gallery-new>＋ Aggiungi</button>' : '';
       html = add || posts.length ? `<div class="gallery-grid gallery-pages">${add}${posts.map(tileHtml).join('')}</div>` : '';
-      if(!posts.length) html += `<p class="cup-note" style="padding:14px 2px">${own ? view.cup ? 'La Galleria del torneo è vuota: aggiungi la prima foto o il primo video.' : 'La tua Galleria è vuota: aggiungi la prima foto o il primo video.' : 'Non ha ancora aggiunto foto o video.'}</p>`;
-    } else html = postsHtml(posts) || note(own ? view.cup ? 'Il torneo non ha ancora post: scrivi il primo.' : 'Non hai ancora pubblicato post.' : 'Non ha ancora pubblicato post.');
+      if(!posts.length) html += `<p class="cup-note" style="padding:14px 2px">${view.cup?.official ? 'Questa pagina non ha ancora post.' : own ? view.cup ? 'La Galleria del torneo è vuota: aggiungi la prima foto o il primo video.' : 'La tua Galleria è vuota: aggiungi la prima foto o il primo video.' : 'Non ha ancora aggiunto foto o video.'}</p>`;
+    } else html = postsHtml(posts) || note(view.cup?.official ? 'Questa pagina non ha ancora post.' : own ? view.cup ? 'Il torneo non ha ancora post: scrivi il primo.' : 'Non hai ancora pubblicato post.' : 'Non ha ancora pubblicato post.');
     keepStrips(box, () => { box.innerHTML = html + (more ? '<button class="btn-soft" data-page-more style="width:100%;margin-top:10px">Mostra altri</button>' : ''); });
   }
 
@@ -224,6 +227,7 @@
     resetForm();
     draftCup = post?.tournament || cup;
     $('#galleryAsCup').hidden = !draftCup;
+    signAs('#galleryAsCup', draftCup);
     $('#galleryAsCup b').textContent = draftCup?.name || '';
     editing = post;
     draft = (post?.attachments || []).map(item => ({...item}));
@@ -287,7 +291,7 @@
           ? {...item, file:await preparePhoto(item.file, 2048)} : item);
       }
       await stadiumApi.savePost({id:previous?.id || crypto.randomUUID(), page:'gallery', text:$('#galleryText').value.trim(),
-        place:$('#galleryPlace').value.trim(), link, attachments, lang:stadiumLang(), tournament:draftCup?.id || null}, previous);
+        place:$('#galleryPlace').value.trim(), link, attachments, lang:stadiumLang(), tournament:draftCup?.id || null, official:!!draftCup?.official}, previous);
       if(currentAccount?.id !== account) return;
       resetForm();
       toast(previous ? 'Post aggiornato' : 'Pubblicato nella Galleria');

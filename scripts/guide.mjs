@@ -123,6 +123,9 @@ Leoni</textarea></label>
 
 // Home pubblica: la Home come un social per chi non ha ancora fatto l'accesso. Mostra solo contenuti nostri, mai utenti o numeri finti.
 const ORDER = ['regole-calcio-a-5', 'CALENDARIO', 'padel-americano', 'riscaldamento-prima-della-partita', 'regole-basket-3x3', 'organizzare-torneo-calcetto', 'torneo-pallavolo-amatoriale', 'foto-e-video-del-torneo', 'cricket-per-principianti', 'squadre-a-pari-punti'];
+// Ogni post esce a nome della pagina a tema più adatta, sempre con scritto chi la cura.
+const PAGES = { calcio: ['Calcio tra amici', '⚽'], basket: ['Quelli del campetto', '🏀'], volley: ['Volley che passione', '🏐'], padel: ['Padel per tutti', '🏓'], cricket: ['Pianeta cricket', '🏏'], tornei: ['Vita da torneo', '🏆'], gym: ['Pronti a giocare', '💪'], foto: ['Scatti di sport', '📸'] };
+const OWNER = { 'regole-calcio-a-5': 'calcio', 'organizzare-torneo-calcetto': 'calcio', 'regole-basket-3x3': 'basket', 'torneo-pallavolo-amatoriale': 'volley', 'padel-americano': 'padel', 'cricket-per-principianti': 'cricket', 'riscaldamento-prima-della-partita': 'gym', 'foto-e-video-del-torneo': 'foto' };
 const svg = (d, size = 22) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">${d}</svg>`;
 const ICON = {
   like: svg('<path d="M12 20s-7-4.6-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.4-7 10-7 10z"/>', 20), comment: svg('<path d="M21 12a8 8 0 01-8 8H4l2-3a8 8 0 1115-5z"/>', 20), share: svg('<path d="M4 12v7a1 1 0 001 1h14a1 1 0 001-1v-7M12 15V4M8 8l4-4 4 4"/>', 20),
@@ -139,7 +142,7 @@ export function publicHome(guides) {
 <div class="ph-feed">
 <button type="button" class="ph-write" onclick="leavePublicHome('register')"><span>+</span>A cosa giochi oggi?</button>
 ${posts.map((post, i) => `<article class="ph-post" lang="it">
-<div class="ph-author"><img src="/icons/icona-64.png" alt="" width="36" height="36"><div><b data-raw>The Stadium</b><small>${post.topic}</small></div></div>
+<div class="ph-author"><span aria-hidden="true">${PAGES[OWNER[post.slug] || 'tornei'][1]}</span><div><b>${PAGES[OWNER[post.slug] || 'tornei'][0]}</b><small>A cura di The Stadium</small></div></div>
 <a class="ph-cover c${i % 5}" href="${post.href}" data-raw><span aria-hidden="true">${post.icon}</span><h2>${esc(post.title)}</h2></a>
 <p data-raw>${esc(post.description)}</p><a class="ph-more" href="${post.href}">${post.more}</a>
 <div class="ph-actions">${join('Mi piace', ICON.like)}${join('Commenta', ICON.comment)}<button type="button" onclick="sharePublicPost(this)" data-path="${post.href}">${ICON.share}<span>Condividi</span></button></div>
