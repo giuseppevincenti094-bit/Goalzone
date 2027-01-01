@@ -6,7 +6,6 @@ Link utili|Useful links|Enlaces útiles|Links úteis|Liens utiles|روابط م�
 Chi siamo|About us|Quiénes somos|Quem somos|Qui sommes-nous|من نحن
 Guide|Guides|Guías|Guias|Guides|أدلة
 Crea calendario|Create schedule|Crear calendario|Criar calendário|Créer un calendrier|إنشاء جدول
-Per i negozi|For shops|Para tiendas|Para lojas|Pour les boutiques|للمتاجر
 Termini|Terms|Términos|Termos|Conditions|الشروط
 Prima della partita: 15 minuti di riscaldamento|Before the match: a 15-minute warm-up|Antes del partido: 15 minutos de calentamiento|Antes do jogo: 15 minutos de aquecimento|Avant le match : 15 minutes d’échauffement|قبل المباراة: 15 دقيقة من الإحماء
 4 minuti: corsa leggera e passi laterali.|4 minutes: light running and side steps.|4 minutos: carrera suave y pasos laterales.|4 minutos: corrida leve e passos laterais.|4 minutes : course légère et pas chassés.|4 دقائق: جري خفيف وخطوات جانبية.
