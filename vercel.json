@@ -5,9 +5,9 @@
   "outputDirectory": "dist",
   "redirects": [
     {
-      "source": "/:path*",
+      "source": "/(.*)",
       "has": [{ "type": "host", "value": ".*\\.vercel\\.app" }],
-      "destination": "https://thestadium.live/:path*",
+      "destination": "https://thestadium.live/$1",
       "permanent": false
     }
   ],
