@@ -1600,7 +1600,7 @@ body.in-messages{overflow:hidden}
 .ph-cover{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;aspect-ratio:5/4;padding:24px;text-align:center;text-decoration:none;color:#fff;background:linear-gradient(150deg,#1d5c3f,#0c2b1e)}.ph-cover.c1{background:linear-gradient(150deg,#7a5a1c,#33240a)}.ph-cover.c2{background:linear-gradient(150deg,#1f5f86,#0c2a3e)}.ph-cover.c3{background:linear-gradient(150deg,#8a3b2a,#3a1510)}.ph-cover.c4{background:linear-gradient(150deg,#4a3f7d,#1e1938)}.ph-cover span{font-size:clamp(70px,22vw,110px);line-height:1}.ph-cover h2{margin:0;font-size:clamp(21px,5.6vw,28px);line-height:1.2;text-wrap:balance}
 .ph-post p{margin:12px 14px 0;font-size:14px;line-height:1.5}.ph-more{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;color:var(--gold-deep);font-size:14px;font-weight:800;text-decoration:none}
 .ph-actions{display:flex;justify-content:space-between;padding:2px 6px 6px;border-top:1px solid var(--border)}.ph-actions button{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 clamp(2px,1.8vw,8px);white-space:nowrap;border:0;background:none;color:var(--muted);font-size:13px;font-weight:700}
-.ph-ad{min-height:280px;border:1px solid var(--border);border-radius:18px;background:var(--surface)}.ph-ad[hidden]{display:none}.ph-feed footer{display:flex;flex-wrap:wrap;justify-content:center;gap:0 18px}.ph-feed footer a{display:inline-flex;align-items:center;min-height:40px;color:var(--muted);font-size:13px}
+.ph-ad{min-height:220px;display:flex;flex-direction:column;padding:10px 14px 14px;border:1px solid var(--border-gold);border-radius:18px;background:var(--surface)}.ph-ad small{color:var(--muted);font-size:12px}.ph-ad div{margin:auto;text-align:center}.ph-ad b{font-size:20px}.ph-ad p{margin:8px auto 12px;max-width:34ch;font-size:14px;line-height:1.5;color:var(--muted)}.ph-ad a{display:inline-flex;align-items:center;min-height:42px;padding:0 20px;border-radius:12px;background:var(--gold-soft);color:var(--gold-deep);font-size:14px;font-weight:800;text-decoration:none}.ph-feed footer{display:flex;flex-wrap:wrap;justify-content:center;gap:0 18px}.ph-feed footer a{display:inline-flex;align-items:center;min-height:40px;color:var(--muted);font-size:13px}
 .public-home>nav{position:fixed;z-index:3;bottom:0;inset-inline:0;display:flex;justify-content:center;padding:4px 4px calc(4px + env(safe-area-inset-bottom));background:var(--surface);border-top:1px solid var(--border)}.public-home>nav button{flex:1;max-width:120px;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:0;background:none;color:var(--muted);font-size:11px;font-weight:700}.public-home>nav .on{color:var(--gold-deep)}
 .signup-screen{flex-direction:column}.signup-shell{min-height:0;grid-auto-rows:max-content}.signup-guides{flex:0 0 auto;display:flex;flex-wrap:wrap;justify-content:center;gap:0 15px;padding:10px 0 0;width:100%}.signup-guides button{border:0;padding:0;background:none}.signup-guides a,.signup-guides button{display:inline-flex;align-items:center;min-height:30px;color:var(--muted);font-size:12px;text-decoration:none}.signup-guides a:hover{text-decoration:underline}.signup-screen.opening .signup-guides{display:none}
 .training-box ol{margin:12px 0;padding-inline-start:22px;line-height:1.6;font-size:14px}.training-box li{margin-bottom:6px}.training-box .btn-gold{display:flex;justify-content:center;margin-top:12px;text-decoration:none}
@@ -2785,6 +2785,7 @@ function leavePublicHome(mode){
 }
 function openPublicHome(){
   $('#publicHome')?.removeAttribute('hidden');
+  showPublicAds();
 }
 async function sharePublicPost(button){
   const url = new URL(button.dataset.path, location.origin).href;
@@ -3508,7 +3509,7 @@ let stadiumAdSlots = JSON.parse(localStorage.getItem('stadium_ad_slots_2') || 'n
 // pubblicitarie. Finché sono vuoti non viene caricato nulla da Google.
 // Prima di attivarlo: messaggio di consenso UE in AdSense > Privacy e messaggi,
 // ads.txt e aggiornamento di privacy.html.
-const GOOGLE_ADS = {client:'', slots:['', '']};
+const GOOGLE_ADS = {client:'', slots:['', ''], publicSlots:['', '']};
 
 function isAdult(birthDate){
   if(!birthDate) return false;
@@ -3516,19 +3517,41 @@ function isAdult(birthDate){
   return new Date(year + 18, month - 1, day) <= new Date();
 }
 
-// Annunci solo dopo l'accesso: mai sulla schermata di login. Ai minorenni si chiede
+function loadGoogleAds(){
+  if(document.querySelector('script[data-google-ads]')) return;
+  const script = document.createElement('script');
+  script.async = true;
+  script.crossOrigin = 'anonymous';
+  script.dataset.googleAds = '';
+  script.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + encodeURIComponent(GOOGLE_ADS.client);
+  document.head.append(script);
+}
+
+// Home pubblica: l'annuncio di Google prende il posto del riquadro «La tua pubblicità qui».
+// L'età di chi guarda non è nota, quindi si chiede sempre il trattamento "teen".
+function showPublicAds(){
+  const home = $('#publicHome');
+  if(!GOOGLE_ADS.client || !home?.offsetHeight) return;
+  home.querySelectorAll('.ph-ad').forEach(box => {
+    const slot = GOOGLE_ADS.publicSlots[box.dataset.publicAd];
+    if(!slot || box.querySelector('ins')) return;
+    loadGoogleAds();
+    const ad = document.createElement('ins');
+    ad.className = 'adsbygoogle';
+    Object.assign(ad.style, {display:'block', width:'100%'});
+    Object.assign(ad.dataset, {adClient:GOOGLE_ADS.client, adSlot:slot, adFormat:'auto', fullWidthResponsive:'false', tagForAgeTreatment:'2'});
+    box.querySelector('div').replaceWith(ad);
+    (window.adsbygoogle = window.adsbygoogle || []).push({});
+  });
+}
+showPublicAds();
+
+// Annunci nella parte riservata. Mai sul modulo di accesso. Ai minorenni si chiede
 // a Google il trattamento "teen" (niente annunci personalizzati).
 function showGoogleAds(account){
   hideGoogleAds();
   if(!GOOGLE_ADS.client) return;
-  if(!document.querySelector('script[data-google-ads]')){
-    const script = document.createElement('script');
-    script.async = true;
-    script.crossOrigin = 'anonymous';
-    script.dataset.googleAds = '';
-    script.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + encodeURIComponent(GOOGLE_ADS.client);
-    document.head.append(script);
-  }
+  loadGoogleAds();
   document.querySelectorAll('.google-ad').forEach(box => {
     const slot = GOOGLE_ADS.slots[box.dataset.adIndex];
     if(!slot) return;

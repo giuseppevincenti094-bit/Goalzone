@@ -112,7 +112,7 @@ Leoni</textarea></label>
 <h2>Cosa si può fare</h2><p>Chi organizza un torneo può creare gratis la sua pagina, pubblicare partite e risultati, condividere foto e video e seguire altri sportivi. Il sito è nato alla fine del 2026 ed è ancora agli inizi: aggiungiamo funzioni e contenuti un po’ alla volta.</p>
 <h2>Chi lo gestisce</h2><p>Il sito è gestito da Giuseppe Vincenti, dall’Italia. Non siamo una federazione.</p>
 <h2>Non organizziamo noi i tornei</h2><p>The Stadium mette a disposizione gli strumenti: la pagina del torneo, le squadre, il calendario, i risultati e la classifica. Ogni torneo è creato e gestito dal suo organizzatore, che si occupa di campo, iscrizioni, quote, assicurazione, sicurezza e premi.</p>
-<h2>Come prepariamo le guide</h2><p>Le guide sono scritte per The Stadium, con l’aiuto di strumenti di intelligenza artificiale, e controllate da una persona prima della pubblicazione. Esempi, tabelle e calcoli sono nostri. Le regole degli sport possono cambiare: per le gare ufficiali vale sempre il regolamento della federazione. Se trovi un errore lo correggiamo.</p>
+<h2>Come prepariamo le guide</h2><p>Le guide sono scritte per The Stadium, con l’aiuto di strumenti di intelligenza artificiale. Esempi, tabelle e calcoli sono nostri. Le regole degli sport possono cambiare: per le gare ufficiali vale sempre il regolamento della federazione. Se trovi un errore lo correggiamo.</p>
 <h2>Come si sostiene il sito</h2><p>The Stadium è gratuito. Può ospitare pubblicità, sempre riconoscibile. Gli inserzionisti non decidono che cosa scriviamo nelle guide.</p>
 <h2>Contatti</h2><p>Email: <a href="mailto:info@thestadium.live">info@thestadium.live</a></p><p>Gestisci un campo sportivo? Parti dalla pagina <a href="/campi.html">Per i campi</a>.</p></article>` });
   const urls = ['/', ...Object.keys(files).map(file => '/' + file.replace('index.html', '')), '/campi.html', '/privacy.html', '/termini.html'];
@@ -143,7 +143,7 @@ ${posts.map((post, i) => `<article class="ph-post" lang="it">
 <a class="ph-cover c${i % 5}" href="${post.href}" data-raw><span aria-hidden="true">${post.icon}</span><h2>${esc(post.title)}</h2></a>
 <p data-raw>${esc(post.description)}</p><a class="ph-more" href="${post.href}">${post.more}</a>
 <div class="ph-actions">${join('Mi piace', ICON.like)}${join('Commenta', ICON.comment)}<button type="button" onclick="sharePublicPost(this)" data-path="${post.href}">${ICON.share}<span>Condividi</span></button></div>
-</article>${i === 2 || i === 7 ? `\n<aside class="ph-ad" data-public-ad="${i === 2 ? 0 : 1}" aria-label="Pubblicità" hidden></aside>` : ''}`).join('\n')}
+</article>${i === 2 || i === 7 ? `\n<aside class="ph-ad" data-public-ad="${i === 2 ? 0 : 1}" aria-label="Pubblicità"><small>Pubblicità</small><div><b>La tua pubblicità qui</b><p>Fai conoscere la tua attività agli sportivi di STADIUM: info@thestadium.live</p><a href="mailto:info@thestadium.live?subject=Pubblicit%C3%A0%20su%20The%20Stadium">Scrivici</a></div></aside>` : ''}`).join('\n')}
 <footer><a href="/chi-siamo/">Chi siamo</a><a href="/guide/">Guide</a><a href="/privacy.html">Privacy</a><a href="/termini.html">Termini</a></footer>
 </div>
 <nav aria-label="Navigazione principale"><button type="button" class="on" onclick="document.getElementById('publicHome').scrollTo({top:0,behavior:'smooth'})">${ICON.home}<span>Home</span></button>${join('Messaggi', ICON.chat)}${join('Allenamento', ICON.gym)}${join('Tornei', ICON.cup)}${join('Profilo', ICON.me)}</nav>
